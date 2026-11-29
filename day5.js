@@ -185,7 +185,7 @@ function buildHospital(){if(HOSP)return;try{speechSynthesis.getVoices()}catch(e)
 G.tick.push(()=>{if(!HOSP)return;for(const g of[HOSP.mama,HOSP.papa]){const u=g.userData;let m=0;const tk=u.talk;if(tk){const t=(performance.now()-tk.t0)/1000;if(t>tk.end+.2)u.talk=null;else for(const [st,dd,a] of tk.syl){if(t>=st&&t<=st+dd){m=Math.sin((t-st)/dd*Math.PI)*a;break}}}if(u.live&&!tk){const t=performance.now()/1000;m=.12+.5*Math.abs(Math.sin(t*8.5+(g===HOSP.papa?1.7:0)))*(.6+.4*Math.sin(t*2.3))}u.mouth.visible=m>.08;u.mouth.scale.y=.08+m;u.mouth.scale.x=1.5-m*.3}});
 G.d5parents=()=>HOSP&&[HOSP.mama,HOSP.papa];
 /* real spoken voices (the phone's own text-to-speech); falls back to the old mumble if it has none */
-function ttsOk(){try{return !!window.speechSynthesis&&speechSynthesis.getVoices().some(v=>/^en/i.test(v.lang))}catch(e){return false}}
+function ttsOk(){return false;/* phone text-to-speech voice switched off: it sounded like a narrator */try{return !!window.speechSynthesis&&speechSynthesis.getVoices().some(v=>/^en/i.test(v.lang))}catch(e){return false}}
 function ttsSay(g,txt,pitch,rate){return new Promise(res=>{let st=false,done=false;const end=()=>{if(done)return;done=true;if(g)g.userData.live=0;res(st)};
   try{const u=new SpeechSynthesisUtterance(txt);u.pitch=pitch;u.rate=rate;u.volume=1;
     const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const pref=vs.find(v=>/en[-_](GB|AU|IN|SG|MY)/i.test(v.lang))||vs[0];if(pref){u.voice=pref;u.lang=pref.lang}
