@@ -140,6 +140,9 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   G.state='d4_errand';objT('Get the kopi powder from the store room');
   await centreRun()}
 async function centre(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();await centreRun()}   /* dev / fallback entry; the normal game walks you here by itself */
+/* when a customer turns to face you their arms drop limp (no more hands resting on the table) and the head tilts */
+function limp(g){const u=g.userData,a0=[u.aL.up.rotation.x,u.aR.up.rotation.x,u.aL.fo.rotation.x,u.aR.fo.rotation.x,u.head.rotation.x];
+  tween(k=>{const e=k*k*(3-2*k);u.aL.up.rotation.x=a0[0]+(.04-a0[0])*e;u.aR.up.rotation.x=a0[1]+(.04-a0[1])*e;u.aL.fo.rotation.x=a0[2]+(-.08-a0[2])*e;u.aR.fo.rotation.x=a0[3]+(-.08-a0[3])*e;u.aL.up.rotation.z=.08*e;u.aR.up.rotation.z=-.08*e;u.head.rotation.x=a0[4]+(.14-a0[4])*e},700)}
 async function centreRun(){
   await camTo(P.x,P.z,yawTo(-.2,-.2),0,800);
   await pace(-.2,-.2,1.3);
@@ -158,7 +161,7 @@ async function centreRun(){
   RED.children.forEach(o=>o.visible=false);RED.visible=true;
   for(const [i,w] of [[1,'left'],[0,'back'],[3,'right'],[2,'front'],[4,'ceil']]){const cc=CROWD[i];
     await camTo(-.2,-.2,yawFrom(-.2,-.2,cc.position.x,cc.position.z),-.08,900);
-    const fl=flicker([0,.5,0,.3],90);await csleep(120);turnTo(cc,1);G.gore([i]);bg=Math.max(260,bg*.72);   /* the change is hidden inside the flicker */
+    const fl=flicker([0,.5,0,.3],90);await csleep(120);turnTo(cc,1);limp(cc);G.gore([i]);bg=Math.max(260,bg*.72);   /* the change is hidden inside the flicker */
     await fl;applyLights(.7);
     if(w==='ceil')await camTo(-.2,-.2,yawFrom(-.2,-.2,-1.7,1.1),.8,900);
     const wm=WORDS[w];if(wm){wm.visible=true;wm.material.opacity=0;await tween(k=>{wm.material.opacity=k},1000)}
