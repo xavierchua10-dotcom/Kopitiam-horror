@@ -194,7 +194,7 @@ const NAMEOF=new Map(CROWD.map((c,i)=>[c,['AH SENG','MAK CIK','RAJ','PAK HASSAN'
 const NPCS=CROWD.concat([atuk]);[118,98,135,108,185].forEach((f,i)=>CROWD[i].userData.f0=f);atuk.userData.f0=92;
 const HOME=CROWD.map(c=>[c.position.x,c.position.z,c.rotation.y]);
 /* the customers outside ARE the crowd: they queue, walk in, and sit */
-const QI=[2,0,3,4,1],QUEUE=QI.map(i=>CROWD[i]),QPOS=[[-1.1,5.2,.1],[-.1,5.6,-.05],[.9,5.2,.12],[1.9,5.65,.02],[2.9,5.3,-.1]];
+const QI=[2,0,3,4,1],QUEUE=QI.map(i=>CROWD[i]),QPOS=[[-1.1,5.2,.1],[-2,6.05,2.64],[1.1,5.35,-1.755],[3.5,6,3.54],[2.2,5.55,1.386]];
 const QROUTE=[[[-.7,-1.0],[-2.5,-1.0],[-2.6,-.2]],[[-.7,-1.0],[-2.4,-1.0]],[[-.7,-.5]],[],[[-.7,-1.0],[-2.1,-1.0],[-2.1,-2.6]]];
 
 function showCrowd(v){CROWD.forEach(c=>c.visible=v);atuk.visible=v}
@@ -1486,7 +1486,7 @@ try{const T=THREE,Mt=c=>new T.MeshLambertMaterial({color:c}),ad=(geo,m,x,y,z)=>{
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611300030';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611300040';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
