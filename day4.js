@@ -371,20 +371,70 @@ async function newsScene(onFloor){
   await camTo(3.9,.5,yawFrom(3.9,.5,2.5,2.5),0,1100);
   await turnToYou(1300);
   await say(sp('ATUK','Dengar ah, cucu.'),2000);
-  await say(sp('ATUK','It is time. Do not be afraid.'),3000);
+  await say(sp('ATUK','Somebody keeps coming for you. Do not listen.'),3000);
 
-  /* the warning: he is coming. each time the lights flicker, he is closer */
-  {const FIG=G.FIG;mkFire();
-   const cry=()=>{A.tone(210,170,1.4,.09,'triangle');A.nz(.8,700,400,.05,'bandpass',2)};
-   const look=(x,z,ms=500)=>camTo(P.x,P.z,yawTo(x,z),0,ms);
-   await look(0,5,600);
-   await flicker([.1,0,.2]);applyLights(.45);FIG.position.set(.2,0,13.5);FIG.rotation.y=Math.PI;FIG.visible=true;cry();
-   await say(sp('DRIVER','...maaf...'),1800);
-   await flicker([0,.3,0,.2]);applyLights(.35);FIG.position.set(.1,0,7.8);cry();await csleep(700);
-   await flicker([0,0,.3,0]);applyLights(.3);FIG.position.set(-.4,0,-3.0);FIG.rotation.y=0;
-   await look(-.4,-3.0,350);A.sting();
-   await say(sp('ATUK','Dia datang! LARI, cucu! LARI!'),1800);
-   await flicker([0,.2,0]);FIG.position.set(.4,0,-.4);FIG.rotation.y=Math.atan2(P.x-.4,P.z+.4);await look(.4,-.4,300);cry();await csleep(500)}
+  await trapRun()}
+
+/* ---- the shutter: the driver jams it (he wants to wake you), Atuk sends you for a crowbar, you pry it open ---- */
+let CB=null;
+async function trapRun(){
+  const FIG=G.FIG;
+  const cry=()=>{A.tone(210,170,1.4,.09,'triangle');A.nz(.8,700,400,.05,'bandpass',2)};
+  await camTo(P.x,P.z,yawTo(0,5),0,900);
+  await flicker([.1,0,.2]);applyLights(.12);bulbSet(.12);
+  FIG.position.set(.3,0,6.3);FIG.rotation.y=Math.PI;FIG.visible=true;cry();
+  await say(sp('DRIVER','...maaf...'),1800);
+  await say(sp('ATUK','Cucu. Go home. Now.'),2200);
+  /* you run for the shutter; it comes down by itself and locks */
+  const slam=(async()=>{await csleep(700);FIG.visible=false;
+    await tween(k=>{shutter.position.y=3.6-2.4*k*k},480);
+    A.tone(60,40,.5,.4,'square');A.nz(.6,2000,200,.4,'lowpass',.9);A.rumble&&A.rumble();shutBlock(true)})();
+  await Promise.all([pace(0,3.6,2.6),slam]);
+  await camTo(P.x,P.z,yawTo(0,5),-.05,500);
+  await say('No... no no no.',1400);
+  for(let k=0;k<3;k++){A.nz(.25,500,150,.3,'bandpass',1.5);A.tone(150,100,.3,.1,'square');await tween(j=>{P.pitch=-.05+Math.sin(j*20)*.03},320);await csleep(180)}
+  await say('It is stuck. It will not move.',2200);
+  /* the jumpscare: he is right behind you, then gone */
+  FIG.position.set(.1,0,P.z-1.7);FIG.rotation.y=Math.atan2(P.x-.1,P.z-(P.z-1.7));FIG.visible=true;
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,.1,P.z-1.7),.06,260);
+  A.sting();A.tone(120,60,.5,.3,'sawtooth');await flicker([1.3,0,.9]);applyLights(.12);bulbSet(.12);
+  await csleep(900);FIG.visible=false;cry();
+  await say(sp('ATUK','Cucu! There is a crowbar at the trash area. Go! Quick!'),2800);
+  await say(sp('YOU','...The trash area. Okay.'),1600);
+  /* the crowbar waits by the bins in the back lane */
+  if(!CB){const T=THREE,m=new T.MeshBasicMaterial({color:0xc4cad2});CB=new T.Group();
+    const r=new T.Mesh(new T.BoxGeometry(.05,.05,.95),m);CB.add(r);const h=new T.Mesh(new T.BoxGeometry(.05,.05,.2),m);h.position.set(.07,0,.42);h.rotation.y=.9;CB.add(h);
+    CB.position.set(8.5,.07,-8.1);CB.rotation.y=.5;scene.add(CB)}
+  CB.visible=true;
+  G.state='d4_crowbar';objT('Find the crowbar at the trash area');G.busy=false;await cineOut()}
+WPS.d4_crowbar={x:8.4,z:-7.3,r:.85,go:1,fn:crowbarRun};
+async function crowbarRun(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,8.5,-8.1),-.5,900);
+  CB.visible=false;A.tone(520,380,.12,.12,'square');A.nz(.2,2500,800,.15,'bandpass',2);
+  await say('A crowbar. Cold. Heavy.',2200);
+  G.state='d4_pry';objT('Go back and open the shutter');G.busy=false;await cineOut()}
+WPS.d4_pry={x:0,z:3.5,r:.9,go:1,fn:pryRun};
+async function pryRun(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  const FIG=G.FIG;
+  await camTo(P.x,P.z,yawTo(0,5),-.08,700);
+  await say('Come on... open.',1500);
+  for(const y of[1.8,2.5,3.6]){A.nz(.6,400,150,.3,'bandpass',1.2);A.tone(140,90,.7,.12,'sawtooth');
+    const y0=shutter.position.y;await tween(k=>{shutter.position.y=y0+(y-y0)*k;P.pitch=-.08+Math.sin(k*40)*.02},650);await csleep(250)}
+  shutBlock(false);A.tone(300,120,.4,.2,'square');
+  await flicker([.4,0,.5]);applyLights(.12);bulbSet(.12);
+  await say('...Open.',1200);
+  /* a short cutscene: you step out and look back at the shop */
+  await pace(0,5.3,1.6);
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,0,0),0,1100);
+  await flicker([.1,0,.25]);applyLights(.12);bulbSet(.12);
+  FIG.position.set(.4,0,-.4);FIG.rotation.y=Math.atan2(P.x-.4,P.z+.4);FIG.visible=true;
+  A.sting();A.tone(210,170,1.4,.09,'triangle');
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,.4,-.4),.02,500);
+  await say(sp('ATUK','Dia datang! LARI, cucu! LARI!'),1800);
+  await collapseRun()}
+
+/* ---- after the collapse text: the run home (kept from before) ---- */
+async function collapseRun(){
   /* the collapse: slow, then all at once */
   A.rumble&&A.rumble();A.sting();
   const hz=(r,g,b,a1,a2)=>{G.haze.style.background=`radial-gradient(ellipse at 50% 55%,rgba(${r},${g},${b},${a1}) 0%,rgba(${Math.round(r*.8)},${Math.round(g*.3)},${Math.round(b*.3)},${a2}) 100%)`};
@@ -519,7 +569,7 @@ function mkSoot(){if(SOOT){SOOT.visible=true;return}const T=THREE;SOOT=new T.Gro
 let FL2=null,fogD0=null,fogC0=null;
 G.tick.push(()=>{if(G.state==='d4_find'){try{(G.DOORS||[]).forEach(d=>{if(Math.abs(d.g.rotation.y-d.open)>.05)d.g.rotation.y=d.open})}catch(_){}}});
 let strobeDark=false;
-G.tick.push(()=>{if(!FL2)return;const on=!strobeDark&&!inFootage&&(G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk'||G.state==='d4_look'),t=performance.now()/1000;
+G.tick.push(()=>{if(!FL2)return;const on=!strobeDark&&!inFootage&&(G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk'||G.state==='d4_look'||G.state==='d4_crowbar'||G.state==='d4_pry'),t=performance.now()/1000;
   FL2.forEach((l,i)=>{l.intensity=on?24+Math.sin(t*11+i*2)*5+Math.sin(t*27+i)*3:0;
     /* the one fire light follows you into the store room and the back lane so the people there can be seen */
     const tx=P.x>5.2&&P.z<-3?7.2:P.x<-2.6&&P.z<-4.6?-3.2:0,ty=tx?1.8:1.6,tz=tx>0?-6.6:tx<0?-5.2:-.8,k=.06;
