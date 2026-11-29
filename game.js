@@ -354,7 +354,14 @@ fl(3,15,15,23,chk('#6b5a44','#5e4e3a',24,16));const HCEIL=new THREE.MeshBasicMat
  const fam=(x,w,h)=>{x.fillStyle='#b9ae93';x.fillRect(0,0,w,h);x.fillStyle='#8d8672';x.fillRect(2,2,w-4,h-4);for(let i=0;i<4;i++){x.fillStyle=['#a8795a','#c9a27e','#7a8aa0','#9a5a5a'][i];x.fillRect(5+i*8,h*.35,5,h*.5);x.fillStyle='#e3c7a8';x.fillRect(5+i*8,h*.2,5,5)}};
  const sea=(x,w,h)=>{x.fillStyle='#8fb0b8';x.fillRect(0,0,w,h);x.fillStyle='#d9c9a0';x.fillRect(0,h*.65,w,h);x.fillStyle='#4a7a8a';x.fillRect(0,h*.5,w,h*.15);x.fillStyle='#f0e4b8';x.fillRect(w*.7,6,6,6)};
  const cal=(x,w,h)=>{x.fillStyle='#e8dfc6';x.fillRect(0,0,w,h);x.fillStyle='#a02a20';x.fillRect(0,0,w,Math.round(h*.25));x.fillStyle='#555';for(let i=0;i<4;i++)for(let j=0;j<5;j++)x.fillRect(4+j*7,h*.38+i*6,4,3)};
- frame(8.5,1.65,15.04,0,.7,.5,fam);frame(9.5,1.6,15.04,0,.5,.65,sea);frame(12.2,1.65,15.04,0,.6,.45,fam);frame(13.6,1.55,15.04,0,.3,.42,cal);
+ /* family photos (your game people, real places) */
+ const pframe=(x,y,z,ry,w,h,url)=>{const gp=new THREE.Group();gp.position.set(x,y,z);gp.rotation.y=ry;scene.add(gp);gp.userData.noSoot=1;
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(w+.05,h+.05,.04),LM({color:0x4a3220}));fr.userData.noSoot=1;gp.add(fr);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,h),LM({color:0xb8b0a0}));pl.position.z=.025;pl.userData.noSoot=1;gp.add(pl);
+  new THREE.TextureLoader().load(url,t=>{t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;pl.material=LM({map:t})});return gp};
+ pframe(8.5,1.65,15.04,0,.5,.41,'./photos/p4.png');pframe(9.5,1.65,15.04,0,.5,.41,'./photos/p1.png');
+ pframe(12.2,1.65,15.04,0,.5,.41,'./photos/p2.png');pframe(12.95,1.62,15.04,0,.5,.41,'./photos/p3.png');frame(13.62,1.55,15.04,0,.3,.42,cal);
+ pframe(4.55,1.95,22.96,Math.PI,.62,.51,'./photos/p5.png');
  frame(12.5,1.6,22.96,Math.PI,.6,.45,sea);   /* the family frame that sat behind the altar is gone */
  bx(.09,.13,.02,0xd9d2bf,7.0,1.25,15.03);
  bx(.18,.04,.9,0x6b4a30,3.1,1.5,16.2);bx(.14,.14,.14,0x9a5a3a,3.1,1.6,16.0);bx(.18,.16,.18,0x3f7a45,3.1,1.74,16.0);
@@ -1430,7 +1437,7 @@ try{const T=THREE,cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611292300';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611292330';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
