@@ -68,6 +68,7 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await say('"Petrol naik lagi, you tau?"',2300,CROWD[0]);
   await say('"Roti bakar sini memang best."',2300,CROWD[1]);
   await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,900);
+  await say('Nobody looks up. Same words as yesterday. Same order.',2600);
   await say(sp('ATUK','Eh, late ah today. Customers all waiting outside.'),2800);
   await say(sp('YOU','Atuk... they are already inside.'),2200);
   await say(sp('ATUK','Hah? ...Kopi ready. But the tables nobody wipe. Go go.'),3000);
@@ -79,14 +80,15 @@ WPS.d2_go={x:2.8,z:3.05,r:.6,go:1,fn:greet};
 /* chores today: wipe the table, clear the cups */
 const CH=[{x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',run:async()=>{await chWipe()}},
           {x:-2.0,z:-1.8,tx:-3,tz:-1.8,obj:'Clear the cups',run:async()=>{await chCups();
-            await say('Still full. Cold. Nobody drank a drop.',2600);await say(sp('YOU','Nobody ever touches the kopi.'),2200)}},
+            await say('Cold. A skin on top. Still full from yesterday.',2600);await say(sp('YOU','Nobody ever touches the kopi.'),2200);
+            await say(sp('ATUK','Just fill the machine, cucu.'),2400)}},
           {x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get kopi powder from the store room',run:async()=>{await chStock();
             await say(sp('YOU','Already the last bag? I filled the shelf yesterday.'),2800)}},
           {x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Refill the machine',run:async()=>{await chRefill();
             await say(sp('ATUK','Kopi powder habis laju, kan? Atuk make extra every night.'),3200);
             await say(sp('YOU','Extra? For who? Nobody drinks it.'),2400);
             await csleep(700);
-            await say(sp('ATUK','...Just fill the machine, cucu.'),2600)}}];
+            await say(sp('ATUK','...Never mind, cucu. Go on.'),2600)}}];
 let ci=0;
 WPS.d2_chores={get x(){return CH[Math.min(ci,CH.length-1)].x},get z(){return CH[Math.min(ci,CH.length-1)].z},get tx(){return CH[Math.min(ci,CH.length-1)].tx},get tz(){return CH[Math.min(ci,CH.length-1)].tz},get lab(){return CH[Math.min(ci,CH.length-1)].obj},manual:true,r:.6,go:1,get fn(){return choreRun}};
 async function choreRun(){if(G.busy||CINE.on)return;G.busy=true;const i=ci;A.click();await cineIn();await CH[i].run();
@@ -98,23 +100,30 @@ async function choreRun(){if(G.busy||CINE.on)return;G.busy=true;const i=ci;A.cli
 WPS.d2_radio={x:3.5,z:.1,r:.6,go:1,fn:radioScene};
 async function radioScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await camTo(3.5,.05,yawFrom(3.5,.05,4.15,-.2),-.55,1100);
-  A.static(.14);await say('The radio is on. Nobody touched it.',2200);A.static(.22);
-  await say('"...berita terkini. Sebuah lori hilang kawalan di..."',3000);
-  A.static(.45);await csleep(500);
-  /* Atuk lunges in from behind and slaps it off */
-  atuk.visible=true;atuk.rotation.y=0;
-  {const x0=atuk.position.x,z0=atuk.position.z,tx=4.05,tz=.5;
-   await tween(k=>{atuk.position.set(x0+(tx-x0)*k,0,z0+(tz-z0)*k);pose(atuk,performance.now()/90,'walk')},620)}
-  pose(atuk,0,'stand');A.static(0);A.click();A.sting();
-  await csleep(120);
-  atuk.rotation.y=Math.atan2(-(P.x-atuk.position.x),-(P.z-atuk.position.z));
-  await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.06,230);
-  await tween(k=>{P.pitch=.06+Math.sin(k*40)*.03*(1-k)},320);
-  await say(sp('ATUK','MATIKAN!'),1300);
+  A.static(.05);await say('The radio is on. Nobody touched it.',2200);
+  /* faint static under the room; every customer goes silent and turns to the radio at once */
+  G.AMB&&G.AMB.duck&&G.AMB.duck(6500);A.static(.09);await csleep(900);
+  const rx=3.5+.65,rz=-.2;
+  CROWD.forEach(c=>{c.rotation.y=yawFrom(c.position.x,c.position.z,rx,rz)});
+  await say('Everyone has stopped talking. Only the fan.',2400);
+  A.static(.12);
+  await say('"...lori hilang kawalan..."',3000);
+  A.static(.18);await csleep(700);
+  /* Atuk does not shout: he walks over slowly, back to you, and turns it off */
+  atuk.visible=true;
+  {const x0=atuk.position.x,z0=atuk.position.z,tx=4.05,tz=.5;atuk.rotation.y=yawFrom(x0,z0,tx,tz);
+   await tween(k=>{atuk.position.set(x0+(tx-x0)*k,0,z0+(tz-z0)*k);pose(atuk,performance.now()/170,'walk')},2600)}
+  pose(atuk,0,'stand');atuk.rotation.y=0;
   await csleep(500);
-  await say(sp('ATUK','News all lies. Bad luck to listen.'),2400);
+  A.static(0);A.click();
+  await tween(k=>{atuk.position.x=4.05+Math.sin(k*60)*.012*(1-k)},700);
+  await say(sp('ATUK','Matikan, cucu. Bad luck to listen.'),2600);
+  atuk.rotation.y=Math.atan2(-(P.x-atuk.position.x),-(P.z-atuk.position.z));
   await say(sp('YOU','...Lori? What lorry?'),1800);
   await say(sp('ATUK','Nothing. Go. Wash your face.'),2200);
+  /* the customers carry on as if nothing happened */
+  CROWD.forEach((c,i)=>{c.rotation.y=HOME[i][2]});
+  setTimeout(()=>say('"Roti bakar sini memang best."',2200,CROWD[1]),1200);
   /* he goes back to his table while the camera drifts down the hall: the tap is running */
   const back=(async()=>{const x0=atuk.position.x,z0=atuk.position.z,tx=3.9,tz=3.5;atuk.rotation.y=Math.atan2(-(tx-x0),-(tz-z0));
     await tween(k=>{atuk.position.set(x0+(tx-x0)*k,0,z0+(tz-z0)*k);pose(atuk,performance.now()/170,'walk')},2200);
