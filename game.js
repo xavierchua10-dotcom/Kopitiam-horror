@@ -1341,10 +1341,10 @@ try{const T=THREE,cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width
   wp(.7,.45,1.5,-3.2,(x,w,h)=>{x.fillStyle='#103a8a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 22px Arial,sans-serif';x.textAlign='center';x.fillText('ICE COLD',w/2,48);x.fillText('KOPI  TEH  MILO',w/2,78);x.fillStyle='#ffd23a';x.font='bold 36px Arial,sans-serif';x.fillText('RM 1.50',w/2,126)})
 }catch(e){console.warn('street details',e)}
 /* ---- kopitiam tables on the five-foot way (three round tables with plastic stools; instanced so it is only a handful of draw calls) ---- */
-try{const T=THREE,TB=[-6.2,-4.7,-3.2],Z=5.2,L=new T.MeshLambertMaterial({color:0xffffff});
+try{const T=THREE,TB=[-6.2,-4.7,-3.2,5.3,6.8,8.3],Z=5.2,L=new T.MeshLambertMaterial({color:0xffffff});
  const mk=(geo,col,n)=>{const m=new T.InstancedMesh(geo,col?new T.MeshLambertMaterial({color:col}):L,n);m.userData.noSoot=1;scene.add(m);return m};
- const top=mk(new T.CylinderGeometry(.42,.42,.04,18),0xe8e4da,3),pole=mk(new T.CylinderGeometry(.04,.05,.7,6),0x2a2a2e,3),base=mk(new T.CylinderGeometry(.24,.28,.03,10),0x2a2a2e,3);
- const seat=mk(new T.CylinderGeometry(.19,.17,.05,12),0,9),leg=mk(new T.CylinderGeometry(.018,.022,.45,4),0,36),cup=mk(new T.CylinderGeometry(.045,.037,.08,8),0xf2efe6,6),plate=mk(new T.CylinderGeometry(.11,.1,.015,10),0xf4f0e4,3);
+ const top=mk(new T.CylinderGeometry(.42,.42,.04,18),0xe8e4da,6),pole=mk(new T.CylinderGeometry(.04,.05,.7,6),0x2a2a2e,6),base=mk(new T.CylinderGeometry(.24,.28,.03,10),0x2a2a2e,6);
+ const seat=mk(new T.CylinderGeometry(.19,.17,.05,12),0,18),leg=mk(new T.CylinderGeometry(.018,.022,.45,4),0,72),cup=mk(new T.CylinderGeometry(.045,.037,.08,8),0xf2efe6,12),plate=mk(new T.CylinderGeometry(.11,.1,.015,10),0xf4f0e4,6);
  const d=new T.Object3D(),col=new T.Color();let si=0,li=0,ci=0;
  const put=(m,i,x,y,z)=>{d.position.set(x,y,z);d.rotation.set(0,0,0);d.updateMatrix();m.setMatrixAt(i,d.matrix)};
  TB.forEach((x,i)=>{put(top,i,x,.74,Z);put(pole,i,x,.36,Z);put(base,i,x,.015,Z);put(plate,i,x,.765,Z-.22);put(cup,ci++,x+.1,.8,Z+.05);put(cup,ci++,x-.15,.8,Z-.1);
@@ -1465,7 +1465,7 @@ try{const T=THREE,TB=[-6.2,-4.7,-3.2],Z=5.2,L=new T.MeshLambertMaterial({color:0
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611300000';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611300010';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
