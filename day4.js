@@ -403,8 +403,9 @@ async function newsScene(onFloor){
   if(onFloor){const e1=EYE.y,p1=P.pitch;await tween(k=>{const e=k*k*(3-2*k);EYE.y=e1+(1.6-e1)*e;P.pitch=p1*(1-e);G.camera.rotation.z=.26*(1-e)},1300);G.camera.rotation.z=0;EYE.y=1.6}
   await camTo(3.9,.5,yawFrom(3.9,.5,2.5,2.5),0,1100);
   await turnToYou(1300);
-  await say(sp('ATUK','Dengar ah, cucu.'),2000);
-  await say(sp('ATUK','Somebody keeps coming for you. Do not listen.'),3000);
+  await say(sp('ATUK','Yes, cucu. Atuk is sorry. Only you got out.'),3200);
+  await say(sp('ATUK','Dengar ah. Somebody keeps coming for you. Do not listen.'),3200);
+  await say(sp('ATUK','If you wake up... you go. Atuk not ready to be alone again.'),3600);
 
   await trapRun()}
 
@@ -417,7 +418,7 @@ async function trapRun(){
   await flicker([.1,0,.2]);applyLights(.12);bulbSet(.12);
   FIG.position.set(.3,0,6.3);FIG.rotation.y=Math.PI;FIG.visible=true;cry();
   await say(sp('DRIVER','...maaf...'),1800);
-  await say(sp('ATUK','Cucu. Go home. Now.'),2200);
+  await say(sp('ATUK','Cucu, go home. Sleep. Tomorrow everything normal again.'),3200);
   /* you run for the shutter; it comes down by itself and locks */
   const slam=(async()=>{await csleep(700);FIG.visible=false;
     await tween(k=>{shutter.position.y=3.6-2.4*k*k},480);
