@@ -266,11 +266,40 @@ const TANK=new THREE.Group();TANK.visible=false;scene.add(TANK);
 {const cm=M(0xb02a22);const b=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.55,10),cm);b.position.y=.28;TANK.add(b);const t=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.1,8),M(0x777777));t.position.y=.6;TANK.add(t)}
 async function chGasStock(){
   await camTo(-3.45,-5.55,yawFrom(-3.45,-5.55,-3.75,-6.6),-.12,1100);
+  /* a cup falls off the shelf behind the sacks; you pick it up */
+  {const T=THREE;if(!CUP){CUP=new T.Mesh(new T.CylinderGeometry(.07,.055,.12,12),new T.MeshLambertMaterial({color:0xe8e4da}));scene.add(CUP)}
+   CUP.visible=true;CUP.position.set(-3.95,1.15,-6.7);CUP.rotation.set(0,0,0);
+   const x0=-3.95,z0=-6.7,x1=-3.35,z1=-5.95;
+   await tween(k=>{CUP.position.set(x0+(x1-x0)*k,Math.max(.07,1.15*(1-k*k)),z0+(z1-z0)*k);CUP.rotation.set(k*5,0,k*3)},520);
+   CUP.rotation.set(0,0,Math.PI/2);CUP.position.y=.07;
+   try{A.clink();A.knock&&0}catch(_){}try{G.SFX&&G.SFX.play('clink',{g:.9,wet:.5})}catch(_){}
+   await tween(k=>{CUP.position.x=x1+.35*k*(1-k)*2;CUP.rotation.x=k*2},500);
+   await say('A cup fell off the shelf. It rolls a long way.',2600);
+   await camTo(-3.45,-5.55,yawFrom(-3.45,-5.55,-3.35,-5.95),-.85,900);
+   handAct('reach',1600);A.click();await csleep(700);CUP.visible=false;
+   await say('Just an old cup. Nothing else on the shelf moved.',2600);
+   await camTo(-3.45,-5.55,yawFrom(-3.45,-5.55,-3.75,-6.6),-.12,800)}
   TANK.visible=true;TANK.position.set(-3.65,.4,-6.2);await csleep(300);
   handAct('reach',2200);A.click();await tween(k=>{TANK.position.set(-3.65+.15*k,.4+.2*k,-6.2+.4*k)},700);
   await say('The spare gas tank. Heavy.',2000);
   await say('A tag on the valve, in Atuk\'s writing: "Check every night. Do not let it leak again."',3600);
-  TANK.visible=false}
+  TANK.visible=false;cupS=1}
+/* once you are free again, it is standing in the doorway behind you; turn round and it is gone */
+let CUP=null,cupS=0,cupT=0,cupL=0,cupH=0;
+G.tick.push(dt=>{
+  if(cupS===0||G.state!=='d3_chores')return;
+  if(cupS===1){if(G.busy||CINE.on)return;
+    const dxz=Math.atan2(-(-2.5-P.x),-(-5.5-P.z))-P.yaw;if(Math.abs(Math.atan2(Math.sin(dxz),Math.cos(dxz)))<.9)return; /* only placed while you are not looking at the door */
+    FIG.position.set(-2.5,0,-5.5);FIG.userData.sit=false;FIG.userData.hunch=false;FIG.userData.up=false;FIG.rotation.y=Math.atan2(P.x-FIG.position.x,P.z-FIG.position.z);FIG.visible=true;
+    try{G.AMB.duck(3500)}catch(_){}A.tone(48,40,3,.16,'sine');cupS=2;cupT=0;cupL=0;cupH=0;return}
+  if(cupS===2){
+    cupT+=dt;FIG.rotation.y=Math.atan2(P.x-FIG.position.x,P.z-FIG.position.z);
+    let b=Math.atan2(-(FIG.position.x-P.x),-(FIG.position.z-P.z))-P.yaw;b=Math.abs(Math.atan2(Math.sin(b),Math.cos(b)));
+    if(b<.75)cupL+=dt;else cupL=Math.max(0,cupL-dt*.5);
+    if(cupL>.4)cupH+=dt;
+    const near=Math.hypot(P.x-FIG.position.x,P.z-FIG.position.z)<.7;
+    if(cupH>1.3||near){cupS=3;FIG.visible=false;if(cupH>1.3){G.busy=true;(async()=>{await csleep(700);await say(sp('YOU','...What do you want from me.'),2800);G.busy=false})()}}
+    else if(cupT>10){cupS=3;FIG.visible=false}}});
 async function chGasSwap(){
   await camTo(3.2,-5.55,yawFrom(3.2,-5.55,3.2,-6.65),-.3,1100);
   TANK.visible=true;TANK.position.set(3.75,0,-6.05);await csleep(300);
