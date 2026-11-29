@@ -1260,7 +1260,7 @@ function doorTick(){for(const d of DOORS){const closed=Math.abs(d.g.rotation.y-d
 async function dayCard(n,tm,ms=2600){const T=['','Opening','Again','The Knock','The Fire','Goodbye'],S=['','A NORMAL DAY','SOMETHING IS WRONG','DO NOT ANSWER','FIND WHAT IS LEFT','ONE LAST ORDER'],el=$('dday');
   el.className=n===5?'five':'';el.innerHTML=`<i class="bgi" style="background-image:url(cards/d${n}.jpg)"></i><b class="bar"></b><b class="bar b"></b><div class="ct"><div class="k">DAY</div><div class="n" data-t="${n}">${n}</div><div class="t">${T[n]}</div><div class="s">${S[n]}</div></div><div class="cl">${tm}</div>`;
   el.style.opacity=1;await sleep(ms);el.style.opacity=0}
-const G={dayCard,KC,flo,wall,doorLeaf,regDoor,tm:nightClock,yawFrom,ZONES,AABB,AMB,person,THREE,scene,camera,P,EYE,A,CINE,D,WPS,atuk,CROWD,HOME,QUEUE,FEET,shutter,radio,BULB,STREAM,ALK,stain,cupsD,tick:[],day2:null,day3:null,day4:null,day5:null,stools,fan,
+const G={torch,dayCard,KC,flo,wall,doorLeaf,regDoor,tm:nightClock,yawFrom,ZONES,AABB,AMB,person,THREE,scene,camera,P,EYE,A,CINE,D,WPS,atuk,CROWD,HOME,QUEUE,FEET,shutter,radio,BULB,STREAM,ALK,stain,cupsD,tick:[],day2:null,day3:null,day4:null,day5:null,stools,fan,
   $,sleep,say,sp,cineIn,cineOut,camTo,yawTo,csleep,tween,handAct,pose,objT,setClock,setTime,applyLights,bulbSet,flicker,tapOn,tapOff,lids,startAlarm,stopAlarm,drawClock,
   showCrowd,drawBoard,day1Props,shutBlock,chWipe,chCups,chStock,chRefill,DRINKS,SERVED,mkDrink,svDrink,ctex,isLand,atukLeave,M,B,box,
   DOORS,AEV,AMBD,get ac(){return ac},get master(){return master},get ambG(){return ambG},
@@ -1492,7 +1492,7 @@ try{const T=THREE,Mt=c=>new T.MeshLambertMaterial({color:c}),ad=(geo,m,x,y,z)=>{
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611300060';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611300070';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));

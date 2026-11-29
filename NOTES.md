@@ -305,3 +305,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 131 (202611300040): morning crowd scatters along the five-foot way — Raj stays at the shutter, Ah Seng stands apart, Pak Hassan and Mak Cik face each other chatting, Mei Ling stands further right (less cramped).
 - Build 132 (202611300050): NPC idle life — slow breathing + weight-shift sway for everyone standing or sitting (additive, skipped while walking); the chatting pair outside nod.
 - Build 133 (202611300060): morning crowd moved off the 'Go to the kopitiam' waypoint so nobody blocks the marker; chatting pair now right of the door, Mei Ling right of the chalkboard.
+- Build 134 (202611300070): Day 2 closing blackout — after the mop the power cuts (faint outlines only), find the torch in the store room (two duds, then the torch), then the fuse box; lights flicker back and something scrapes; chores continue with the cups.

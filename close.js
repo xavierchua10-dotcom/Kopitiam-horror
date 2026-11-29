@@ -80,7 +80,44 @@ G.closeJump=n=>{ci=n;objT(CL[n].obj)};
 G.closeInit=(dn=1)=>{CLD=dn;wcOff();wcTurn=0;wcHeard=false;cyS=0;lkDone=false;lnS=0;lnLook=0;lnSide=0;lnPrev=null;dsShut=false;ci=0;CFALL.position.set(3.3,.97,-6.45);CFALL.rotation.set(0,0,0);CFALL.scale.setScalar(1.7);CFALL.visible=true;dAt(0);if(AABB.indexOf(doorBlock)<0)AABB.push(doorBlock);SBIN.visible=true;CUPS2.forEach(m=>m.visible=true);BAGW.visible=false;setClock('6:05 PM');objT(CL[0].obj)};
 async function run(i){if(G.busy||CINE.on||i!==ci)return;G.busy=true;A.click();await cineIn();
   await [mop,cups,bagUp,backDoor,throwBag][i]();
-  setClock(['6:12 PM','6:20 PM','6:24 PM','6:27 PM','6:36 PM'][i]);ci++;if(ci>=CL.length){G.state='d'+CLD+'_lock';objT('Lock up')}else if(CLD===3&&i===0){wcCue()}else objT(CL[ci].obj);
+  setClock(['6:12 PM','6:20 PM','6:24 PM','6:27 PM','6:36 PM'][i]);ci++;if(ci>=CL.length){G.state='d'+CLD+'_lock';objT('Lock up')}else if(CLD===3&&i===0){wcCue()}else if(CLD===2&&i===0){await blkStart()}else objT(CL[ci].obj);
+  await camTo(P.x,P.z,P.yaw,0,500);G.busy=false;await cineOut()}
+
+
+/* ---------- Day 2 closing: right after the mop the power cuts. Alone in the dark, find the torch in the store room, then the fuse box. ---------- */
+const BO=[{x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Find the torch in the store room',fn:()=>blkRun(0)},
+ {x:-3.9,z:.5,tx:-4.9,tz:.5,obj:'Check the fuse box',fn:()=>blkRun(1)}];
+let bi=0;
+WPS.d2_blk={get x(){return BO[bi].x},get z(){return BO[bi].z},get tx(){return BO[bi].tx},get tz(){return BO[bi].tz},get lab(){return BO[bi].obj},manual:true,r:.6,go:1,get fn(){return BO[bi].fn}};
+const AMBL=()=>scene.children.find(o=>o.isAmbientLight);
+async function blkStart(){
+  bi=0;G.state='d2_blk';
+  await flicker([.8,.1,.6,0,.25,0],90);G.setLights(false);G.applyLights(0);
+  const am=AMBL();if(am)am.intensity=.11;     /* a little outline so the dark is scary, not unplayable */
+  A.tone(60,38,.7,.12,'sine');A.nz(.5,200,90,.15,'lowpass');
+  await say('...The power just went.',2000);
+  await say('Atuk keeps a torch in the store room.',2400);
+  objT(BO[0].obj)}
+async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click();await cineIn();
+  if(i===0){
+    await camTo(P.x,P.z,yawFrom(P.x,P.z,-3.75,-6.6),-.2,800);
+    handAct('reach',900);await csleep(600);A.nz(.3,400,250,.1);await say('A box of old cups. Dust.',1900);
+    await camTo(P.x,P.z,yawFrom(P.x,P.z,-4.4,-6.3),-.3,700);
+    handAct('reach',900);await csleep(600);A.clink();await say('A lighter. No gas.',1800);
+    await camTo(P.x,P.z,yawFrom(P.x,P.z,-3.2,-6.5),-.35,700);
+    handAct('reach',1100);await csleep(700);A.click();
+    G.torch.intensity=9;
+    await say('There. It still works.',2000);
+    bi=1;objT(BO[1].obj)}
+  else{
+    await camTo(P.x,P.z,yawFrom(P.x,P.z,-4.9,.5),-.05,700);
+    handAct('reach',1300);await csleep(600);A.click();A.nz(.4,300,600,.1,'bandpass',4);
+    await say('The breaker tripped. Flip it back.',2000);
+    G.torch.intensity=0;const am=AMBL();
+    await flicker([.4,0,.9,0,0,.7,1,.2,1],85);G.setLights(true);G.applyLights(1);
+    await csleep(500);A.scrape();
+    await say('Something scraped behind me. Just the pipes.',2400);
+    G.state='d2_close';objT(CL[ci].obj)}
   await camTo(P.x,P.z,P.yaw,0,500);G.busy=false;await cineOut()}
 
 /* 1. mop — something stands at the back of the dark shop */
