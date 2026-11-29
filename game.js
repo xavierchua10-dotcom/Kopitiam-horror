@@ -1311,7 +1311,7 @@ let FXM='auto';try{const v=localStorage.lo_fx;if(v==='full'||v==='off')FXM=v}cat
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291150';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291205';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
@@ -1432,5 +1432,20 @@ $('again').addEventListener('click',()=>location.reload());
 if('serviceWorker' in navigator){const rg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});document.readyState==='complete'?rg():addEventListener('load',rg)}
 requestAnimationFrame(t=>{last=t;frame(t)});
 window.__lo={rnd:renderer,chapter,G,day5:()=>G.day5&&G.day5(),day4:()=>G.day4&&G.day4(),day2:()=>G.day2&&G.day2(),day3:()=>G.day3&&G.day3(),hand:()=>[hV,hMode],D:()=>D,setState:v=>{state=v},setTime,shut:()=>shutter.position.y,board:drawBoard,crowd:showCrowd,land:isLand,st:()=>({state,busy,scareDone,x:P.x,z:P.z,yaw:P.yaw,lights:lightsOn,cur:cur&&cur.id}),goto:(x,z)=>{P.tx=x;P.tz=z},tp:(x,z,y)=>{P.x=x;P.z=z;P.yaw=y||0;P.tx=null},look:(y,p)=>{P.yaw=y;P.pitch=p||0},act:id=>{const o=ITS.find(i=>i.id===id);o.act()},begin};
+/* shop ceiling: same grimy plaster as the upper walls + a thin dark rail (single-sided, so top-down shots still see in) */
+{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#8d8672';x.fillRect(0,0,32,32);
+ let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<26;i++){x.fillStyle='rgba(70,62,46,'+(.06+r()*.1)+')';x.fillRect(r()*32|0,r()*32|0,2+r()*5|0,2+r()*4|0)}
+ for(let i=0;i<10;i++){x.fillStyle='rgba(150,140,115,'+(.08+r()*.08)+')';x.fillRect(r()*32|0,r()*32|0,2+r()*4|0,1)}
+ x.fillStyle='rgba(55,48,36,.22)';x.fillRect(5,9,5,4);x.fillRect(6,8,3,1);x.fillRect(21,20,6,4);x.fillRect(22,24,3,1);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,3.2);t.magFilter=t.minFilter=THREE.NearestFilter;
+ const ce=new THREE.Mesh(new THREE.PlaneGeometry(10,8),new THREE.MeshLambertMaterial({map:t,color:0xbcbcbc,flatShading:true}));
+ ce.rotation.x=Math.PI/2;ce.position.set(0,3.0,0);ce.userData.noSoot=1;ce.name='ceiling';scene.add(ce);
+ const rm=new THREE.MeshLambertMaterial({color:0x6b6553,flatShading:true}),rl=[];
+ const rb=(w,h,d,px,py,pz)=>{const b=new THREE.BoxGeometry(w,h,d);b.translate(px,py,pz);rl.push(b)};
+ rb(10,.1,.1,0,2.95,3.95);rb(10,.1,.1,0,2.95,-3.95);rb(.1,.1,8,-4.95,2.95,0);rb(.1,.1,8,4.95,2.95,0);
+ const pos=[],nor=[],idx=[];let o=0;rl.forEach(b=>{const p=b.attributes.position,n=b.attributes.normal;for(let i=0;i<p.count;i++){pos.push(p.getX(i),p.getY(i),p.getZ(i));nor.push(n.getX(i),n.getY(i),n.getZ(i))}b.index.array.forEach(i=>idx.push(i+o));o+=p.count});
+ const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));mg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));mg.setIndex(idx);
+ const rail=new THREE.Mesh(mg,rm);rail.userData.noSoot=1;rail.name='ceilrail';scene.add(rail)}
 /* sign glow only while the shutter is down: raised, it washed red over the doorway and sky */
 G.tick.push(()=>{if(window.__sg)window.__sg.visible=shutter.position.y<2.6});
