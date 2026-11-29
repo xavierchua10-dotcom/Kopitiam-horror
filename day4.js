@@ -238,6 +238,8 @@ async function centreRun(){
   A.tone(900,900,2.4,.09,'sine');
   try{if(G.SFX&&G.SFX.has('stinger'))G.SFX.play('stinger',{g:.9})}catch(_){}
   await flicker([1.3],140);applyLights(0);
+  /* let the black frame actually reach the screen first, so any hitch from the change happens while it is dark, not on the bright flash */
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   let chant=null;try{if(G.SFX&&G.SFX.has('chant_wrong'))chant=G.SFX.loop('chant_wrong',{g:.55,fade:3})}catch(_){}
   RED.visible=true;RED.children.forEach(o=>{o.visible=true;if(o.material&&o.material.map)o.material.opacity=1});
   Object.values(WORDS).forEach(m=>{if(m){m.visible=true;m.material.opacity=1}});

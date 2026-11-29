@@ -333,3 +333,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 159: Day 4 story lines: Atuk answers the news (sorry, only you got out), admits he does not want to be alone, and sends you home to sleep so the day resets.
 - Build 160: shove-fall is one smooth move (drop + spin to the figure in 0.9s) so there is no floor stare; figure visible from the start.
 - Build 161: FIXED the real cause of the fall freeze: the black figure's raised-arm code replaced an arm object with a number and threw an error every frame. Arms now posed properly.
+- Build 162: transformation: black frame is drawn first, then the change is applied in the dark so a phone hitch no longer freezes the bright flash.
