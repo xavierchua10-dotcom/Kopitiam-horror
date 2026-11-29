@@ -286,3 +286,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 112 (202611291620): night shift is now 8 PM to 2 AM (Atuk's lines + clock); the night cards moved to 3:07 AM (Night 2) and 4:07 AM (Night 3) so they stay after closing.
 - Build 113 (202611291650): matched the other clocks to the 8 PM shift — chalk sign says 8pm - 2am, bedside alarm reads 7:55 when you wake, and the living-room wall clock now shows real time (the shop clock stays stopped at 5:48).
 - Build 114 (202611291720): Malaysian street details — JALAN BESAR name plates at the junction poles, utility poles with wires, a gutter drain along the kerb, notices on the shop's west wall (price list, JANGAN MEROKOK, ice-cold poster).
+- Build 115 (202611291800): Day 1 pre-blackout scene — a lorry rumbles past, customers comment, Pak Hassan steps out to watch it, it brakes and turns away down the road; he returns to his seat, then the existing blackout follows.

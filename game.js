@@ -893,11 +893,51 @@ async function toEvening(){busy=true;await say('The day goes by. Kopi, toast, th
   const dc=$('dcard');dc.innerHTML='EVENING<small>5:40 PM</small>';dc.style.opacity=1;await sleep(1800);dc.style.opacity=0;
   $('fade').style.opacity=0;state='d1_rule';objT('Talk to Atuk');busy=false}
 /* ---- Day 1 evening: the hints, the blackout (the crash, unseen), the fuse box, the customers leave ---- */
+/* ---- Day 1, just before the blackout: a lorry rumbles past, Pak Hassan steps out to look, it turns away down the road ---- */
+let LORRY=null;
+function lorryMesh(){if(LORRY)return LORRY;const T=THREE,L=new T.Group(),lm=c=>new T.MeshLambertMaterial({color:c}),bm=c=>new T.MeshBasicMaterial({color:c,fog:false});
+  const add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);L.add(o);return o};
+  add(new T.BoxGeometry(6,2.6,2.4),lm(0xb8b4aa),1.2,2.0,0);add(new T.BoxGeometry(6.02,.3,2.42),lm(0x9a2a24),1.2,1.1,0);
+  add(new T.BoxGeometry(2,2.1,2.3),lm(0xc8321e),-2.8,1.85,0);add(new T.BoxGeometry(.05,.9,1.8),lm(0x1a2230),-3.8,2.3,0);add(new T.BoxGeometry(8,.35,2),lm(0x222226),0,.65,0);
+  const wg=new T.CylinderGeometry(.55,.55,.35,10),wmat=lm(0x111113);
+  for(const x of[-3,.2,2.6])for(const z of[-1.15,1.15]){const w=add(wg,wmat,x,.55,z);w.rotation.x=Math.PI/2}
+  L.userData.tl=[];
+  for(const z of[-.8,.8]){add(new T.SphereGeometry(.16,6,5),bm(0xfff3c0),-3.85,1.2,z);L.userData.tl.push(add(new T.SphereGeometry(.15,6,5),bm(0x4a0e08),4.25,1.1,z))}
+  L.visible=false;scene.add(L);LORRY=L;return L}
+async function d1Lorry(){
+  const p0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch},L=lorryMesh(),C=CROWD,PH=C[3],hm=HOME[3];
+  const walkTo=async(q,pts)=>{let cx=q.position.x,cz=q.position.z;for(const [tx,tz] of pts){const dx=tx-cx,dz=tz-cz,D=Math.hypot(dx,dz);if(D<.01)continue;const x0=cx,z0=cz,ry=q.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
+    await tween(k=>{q.position.set(x0+dx*k,0,z0+dz*k);q.rotation.y=ry+dyy*Math.min(1,k*5);pose(q,performance.now()/220,'walk')},D/1.25*1000);cx=tx;cz=tz}pose(q,0,'stand')};
+  await camTo(-.3,-1.9,yawFrom(-.3,-1.9,1.8,8.6),.02,900);
+  /* the lorry: fast past the door, then it slows, brake lights, and turns away at the end of the street */
+  L.rotation.set(0,0,0);L.position.set(26,0,10.8);L.visible=true;L.userData.tl.forEach(m=>m.material.color.setHex(0x4a0e08));
+  A.nz(8,120,55,.2,'lowpass',.8);A.tone(66,46,7,.08,'sawtooth');
+  const run=(async()=>{await tween(k=>{L.position.x=26-30*k},3600);
+    L.userData.tl.forEach(m=>m.material.color.setHex(0xff2a1a));try{G.SFX&&G.SFX.play('screech_drag',{g:.18,lp:2600,rate:1.5})}catch(_){}
+    await tween(k=>{L.position.x=-4-32*k;const t=Math.max(0,(k-.72)/.28);L.rotation.y=t*.9;L.position.z=10.8+t*3},14000);
+    L.visible=false})();
+  C.forEach(c=>{if(c!==PH)c.rotation.y=yawFrom(c.position.x,c.position.z,2,9.5)});PH.rotation.y=yawFrom(PH.position.x,PH.position.z,2,9.5);
+  await csleep(1500);
+  await say(sp('AH SENG','Aiyo, that lorry drive so fast.'),2400,C[0]);
+  await say(sp('MEI LING',"Later crash into somebody's shop, how?"),2600,C[4]);
+  /* Pak Hassan gets up and steps out to look */
+  const out=walkTo(PH,[[-.7,-.5],[-.6,2.6],[-.9,4.9]]);await out;
+  PH.rotation.y=yawFrom(-.9,4.9,-12,10);
+  await camTo(.9,4.2,yawFrom(.9,4.2,-11,9.6),.04,1000);
+  await say(sp('PAK HASSAN',"Brakes sound funny again... eh, he is turning away already."),3400,PH);
+  await run;
+  await say(sp('RAJ','Phew. For one second I thought it will really crash in.'),3000,C[2]);
+  /* he walks back to his seat */
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,-1.7,-.5),.0,700);
+  await walkTo(PH,[[-.6,2.6],[-.7,-.5],[hm[0],hm[1]]]);PH.position.set(hm[0],0,hm[1]);PH.rotation.y=hm[2];pose(PH,0,'sit');
+  C.forEach((c,i)=>{c.rotation.y=HOME[i][2]});
+  await camTo(p0.x,p0.z,p0.yaw,p0.pitch,900)}
 async function d1Evening(){
   await say(sp('ATUK','Still full house, hah. Nobody want go home today.'),2800);
   await say(sp('YOU','It is nearly six, Atuk. Should I tell them we are closing?'),3000);
   await say(sp('ATUK','Let them sit. Customers are customers.'),2400);
   await say(sp('ATUK','See? The kopi still hot. Since morning, never cold.'),3000);
+  await d1Lorry();
   await say(sp('YOU','Atuk... what did we do before we opened today?'),2800);
   await say(sp('ATUK','Hm? ...Cucu. Atuk want to tell you one thing. Whatever happen later, you must not--'),3600);
   A.tone(190,184,1.1,.04,'sawtooth');await sleep(900);A.tone(190,184,1.6,.05,'sawtooth');await sleep(1000);
@@ -1363,11 +1403,12 @@ try{const T=THREE,cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291720';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291800';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
 import('./day5.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day5 not loaded',e));
+G.d1Lorry=d1Lorry;
 import('./store.js'+V).then(m=>m.default(G)).catch(e=>console.warn('store not loaded',e));
 import('./close.js'+V).then(m=>m.default(G)).catch(e=>console.warn('close not loaded',e));
 import('./sfx.js'+V).then(m=>m.default(G)).catch(e=>console.warn('sfx not loaded',e));
