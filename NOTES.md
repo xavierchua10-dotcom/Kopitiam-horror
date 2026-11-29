@@ -340,3 +340,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 166: Day 5: customers only turn their HEAD to you (bodies stay seated); after Atuk fades the shop is empty, a bright light fills the open shutter, you walk into it and wake in the hospital.
 - Build 167: removed the white ECG/arm/nurse scene; after the light you go dark, blink your eyes open and see Mama and Papa.
 - Build 168: Day 5 wipes every Day 4 leftover (bloody hand on the newspaper, wounds, wall words, flames).
+- Build 169: Day 5 driver is now an ordinary tired man (head up, holding his cap, red wet eyes) with a long sad apology (double jobs, school fees, son's birthday, closed his eyes one second); you forgive him and send him home to his boy.
