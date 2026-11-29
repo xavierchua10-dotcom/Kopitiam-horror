@@ -137,9 +137,21 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await say(sp('ATUK','Oh. ...Good. Atuk forget things lately.'),2800);
   await say(sp('ATUK','Cucu, go store room. Take the new kopi powder.'),2800);
   await say(sp('YOU','Okay, Atuk.'),1500);
-  await camTo(P.x,P.z,yawTo(-.2,-.2),0,700);
-  G.state='d4_errand';objT('Get the kopi powder from the store room');G.busy=false;await cineOut()}
-async function centre(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  G.state='d4_errand';objT('Get the kopi powder from the store room');
+  await centreRun()}
+async function centre(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();await centreRun()}   /* dev / fallback entry; the normal game walks you here by itself */
+/* screen glitch: a short burst of colour-split bars, hue shifts and a sideways jitter (colour only, never a white strobe) */
+let GLEL=null;
+async function glitch(ms=450){if(!GLEL){GLEL=document.createElement('div');GLEL.style.cssText='position:fixed;inset:0;z-index:38;pointer-events:none;opacity:0;mix-blend-mode:screen;overflow:hidden';document.body.appendChild(GLEL)}
+  const el=GLEL,cv=document.querySelector('canvas'),n=6;
+  A.nz(.3,3200,1600,.1,'highpass');A.tone(190,50,.35,.1,'sawtooth');
+  for(let k=0;k<n;k++){let h='';for(let b=0;b<4;b++){const t=Math.random()*92,hh=2+Math.random()*12,dx=(Math.random()-.5)*70,col=Math.random()<.5?'rgba(255,40,80,.38)':'rgba(40,255,230,.3)';h+=`<div style="position:absolute;left:${dx}px;right:${-dx}px;top:${t}%;height:${hh}%;background:${col}"></div>`}
+    el.innerHTML=h;el.style.opacity=1;
+    if(cv){cv.style.filter=`hue-rotate(${(Math.random()-.5)*170}deg) saturate(${1.5+Math.random()*2}) contrast(${1.2+Math.random()*.6})`;cv.style.transform=`translate(${(Math.random()-.5)*16}px,${(Math.random()-.5)*5}px) scale(1.012)`}
+    await sleep(ms/n)}
+  el.style.opacity=0;el.innerHTML='';if(cv){cv.style.filter='';cv.style.transform=''}}
+async function centreRun(){
+  await camTo(P.x,P.z,yawTo(-.2,-.2),0,800);
   await pace(-.2,-.2,1.3);
   await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,-1.2),-.05,900);
   await say('...Why did I stop walking?',2200);
@@ -155,13 +167,14 @@ async function centre(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   RED.children.forEach(o=>o.visible=false);RED.visible=true;
   for(const [i,w] of [[1,'left'],[0,'back'],[3,'right'],[2,'front'],[4,'ceil']]){const cc=CROWD[i];
     await camTo(-.2,-.2,yawFrom(-.2,-.2,cc.position.x,cc.position.z),-.08,900);
-    await flicker([0,.5,0,.3],70);G.gore([i]);applyLights(.7);bg=Math.max(260,bg*.72);
+    const gl=glitch(450);await csleep(190);turnTo(cc,1);G.gore([i]);bg=Math.max(260,bg*.72);
+    await Promise.all([gl,flicker([0,.5,0,.3],70)]);applyLights(.7);
     if(w==='ceil')await camTo(-.2,-.2,yawFrom(-.2,-.2,-1.7,1.1),.8,900);
     const wm=WORDS[w];if(wm){wm.visible=true;wm.material.opacity=0;await tween(k=>{wm.material.opacity=k},1000)}
     A.tone(70,45,.4,.16,'sine');await csleep(500)}
   /* the break: one long tone, the lights flicker, the whole shop goes red */
   beep=false;A.tone(900,900,2.4,.09,'sine');
-  await flicker([.5,0,.7,0,.2],90);
+  glitch(650);await flicker([.5,0,.7,0,.2],110);
   RED.children.forEach(o=>{o.visible=true;if(o.material&&o.material.map)o.material.opacity=1});G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.08) 0%,rgba(140,30,22,.5) 100%)';
   A.tone(60,45,1.4,.14,'sine');
   await flicker([0,.3,0,.2,0,.4],110);
