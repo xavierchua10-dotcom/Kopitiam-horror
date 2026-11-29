@@ -41,7 +41,7 @@ function buildRed(){if(built)return;built=true;
   WORDS.wc1=dec(2.2,1.7,308,238,(g,px,py)=>{cjk(g,'好冷',px*.5,py*.42,120);palms(3)(g,px,py)},[-9.47,1.5,2.95],Math.PI/2);
   WORDS.wc2=dec(2.0,1.6,280,224,(g,px,py)=>{cjk(g,'别看',px*.5,py*.42,115);palms(3)(g,px,py)},[-8.25,1.55,3.94],Math.PI);
   WORDS.kit1=dec(3.4,1.5,476,210,(g,px,py)=>{cjk(g,'火',px*.3,py*.45,150);cjk(g,'好热',px*.68,py*.5,110);palms(3)(g,px,py)},[2.0,1.75,-6.96],0);
-  WORDS.kit2=dec(2.3,1.6,322,224,(g,px,py)=>{cjk(g,'救我',px*.5,py*.42,120);palms(3)(g,px,py)},[-2.46,1.5,-5.5],Math.PI/2);
+  WORDS.kit2=dec(2.0,1.2,280,168,(g,px,py)=>{cjk(g,'救我',px*.5,py*.44,100);palms(3)(g,px,py)},[-1.1,1.4,-6.96],0);   /* back wall, left of the stove: the side walls have the store room and lane doors */
   WORDS.tvs=dec(1.2,1.6,168,224,(g,px,py)=>{cjk(g,'看',px*.5,py*.42,130);palms(2)(g,px,py)},[4.96,1.55,1.6],-Math.PI/2);
   WORDS.atk=dec(1.4,1.6,196,224,(g,px,py)=>{cjk(g,'阿公',px*.5,py*.4,95);palms(2)(g,px,py)},[4.96,1.55,3.45],-Math.PI/2);
   WORDS.tr1=dec(4,2.0,560,280,(g,px,py)=>{cjk(g,'出不去',px*.5,py*.42,130);palms(4)(g,px,py)},[7.75,2.0,-9.44],0);
