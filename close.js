@@ -252,7 +252,7 @@ G.tick.push(dt=>{
       if(cyLook>.9){G.busy=true;(async()=>{await csleep(500);await say('"...maaf..."',2400);G.busy=false})()}}}});
 
 /* Day 3: right after the mop, someone is crying in the toilet. Go in: slow lean over the bowl, nothing there. Walk out and the figure is suddenly standing in the hall. */
-let wcTurn=0,wcHeard=false,wcCry=0,wcLook=0,wcT=0,wcGlow=0;
+let wcShk=0,wcTurn=0,wcHeard=false,wcCry=0,wcLook=0,wcT=0,wcGlow=0;
 const wcOn=()=>{wcGlow=1};
 function wcOff(){wcGlow=0}
 function wcCue(){G.state='d3_wc';objT('Check the toilet');wcOn();wcHeard=false;wcCry=1.5}
@@ -285,13 +285,17 @@ G.tick.push(dt=>{
   const F=G.FIG;
   if(wcTurn===1){
     if(P.x>-5.7){wcTurn=0;return}
-    if(P.x>-7.7&&-Math.sin(P.yaw)>.3){F.position.set(-5.3,0,2.5);F.userData.sit=false;F.userData.hunch=false;F.userData.up=false;F.visible=true;wcTurn=2;wcT=0;wcLook=0;try{G.AMB.duck(3000)}catch(_){}A.tone(48,40,2.2,.14,'sine')}
+    if(P.x>-7.7&&-Math.sin(P.yaw)>.3){/* the one real jumpscare: lights cut, it is right in front of you */
+      G.setLights(false);G.applyLights(0);const am=scene.children.find(o=>o.isAmbientLight);if(am)am.intensity=.24;
+      F.position.set(P.x+1.4,0,2.5);F.userData.sit=false;F.userData.hunch=false;F.userData.up=false;F.visible=true;wcTurn=2;wcT=0;wcLook=0;wcShk=.5;
+      try{G.AMB.duck(3500)}catch(_){}try{A.sting()}catch(_){}try{if(G.SFX&&G.SFX.has('stinger'))G.SFX.play('stinger',{g:1})}catch(_){}A.tone(48,40,2.2,.2,'sine')}
     return}
   if(wcTurn===2){
+    if(wcShk>0){wcShk-=dt;const k=Math.max(0,wcShk)/.5;P.yaw+=(Math.random()-.5)*.06*k;P.pitch+=(Math.random()-.5)*.05*k}
     F.rotation.y=Math.atan2(P.x-F.position.x,P.z-F.position.z);wcT+=dt;
     let b=Math.atan2(-(F.position.x-P.x),-(F.position.z-P.z))-P.yaw;b=Math.abs(Math.atan2(Math.sin(b),Math.cos(b)));
     if(b<.5)wcLook+=dt;else wcLook=Math.max(0,wcLook-dt*.5);
-    if(wcLook>.5||wcT>90){wcTurn=3;F.visible=false}}});
+    if(wcLook>1.3||wcT>90){wcTurn=3;F.visible=false;(async()=>{await csleep(700);await flicker([.4,0,.8,.2,1],85);G.setLights(true)})()}}});
 
 /* Day 2: free roam after the last bag. Turn from the bins and it is standing in front of the back door, the way back in. Look at it and it is gone. */
 let lnS=0,lnLook=0,lnSide=0,lnPrev=null,lnT=0,dsShut=false;
