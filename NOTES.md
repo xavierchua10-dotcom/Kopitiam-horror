@@ -327,3 +327,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 153 (202611300260): fix — customers were showing wounds before the transformation (the pre-load painted them early). Wounds are now built hidden in the pre-load and only put on at the flash.
 - Build 154 (202611300270): Day 4 fall rework — slow walk down the aisle (stops well short of the customers), the black figure standing right behind you shoves you, you fall to your hands and knees and look back: he stands over you with his arms out, then the lights flicker and he is gone. The two black arms are removed.
 - Build 155 (202611300280): Day 4 fall — the black figure is already standing behind you when you turn (was appearing as you turned), closer, and stays 2s before it vanishes.
+- Build 156: black figure no longer appears beside the TV before the news (hidden for the whole news scene); look-back figure render verified in full + lite.

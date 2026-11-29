@@ -283,8 +283,7 @@ async function afterFlash(){
   stop();
   const FIG=G.FIG;
   await flicker([.1,0,.1]);applyLights(.12);bulbSet(.12);
-  FIG.position.set(4.1,0,1.4);FIG.rotation.y=Math.atan2(P.x-4.1,P.z-1.4);FIG.visible=true;
-  G.tvSet('static');A.static(.25);A.sting();
+  FIG.visible=false;G.tvSet('static');A.static(.25);A.sting();
   await camTo(P.x,P.z,yawFrom(P.x,P.z,4.6,1.0),.22,1400);
   await csleep(1600);
   await flicker([0,.1,0]);applyLights(.12);bulbSet(.12);FIG.visible=false;
@@ -385,7 +384,7 @@ async function footage(){
   cc.style.transition='opacity .5s'}
 
 async function newsScene(onFloor){
-  setClock('12:48 PM');
+  G.FIG.visible=false;setClock('12:48 PM');
   if(onFloor){G.tvSet('crash');A.static(.05);await csleep(600)}
   else{
   await camTo(3.9,.5,yawFrom(3.9,.5,4.9,.5),.27,1400);
