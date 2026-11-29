@@ -329,3 +329,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 155 (202611300280): Day 4 fall — the black figure is already standing behind you when you turn (was appearing as you turned), closer, and stays 2s before it vanishes.
 - Build 156: black figure no longer appears beside the TV before the news (hidden for the whole news scene); look-back figure render verified in full + lite.
 - Build 157: shove-fall quicker; you look back at the figure right after you land (no long floor stare).
+- Build 158: black figure is drawn once in view during the black-screen warm-up so it no longer stalls the first time it appears.

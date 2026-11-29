@@ -130,7 +130,7 @@ async function warmUp(){
     darkAtmos(.45);
     G.FIG.visible=true;G.tvSet('static');G.tvSet('crash');
     {const R=G.rnd;if(R){R.compile(scene,G.camera);scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(mm=>{if(!mm)return;for(const k in mm){const v=mm[k];if(v&&v.isTexture)try{R.initTexture(v)}catch(_){}}})})}}
-    for(const [x,z,tx,tz] of [[-.2,-.2,-3,.3],[-.2,-.2,3.9,3.5],[2.5,2,-3,-1]]){P.x=x;P.z=z;P.yaw=yawFrom(x,z,tx,tz);P.pitch=0;EYE.y=1.6;await csleep(260)}
+    for(const [x,z,tx,tz] of [[-.2,-.2,-3,.3],[-.2,-.2,3.9,3.5],[2.5,2,-3,-1]]){P.x=x;P.z=z;P.yaw=yawFrom(x,z,tx,tz);P.pitch=0;EYE.y=1.6;G.FIG.position.set(x-Math.sin(P.yaw)*1.8,0,z-Math.cos(P.yaw)*1.8);await csleep(320)}
   }catch(e){}
   RED.visible=false;Object.values(WORDS).forEach(m=>{if(m)m.visible=false});goreHide();G.FIG.visible=false;G.tvSet('off');
   cleanAtmos();inFootage=false;
