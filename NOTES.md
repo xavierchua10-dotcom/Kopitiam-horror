@@ -290,3 +290,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 116 (202611291830): pre-blackout lorry reworked — a horn cuts Atuk off mid-sentence, you turn and step back to peek out as the lorry passes, then look back into the shop and watch Pak Hassan get up and walk out; Atuk finishes his line afterwards.
 - Build 117 (202611291900): Night 1 — Atuk now gives a reason for the night shift (the ones who come now only come at night; somebody must open for them).
 - Build 118 (202611292000): Day 2 opening built slowly — customers repeat yesterday's words, cold cup with a skin, faint static then everyone goes silent and turns to the radio, whispered 'lori hilang kawalan', Atuk walks over slowly and switches it off (no shouting), customers resume as if nothing happened.
+- Build 119 (202611292030): Day 2 radio scene — camera pulls back when Atuk reaches the radio so his whole figure shows instead of blending into the table.

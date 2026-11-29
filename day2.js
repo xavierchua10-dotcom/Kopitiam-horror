@@ -114,7 +114,9 @@ async function radioScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn()
   {const x0=atuk.position.x,z0=atuk.position.z,tx=4.05,tz=.5;atuk.rotation.y=yawFrom(x0,z0,tx,tz);
    await tween(k=>{atuk.position.set(x0+(tx-x0)*k,0,z0+(tz-z0)*k);pose(atuk,performance.now()/170,'walk')},2600)}
   pose(atuk,0,'stand');atuk.rotation.y=0;
-  await csleep(500);
+  /* pull the camera back so his whole figure reads against the room, not against the table */
+  await camTo(2.7,1.5,yawFrom(2.7,1.5,3.95,-.1),-.08,1100);
+  await csleep(400);
   A.static(0);A.click();
   await tween(k=>{atuk.position.x=4.05+Math.sin(k*60)*.012*(1-k)},700);
   await say(sp('ATUK','Matikan, cucu. Bad luck to listen.'),2600);
