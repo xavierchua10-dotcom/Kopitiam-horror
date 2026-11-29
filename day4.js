@@ -110,11 +110,13 @@ function goreWarm(){
   GORE.meshes=[];scene.traverse(o=>{if(!before.has(o)&&o.isMesh)GORE.meshes.push(o)});
   GORE.ready=true}
 function goreHide(){
+  setWreck(false);drawBoard(1);
   if(!GORE.ready)return;
   GORE.ctx.forEach(([g,m],i)=>{g.putImageData(GORE.clean[i],0,0);m.needsUpdate=true});
   GORE.meshes.forEach(o=>o.visible=false);
   try{CROWD[2].userData.L.sh.children[2].visible=true}catch(_){}}
 function goreReveal(){
+  setWreck(true);drawBoard(5);   /* the bent fan, dead tube, toppled stools and the faded sign only break when the shop does */
   if(!GORE.ready){G.gore();G.goreVis&&G.goreVis(true);return}
   GORE.ctx.forEach(([g,m],i)=>{g.putImageData(GORE.wound[i],0,0);m.needsUpdate=true});
   GORE.meshes.forEach(o=>o.visible=true);
@@ -141,8 +143,8 @@ async function warmUp(){
 async function start(){
   G.busy=true;G.state='d4_intro';objT('');
   setTime('dusk');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');drawClock(7,30);
-  shutter.position.y=3.6;shutBlock(false);drawBoard(5);day1Props(true);G.tvSet('off');G.FIG.visible=false;
-  G.details();buildRed();RED.visible=false;   /* the shop starts normal; it breaks in front of you in greet() */
+  shutter.position.y=3.6;shutBlock(false);drawBoard(1);day1Props(true);G.tvSet('off');G.FIG.visible=false;
+  G.details();buildRed();setWreck(false);RED.visible=false;   /* the shop starts normal; it breaks in front of you in greet() */
   showCrowd(true);D.crowd=true;CROWD.forEach((c,i)=>{c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.y=HOME[i][2];pose(c,0,'sit')});
   atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;pose(atuk,0,'stand');FEET.visible=false;
   atukMats=[];atuk.traverse(o=>{if(o.isMesh&&o.material&&(!o.material.map||o.material.map.userData.cloth)){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.72;atukMats.push(o.material)}});
@@ -286,7 +288,7 @@ async function afterFlash(){
   const FIG=G.FIG;
   await flicker([.1,0,.1]);applyLights(.12);bulbSet(.12);
   FIG.visible=false;G.tvSet('static');A.static(.25);A.sting();
-  await camTo(P.x,P.z,yawFrom(P.x,P.z,4.6,1.0),.22,1400);
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,4.93,.5),Math.atan2(2.1-EYE.y,Math.hypot(4.93-P.x,.5-P.z)),1400);   /* the TV dead centre */
   await csleep(1600);
   await flicker([0,.1,0]);applyLights(.12);bulbSet(.12);FIG.visible=false;
   await newsScene(true)}

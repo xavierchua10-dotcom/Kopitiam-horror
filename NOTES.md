@@ -335,3 +335,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 161: FIXED the real cause of the fall freeze: the black figure's raised-arm code replaced an arm object with a number and threw an error every frame. Arms now posed properly.
 - Build 162: transformation: black frame is drawn first, then the change is applied in the dark so a phone hitch no longer freezes the bright flash.
 - Build 163: you answer each customer when they give you their keepsake (accepting it, not looting).
+- Build 164: Day 4 shop is normal (straight fan, lamp, stools, sign with wording) until the flash; wreck + faded sign applied at the flash. TV centred on screen for the news.
