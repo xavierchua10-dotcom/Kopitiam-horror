@@ -144,9 +144,12 @@ async function atukLast(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   {const fo=DR.userData.aR.fo,cm=new THREE.MeshLambertMaterial({color:0x24344f}),cap=new THREE.Mesh(new THREE.CylinderGeometry(.1,.11,.07,12),cm);cap.position.set(0,-.3,.07);fo.add(cap);
    const br=new THREE.Mesh(new THREE.BoxGeometry(.13,.015,.09),cm);br.position.set(0,-.29,.16);fo.add(br)}
   DR.visible=true;G.pose(DR,0,'stand');DR.rotation.y=yawFrom(-.2,5.8,P.x,P.z);
-  let drOn=true;G.tick.push(dt=>{if(!drOn)return;const u=DR.userData,t=performance.now()/1000;u.body.rotation.x=Math.sin(t*2.1)*.015+.02;u.head.rotation.x=.04+Math.sin(t*2.1+.6)*.02;u.aL.up.rotation.x=.05+Math.sin(t*4.2)*.015});
+  let drOn=true,drWalk=true;G.tick.push(dt=>{if(!drOn||drWalk)return;const u=DR.userData,t=performance.now()/1000;u.body.rotation.x=Math.sin(t*2.1)*.015+.02;u.head.rotation.x=.04+Math.sin(t*2.1+.6)*.02;u.aL.up.rotation.x=.05+Math.sin(t*4.2)*.015});
   await say('Dusk. A man stands in the doorway, holding his cap in his hands.',3200);
-  await tween(k=>{const e=k*k*(3-2*k);DR.position.z=5.8-2.0*e;DR.position.x=-.2-.1*e;DR.rotation.y=yawFrom(DR.position.x,DR.position.z,P.x,P.z);if((k*40|0)%9===0)A.step&&A.step()},3000);
+  {let ph=0,lz=DR.position.z,ls=0;
+   await tween(k=>{const e=k*(2-k)*.35+k*.65;DR.position.z=5.8-2.0*e;DR.position.x=-.2-.1*e;DR.rotation.y=yawFrom(DR.position.x,DR.position.z,P.x,P.z);
+     const d=Math.abs(lz-DR.position.z);lz=DR.position.z;ph+=d*3.3;G.pose(DR,ph,'walk');if(ph-ls>1.6){ls=ph;A.step&&A.step()}},3600)}
+  G.pose(DR,0,'stand');drWalk=false;
   await camTo(P.x,P.z,yawTo(DR.position.x,DR.position.z),.08,700);
   const dm=t=>Math.max(2800,Math.min(6600,t.length*60)),dsay=t=>say(sp('DRIVER',t),dm(t)),ysay=t=>say(sp('YOU>DRIVER',t),Math.max(2200,t.length*70));
   await dsay('...Maaf. Maaf, adik. I do not know how to say it enough.');

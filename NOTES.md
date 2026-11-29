@@ -342,3 +342,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 168: Day 5 wipes every Day 4 leftover (bloody hand on the newspaper, wounds, wall words, flames).
 - Build 169: Day 5 driver is now an ordinary tired man (head up, holding his cap, red wet eyes) with a long sad apology (double jobs, school fees, son's birthday, closed his eyes one second); you forgive him and send him home to his boy.
 - Build 170: driver: removed the red eye tint (kept soft tired shadows + faint tears).
+- Build 171: Day 5 driver walks in with the normal walking animation and footsteps instead of gliding.
