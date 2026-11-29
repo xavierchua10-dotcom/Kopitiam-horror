@@ -193,38 +193,32 @@ function darkAtmos(lv0=.1){inFootage=false;
 /* the CCTV is the clean shop from three days ago: no flames, smoke, soot, fog or fire light */
 function cleanAtmos(){inFootage=true;FIRE.forEach(f=>{f.visible=false;const u=f.userData;if(u&&u.comp){u.comp.forEach(o=>o.visible=false);u.on=false}});SM&&SM.forEach(s=>s.visible=false);SOOT&&(SOOT.visible=false);
   if(fogD0!==null){scene.fog.density=fogD0;scene.fog.color.setHex(fogC0)}}
-/* ---- on the way to the store room: you trip, the driver's black hands grab your legs from the floor, then are gone ---- */
+/* ---- on the way to the store room: the black figure, standing right behind you, shoves you; you fall, look back, he is standing over you with his arms still out, then gone ---- */
 async function trip(){
   const cam=G.camera,x0=P.x,z0=P.z,pit0=P.pitch,yw=P.yaw;
-  const M0=new THREE.MeshBasicMaterial({color:0x040404}),H=new THREE.Group();
-  const bx=(w,h,d,x,y,z,r)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M0);m.position.set(x,y,z);if(r)m.rotation.set(r[0],r[1],r[2]);H.add(m);return m};
-  /* a dark shape lying on the floor ahead of you, two long arms reaching back across your legs */
-  const hd=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),M0);hd.position.set(0,.14,-.95);hd.scale.set(1,.9,1.15);H.add(hd);
-  bx(.42,.16,.8,0,.1,-1.45);
-  for(const sx of[-.2,.2]){bx(.07,.07,.95,sx,.07,-.5);for(let k=0;k<4;k++)bx(.018,.018,.13,sx+(k-1.5)*.02,.05,-.01,[0,(k-1.5)*.15,0])}
-  const fx=-Math.sin(yw),fz=-Math.cos(yw);H.position.set(x0+fx*.55,0,z0+fz*.55);H.rotation.y=yw+Math.PI;H.visible=false;scene.add(H);
-  /* the stumble */
-  A.tone(75,40,.5,.3,'sine');A.nz(.2,500,200,.25,'lowpass',.8);
+  const FIG=G.FIG,fu=FIG.userData.pm&&FIG.userData.pm.userData,fx=-Math.sin(yw),fz=-Math.cos(yw);
+  /* the shove: a gasp, a lurch, you go down on your hands and knees */
+  A.tone(75,40,.5,.3,'sine');A.nz(.3,900,300,.2,'bandpass',1);
   const e0=EYE.y;
-  await tween(k=>{const e=k*k;EYE.y=e0+(.5-e0)*e;P.pitch=pit0-.75*e;cam.rotation.z=.26*e;P.x=x0+fx*.25*k;P.z=z0+fz*.25*k},650);
+  await tween(k=>{const e=k*k;EYE.y=e0+(.5-e0)*e;P.pitch=pit0-.5*e;cam.rotation.z=.26*e;P.x=x0+fx*.45*k;P.z=z0+fz*.45*k},520);
   A.nz(.18,200,80,.35,'lowpass',.8);
-  await csleep(500);
-  /* a hand on each leg */
-  H.visible=true;A.nz(.9,500,180,.14,'bandpass',1);
-  try{G.SFX&&G.SFX.has('monster_growl_1')&&G.SFX.play('monster_growl_1',{g:.35,lp:900,rate:.75})}catch(_){}
-  await tween(k=>{P.pitch=pit0-.75-Math.sin(k*40)*.015;cam.rotation.z=.26+Math.sin(k*33)*.02},1500);
-  await say('...Something is holding my leg.',2200);
-  /* gone */
+  await csleep(700);
+  /* you look back over your shoulder: he is standing over you, arms still out from the push */
+  FIG.position.set(P.x-fx*2.3,0,P.z-fz*2.3);FIG.rotation.y=Math.atan2(P.x-FIG.position.x,P.z-FIG.position.z);FIG.visible=true;
+  const a0=fu&&fu.aL?[fu.aL.up,fu.aR.up]:null;if(fu&&fu.aL){fu.aL.up=1.7;fu.aR.up=1.7}
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,FIG.position.x,FIG.position.z),.16,700);
+  A.sting();A.tone(120,60,.5,.25,'sawtooth');
+  await csleep(1500);
   await flicker([.15,.9,.1,1],110);
-  H.visible=false;scene.remove(H);
+  FIG.visible=false;if(a0){fu.aL.up=a0[0];fu.aR.up=a0[1]}
   await csleep(600);
-  /* you stay down: roll your head to the room and look up at the customers from the floor */
+  /* you stay down: turn your head to the room and look up at the customers from the floor */
   await camTo(P.x,P.z,yawFrom(P.x,P.z,-3,-.6),.3,1100);
   await say('...What was that?',2000)}
 
 async function centreRun(){
   await camTo(P.x,P.z,yawTo(-.2,-.2),0,800);
-  await pace(-.2,-.2,1.3);
+  await pace(1.0,.8,1.0);   /* a slow walk down the aisle, well short of the customers' tables */
   await trip();   /* you go down in the middle of the shop and stay on the floor for everything that follows, until the news is over */
   let bg=1000;beep=true;(async()=>{while(beep){A.tone(900,900,.12,.09,'sine');await sleep(bg)}})();
   A.tone(60,45,2,.1,'sine');
