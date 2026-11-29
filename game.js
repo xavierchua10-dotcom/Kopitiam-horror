@@ -908,26 +908,31 @@ async function d1Lorry(){
   const p0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch},L=lorryMesh(),C=CROWD,PH=C[3],hm=HOME[3];
   const walkTo=async(q,pts)=>{let cx=q.position.x,cz=q.position.z;for(const [tx,tz] of pts){const dx=tx-cx,dz=tz-cz,D=Math.hypot(dx,dz);if(D<.01)continue;const x0=cx,z0=cz,ry=q.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
     await tween(k=>{q.position.set(x0+dx*k,0,z0+dz*k);q.rotation.y=ry+dyy*Math.min(1,k*5);pose(q,performance.now()/220,'walk')},D/1.25*1000);cx=tx;cz=tz}pose(q,0,'stand')};
-  await camTo(-.3,-1.9,yawFrom(-.3,-1.9,1.8,8.6),.02,900);
-  /* the lorry: fast past the door, then it slows, brake lights, and turns away at the end of the street */
+  /* a horn cuts Atuk off mid-sentence; the lorry thunders past */
   L.rotation.set(0,0,0);L.position.set(26,0,10.8);L.visible=true;L.userData.tl.forEach(m=>m.material.color.setHex(0x4a0e08));
+  A.tone(196,190,.55,.2,'sawtooth');A.tone(247,240,.55,.15,'square');
+  setTimeout(()=>{A.tone(196,190,.5,.2,'sawtooth');A.tone(247,240,.5,.15,'square')},750);
   A.nz(8,120,55,.2,'lowpass',.8);A.tone(66,46,7,.08,'sawtooth');
-  const run=(async()=>{await tween(k=>{L.position.x=26-30*k},3600);
+  const run=(async()=>{await tween(k=>{L.position.x=26-30*k},3800);
     L.userData.tl.forEach(m=>m.material.color.setHex(0xff2a1a));try{G.SFX&&G.SFX.play('screech_drag',{g:.18,lp:2600,rate:1.5})}catch(_){}
     await tween(k=>{L.position.x=-4-32*k;const t=Math.max(0,(k-.72)/.28);L.rotation.y=t*.9;L.position.z=10.8+t*3},14000);
     L.visible=false})();
   C.forEach(c=>{if(c!==PH)c.rotation.y=yawFrom(c.position.x,c.position.z,2,9.5)});PH.rotation.y=yawFrom(PH.position.x,PH.position.z,2,9.5);
-  await csleep(1500);
-  await say(sp('AH SENG','Aiyo, that lorry drive so fast.'),2400,C[0]);
-  await say(sp('MEI LING',"Later crash into somebody's shop, how?"),2600,C[4]);
-  /* Pak Hassan gets up and steps out to look */
-  const out=walkTo(PH,[[-.7,-.5],[-.6,2.6],[-.9,4.9]]);await out;
-  PH.rotation.y=yawFrom(-.9,4.9,-12,10);
+  /* you turn round, then step back toward the front to peek out */
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,1.5,9.5),.0,700);
+  await camTo(1.0,3.4,yawFrom(1.0,3.4,-1.5,9.8),.0,1300);
+  await say(sp('AH SENG','Aiyo, that lorry drive so fast.'),2200,C[0]);
+  await say(sp('MEI LING',"Later crash into somebody's shop, how?"),2400,C[4]);
+  /* behind you, Pak Hassan gets up and walks out, the way the customers do at closing */
+  await camTo(1.0,3.4,yawFrom(1.0,3.4,-1.7,-.5),.0,800);
+  const out=walkTo(PH,[[-.7,-.5],[-.6,2.6],[-.9,4.9]]);
+  await csleep(2600);await camTo(1.0,3.4,yawFrom(1.0,3.4,-.7,3.4),.0,500);
+  await out;PH.rotation.y=yawFrom(-.9,4.9,-12,10);
   await camTo(.9,4.2,yawFrom(.9,4.2,-11,9.6),.04,1000);
   await say(sp('PAK HASSAN',"Brakes sound funny again... eh, he is turning away already."),3400,PH);
   await run;
   await say(sp('RAJ','Phew. For one second I thought it will really crash in.'),3000,C[2]);
-  /* he walks back to his seat */
+  /* he walks back to his seat while you turn back to Atuk */
   await camTo(P.x,P.z,yawFrom(P.x,P.z,-1.7,-.5),.0,700);
   await walkTo(PH,[[-.6,2.6],[-.7,-.5],[hm[0],hm[1]]]);PH.position.set(hm[0],0,hm[1]);PH.rotation.y=hm[2];pose(PH,0,'sit');
   C.forEach((c,i)=>{c.rotation.y=HOME[i][2]});
@@ -936,8 +941,9 @@ async function d1Evening(){
   await say(sp('ATUK','Still full house, hah. Nobody want go home today.'),2800);
   await say(sp('YOU','It is nearly six, Atuk. Should I tell them we are closing?'),3000);
   await say(sp('ATUK','Let them sit. Customers are customers.'),2400);
-  await say(sp('ATUK','See? The kopi still hot. Since morning, never cold.'),3000);
+  await say(sp('ATUK','See? The kopi still hot. Since mor--'),1700);
   await d1Lorry();
+  await say(sp('ATUK','...Since morning, never cold.'),2400);
   await say(sp('YOU','Atuk... what did we do before we opened today?'),2800);
   await say(sp('ATUK','Hm? ...Cucu. Atuk want to tell you one thing. Whatever happen later, you must not--'),3600);
   A.tone(190,184,1.1,.04,'sawtooth');await sleep(900);A.tone(190,184,1.6,.05,'sawtooth');await sleep(1000);
@@ -1403,7 +1409,7 @@ try{const T=THREE,cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291800';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291830';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
