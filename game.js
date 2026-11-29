@@ -672,16 +672,16 @@ async function midnightDoor(){
   await camTo(13.1,18.4,yawFrom(13.1,18.4,13.1,19.6),.02,800);
   atuk.visible=true;atuk.position.set(13.1,0,19.7);atuk.rotation.y=0;pose(atuk,0,'stand');A.door();await tween(k=>{const e=k*k*(3-2*k);D_ME.rotation.y=1.45*e;HALLGLOW.intensity=1.3*Math.min(1,e*1.6)},800);HALLGLOW.intensity=1.3;await csleep(500);
   await say(sp('YOU>ATUK','Atuk...? What time is it?'),2200);
-  await say(sp('ATUK','Listen. From tomorrow, shop open seven in the evening. Close one in the morning.'),3600);
-  await say(sp('YOU>ATUK','Seven in the evening? But we always open seven to five...'),2600);
-  await say(sp('ATUK','Customers still here, cucu. Tomorrow, seven o\'clock. Do not be late.'),3400);
+  await say(sp('ATUK','Listen. From tomorrow, shop open eight in the evening. Close two in the morning.'),3600);
+  await say(sp('YOU>ATUK','Eight in the evening? But we always open seven to five...'),2600);
+  await say(sp('ATUK','Customers still here, cucu. Tomorrow, eight o\'clock. Do not be late.'),3400);
   /* he does not vanish: he turns and walks back to his own room */
   {let cx=13.1,cz=19.7;for(const [tx,tz] of [[13.1,20.0],[9.1,20.0],[9.1,19.4],[9.1,18.3]]){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz),x0=cx,z0=cz,ry=atuk.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
     await tween(k=>{atuk.position.set(x0+dx*k,0,z0+dz*k);atuk.rotation.y=ry+dyy*Math.min(1,k*6);pose(atuk,performance.now()/170,'walk');
       if(atuk.position.x>11.4){const w=yawTo(atuk.position.x,atuk.position.z),dy=Math.atan2(Math.sin(w-P.yaw),Math.cos(w-P.yaw));P.yaw+=dy*.08}},L/1.6*1000);cx=tx;cz=tz}}
   atuk.visible=false;pose(atuk,0,'stand');camTo(P.x,P.z,yawFrom(P.x,P.z,8.6,19.6),-.02,900);A.door();tween(k=>{HALLGLOW.intensity=1.3*(1-k);D_ATUK.rotation.y=1.45*(1-Math.min(1,k*1.4))},900);await csleep(1000);D_ATUK.rotation.y=0;
   await say("Atuk's door closes. The hall goes quiet.",2400);
-  await say(sp('YOU','Seven to one...? That is not how Atuk runs the shop.'),2800);
+  await say(sp('YOU','Eight to two...? That is not how Atuk runs the shop.'),2800);
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=1;await sleep(1800);
   EYE.y=1.6;CINE.noclip=false;P.pitch=0;await cineOut();busy=false;const r=midDone;midDone=null;if(r)r()}
 async function houseAct(){
@@ -694,11 +694,11 @@ async function houseAct(){
 const NIGHT=/[?&]night/.test(location.search);
 const D={crowd:false,n:0,wipe:0,cups:0,kopi:0,serve:0,sugar:0,bath:0,walking:false};
 const clk=$('clk');
-/* Days 2-4 run the night shift (7 PM - 1 AM): old shop-day clock strings are remapped on the fly */
+/* Days 2-4 run the night shift (8 PM - 2 AM): old shop-day clock strings are remapped on the fly */
 const dayNo=()=>(/^d([1-5])_/.exec(state)||[])[1]|0;
 function nightClock(t){const m=/^(\d+):(\d\d) (AM|PM)$/.exec(t);if(!m)return t;const ap=m[3];let hr=(+m[1])%12+(ap==='PM'?12:0)+(+m[2])/60;
   if(hr<6||hr>=19)return t;
-  const n=hr<7?hr+12:19+(hr-7)*6/11,tot=Math.round(n*60),h24=Math.floor(tot/60)%24,mi=tot%60;
+  const n=hr<7?hr+13:20+(hr-7)*6/11,tot=Math.round(n*60),h24=Math.floor(tot/60)%24,mi=tot%60;
   return ((h24%12)||12)+':'+String(mi).padStart(2,'0')+' '+(h24>=12?'PM':'AM')}
 const setClock=t=>{const d=dayNo();clk.textContent=d>=2&&d<=4?nightClock(t):t};
 /* ---- cinematic cutscenes: bars, auto camera, tap to skip a line ---- */
@@ -1335,7 +1335,7 @@ let FXM=QM==='high'?'full':QM==='low'?'off':'auto';
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291600';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291620';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));

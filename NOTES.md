@@ -283,3 +283,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 109 (202611291500): Day 4 search — Mei Ling now in the store room, Mak Cik in the back lane by the bins; store-room door and back door open for the search; the fire light follows you into both places.
 - Build 110 (202611291530): everyone knows you — each regular has a name for you and a personal line on Day 1 and on Day 4; Raj now gets a Day 1 order (kopi-O kurang manis) so he has a line too.
 - Build 111 (202611291600): night shift now starts at 7 PM (Atuk's lines and the clock; clock is stretched so the shift still ends at 1 AM).
+- Build 112 (202611291620): night shift is now 8 PM to 2 AM (Atuk's lines + clock); the night cards moved to 3:07 AM (Night 2) and 4:07 AM (Night 3) so they stay after closing.

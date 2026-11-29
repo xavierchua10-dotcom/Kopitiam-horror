@@ -131,7 +131,7 @@ export default function install(G){
       if(a===1||a===3)play('metal_resonance',{g:.5,lp:1500,rate:.7,wet:.4});            /* the building groans */
       if(a>=5)play('piano_crescendo',{g:.6,wet:.5});                                       /* the last survivor found */
       return}
-    if(k==='card2'){play('slow_stinger',{g:.8,wet:.4});return}                           /* 2:07 AM */
+    if(k==='card2'){play('slow_stinger',{g:.8,wet:.4});return}                           /* 3:07 AM */
     if(k==='knock3'){SC.knockCut=true;return}                                            /* the knocks: the drone dies */
     if(k==='choir3'){play('ghost_chior',{g:.38,lp:2400,wet:.5});setTimeout(()=>{SC.silent=true},9000);return}  /* then the choir, then silence */
     if(k==='end5'){SC.end5=true;SC.silent=true;loop('clock',{g:.5,fade:1.5});return}}};

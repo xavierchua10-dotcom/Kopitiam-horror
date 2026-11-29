@@ -56,7 +56,7 @@ async function start(){
   await camTo(14.5,17.0,0,-.02,1000);
   handAct('knock',900);await sleep(480);A.click();stopAlarm();await sleep(500);
   setClock('6:55 AM');drawClock(5,55);await say(sp('YOU','5:55.'),1400);
-  await say(sp('YOU','Seven o\'clock, Atuk said. It is already dark outside.'),2600);
+  await say(sp('YOU','Eight o\'clock, Atuk said. It is already dark outside.'),2600);
   await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);
   EYE.y=1.6;CINE.noclip=false;await cineOut();
   G.state='d2_go';objT('Go to the kopitiam');G.busy=false}
@@ -235,9 +235,9 @@ async function homeNight(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await tween(k=>{dg.rotation.y=-1.25*(1-k)},700);A.tone(90,60,.25,.18,'sine');A.click();
   /* night, in bed */
   $('fade').style.transition='opacity 1.2s';$('fade').style.opacity=1;await sleep(1400);
-  setTime('night');applyLights(.12);bulbSet(0);setClock('2:07 AM');drawClock(2,7);
+  setTime('night');applyLights(.12);bulbSet(0);setClock('3:07 AM');drawClock(3,7);
   CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=.55;
-  try{G.score.cue('card2')}catch(_){}await card('2:07 AM','Night 2',2200);
+  try{G.score.cue('card2')}catch(_){}await card('3:07 AM','Night 2',2200);
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=0;await sleep(1800);
   A.knock();await csleep(1500);
   await say('Somebody is knocking. Far away. Slow.',2600);
