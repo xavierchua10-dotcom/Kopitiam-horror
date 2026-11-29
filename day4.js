@@ -177,18 +177,15 @@ async function trip(){
   /* gone */
   await flicker([.15,.9,.1,1],110);
   H.visible=false;scene.remove(H);
-  await csleep(700);
-  const e1=EYE.y,p1=P.pitch;
-  await tween(k=>{const e=k*k*(3-2*k);EYE.y=e1+(1.6-e1)*e;P.pitch=p1+(pit0-p1)*e;cam.rotation.z=.26*(1-e)},1300);
-  cam.rotation.z=0;EYE.y=1.6;P.pitch=pit0;
+  await csleep(600);
+  /* you stay down: roll your head to the room and look up at the customers from the floor */
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,-3,-.6),.3,1100);
   await say('...What was that?',2000)}
 
 async function centreRun(){
   await camTo(P.x,P.z,yawTo(-.2,-.2),0,800);
-  await pace(1.0,.9,1.3);
-  await trip();
   await pace(-.2,-.2,1.3);
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,-1.2),-.05,900);
+  await trip();   /* you go down in the middle of the shop and stay on the floor for everything that follows, until the news is over */
   let bg=1000;beep=true;(async()=>{while(beep){A.tone(900,900,.12,.09,'sine');await sleep(bg)}})();
   A.tone(60,45,2,.1,'sine');
   await say('It is too quiet. Nobody is talking.',2200);
@@ -199,7 +196,7 @@ async function centreRun(){
   await say(sp('YOU','...Who is that?'),1800);
   /* the wrong beat: every sound cuts at once and everyone freezes mid-motion; half a second of dead silence, then the flash */
   beep=false;CROWD.forEach(cc=>{cc.userData.noSway=true});atuk.userData&&(atuk.userData.noSway=true);
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,-2.4,-.3),-.05,900);
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,-2.4,-.3),.3,900);
   await csleep(1100);
   /* the change is ONE flash: a single bright pulse, then in the dark everyone has already turned to you, wounded, with the words on every wall. the wrong chant (a temple chant that is off: sinking, doubled, out of step) starts with it */
   CROWD.forEach(cc=>{cc.userData.noSway=false});atuk.userData&&(atuk.userData.noSway=false);
@@ -214,11 +211,11 @@ async function centreRun(){
   A.tone(60,45,1.4,.14,'sine');
   await csleep(900);
   darkAtmos(.45);   /* lit enough to see everyone and the words... */
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,-2.4),-.05,1100);
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,.9),-.05,1200);
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,-3,-2.4),.3,1100);
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,-3,.9),.3,1200);
   await tween(k=>{const l=.45-.33*k;applyLights(l);bulbSet(l)},1200);   /* ...then the shop settles dark: only the flames light it, in brown smoky air (same as the search that follows) */
   beep=true;bg=1250;(async()=>{for(let k=0;k<3&&beep;k++){A.tone(900,900,.14,.07,'sine');await sleep(1250)}beep=false})();
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,atuk.position.x,atuk.position.z),.02,900);
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,atuk.position.x,atuk.position.z),.3,900);
   await say('The shop is wrecked. Red marks on every wall.',2400);
   await say(sp('YOU','Atuk, what happened to the shop?'),2000);
   await say(sp('ATUK','Which shop? ...Same like always.'),2400);
@@ -230,19 +227,13 @@ async function centreRun(){
 async function afterFlash(){
   G.state='d4_look';setClock('12:30 PM');
   const cam=G.camera;
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,.3),-.05,900);
-  const x0=P.x,z0=P.z;
-  /* a blink of darkness hides the pop: they were sitting; now they stand, arms limp, still looking at you */
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,-3,.3),.3,800);
+  /* a blink of darkness hides the pop: they were sitting; now they stand, arms limp, still looking down at you on the floor */
   applyLights(0);bulbSet(0);await csleep(220);
   CROWD.forEach(c=>{const dx=-.2-c.position.x,dz=-.2-c.position.z,L=Math.hypot(dx,dz)||1;c.position.x+=dx/L*.65;c.position.z+=dz/L*.65;pose(c,0,'stand');c.userData.noSway=false;limp(c)});
-  A.tone(60,45,1.2,.16,'sine');
+  A.tone(60,45,1.2,.16,'sine');A.nz(.25,300,120,.3,'lowpass',.8);
   applyLights(.12);bulbSet(.12);
   await csleep(400);CROWD.forEach(c=>turnTo(c,500));
-  /* you stumble back and go down, looking up at them */
-  A.nz(.25,300,120,.3,'lowpass',.8);A.tone(80,40,.5,.3,'sine');
-  const e0=EYE.y,p0=P.pitch;
-  await tween(k=>{const e=k*k;P.x=x0+.9*k;P.z=z0+.7*k;EYE.y=e0+(.5-e0)*e;P.pitch=p0+.36*e;cam.rotation.z=.3*e},900);
-  A.nz(.2,200,80,.35,'lowpass',.8);
   await csleep(500);
   const stop=beatT();
   await say('They are all standing. All looking at me.',2800);
@@ -368,7 +359,7 @@ async function newsScene(onFloor){
   await csleep(900);
   await say(sp('YOU','...That is me. That is all of us.'),2800);
   A.tone(60,40,1.2,.2,'sine');
-  if(onFloor){const e1=EYE.y,p1=P.pitch;await tween(k=>{const e=k*k*(3-2*k);EYE.y=e1+(1.6-e1)*e;P.pitch=p1*(1-e);G.camera.rotation.z=.3*(1-e)},1300);G.camera.rotation.z=0;EYE.y=1.6}
+  if(onFloor){const e1=EYE.y,p1=P.pitch;await tween(k=>{const e=k*k*(3-2*k);EYE.y=e1+(1.6-e1)*e;P.pitch=p1*(1-e);G.camera.rotation.z=.26*(1-e)},1300);G.camera.rotation.z=0;EYE.y=1.6}
   await camTo(3.9,.5,yawFrom(3.9,.5,2.5,2.5),0,1100);
   await turnToYou(1300);
   await say(sp('ATUK','Dengar ah, cucu.'),2000);
