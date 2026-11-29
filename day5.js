@@ -24,7 +24,7 @@ async function start(){
   G.unwreck&&G.unwreck();G.goreVis&&G.goreVis(false);G.haze.style.opacity=0;G.haze.style.background='';
   G.FIG.visible=false;(G.d4meshes||[]).forEach(m=>m.visible=false);
   setTime('day');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');
-  shutter.position.y=3.6;shutBlock(false);drawBoard(5);day1Props(true);G.tvSet('off');
+  shutter.position.y=3.6;shutBlock(false);drawBoard(1);day1Props(true);G.tvSet('off');
   CROWD.forEach(c=>c.visible=false);atuk.visible=false;FEET.visible=false;D.crowd=true;cast();
   window.__doorG.rotation.y=0;CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;lids(0,0);
   $('fade').style.transition='opacity 1s';$('fade').style.opacity=1;
@@ -39,6 +39,11 @@ async function start(){
   EYE.y=1.6;CINE.noclip=false;await cineOut();
   G.state='d5_go';objT('Go to the kopitiam');G.busy=false}
 
+/* everyone in the shop keeps their eyes on you, gently, the whole day */
+G.tick.push(dt=>{if(!CL||!/^d5_(go|serve)/.test(G.state))return;const f=Math.min(1,dt*2.2);
+  for(const g of CL.concat([CA])){if(!g.visible)continue;const dx=P.x-g.position.x,dz=P.z-g.position.z;if(Math.hypot(dx,dz)>9)continue;
+    let d=Math.atan2(dx,dz)-Math.PI-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*f}});
+
 /* ---------- the shop: calm ---------- */
 WPS.d5_go={x:2.8,z:3.05,r:.6,go:1,fn:greet};
 let ci=0;
@@ -46,6 +51,8 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await pace(2.95,3.05);
   await camTo(P.x,P.z,yawTo(-2.5,-.5),-.02,1100);
   await say('The shop is clean. Sunlight on the floor. Everyone is here.',3200);
+  CL.forEach(c=>turnTo(c,900));
+  await say('Everyone turns to you and smiles. They know exactly who you are.',3200);
   await camTo(P.x,P.z,yawTo(CA.position.x,CA.position.z),.02,1000);
   await say(sp('ATUK','Ah, cucu. Good morning. Shutter open already, you see?'),3000);
   await say(sp('YOU','Atuk... you are here.'),2000);
@@ -58,33 +65,59 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
 const CUP={tehc:[0xe6c8a0,.13],tarik:[0xd9b88a,.1],kopio:[0x2a1a10,.09],kopi:[0x2a1a10,.09],milo:[0x6a4a30,.13]};
 const LAST=[
  {obj:'Take Ah Seng\'s order',m:[-2.15,-.85],c:0,pit:-.4,clk:'7:40 AM',cup:'tehc',cp:[-3.12,-1.5],it:'watch',nm:'AH SENG',
-  L:[['AH SENG','"Teh-C peng, please. Last one, ya?"'],['YOU','Last one, Ah Seng.'],['AH SENG','"Cold. Just how I like it. ...You know, 5:48 never bothered me. Time was only tired."'],['YOU','Thank you for every morning.'],['AH SENG','"Eh, do not cry. Go and wake up, boy."']]},
+  L:[['AH SENG','"Boy. Teh-C peng. You already know how I take it, right?"'],['YOU','Cold, and you pretend you do not want sugar.'],
+     ['AH SENG','"Hah! Eleven years, and nobody noticed. Only you."'],
+     ['AH SENG','"That evening I was looking at my watch. 5:48. I thought, I will be late for nothing."'],
+     ['AH SENG','"You made my mornings not so lonely, boy. Thank you."'],
+     ['YOU','I do not want you to go, Ah Seng.'],
+     ['AH SENG','"Eh, do not cry. Old man like me, I had enough time. Go and wake up. Live for me, ya?"']]},
  {obj:'Take Mak Cik\'s order',m:[-2.2,-2.6],c:1,pit:-.4,clk:'8:30 AM',cup:'tarik',cp:[-2.85,-2.1],it:'glass',nm:'MAK CIK',
-  L:[['MAK CIK','"Teh tarik, adik. Panas-panas."'],['YOU','Not too hot this time, Mak Cik.'],['MAK CIK','"Your Atuk pulled it higher than anyone. Do not forget how."'],['YOU','I will not.'],['MAK CIK','"Good boy. My arm does not hurt anymore."']]},
+  L:[['MAK CIK','"Adik! Teh tarik, panas-panas, macam biasa."'],['YOU','Mak Cik, you say hot, then you blow on it for ten minutes.'],
+     ['MAK CIK','"Hahaha! You remember. My own children do not remember how I take my tea."'],
+     ['MAK CIK','"Every morning you ask, Mak Cik, sudah makan? Nobody asks me that at home, adik."'],
+     ['MAK CIK','"That evening I ran out the back. I was not afraid for me. I was afraid you were still inside."'],
+     ['YOU','I am sorry I could not carry you out.'],
+     ['MAK CIK','"Aiyoh, adik. You carried me every single morning. ...It is not hot anymore. Go home, sayang."']]},
  {obj:'Take Raj\'s order',m:[-2.15,.45],c:2,pit:-.4,clk:'9:20 AM',cup:'kopio',cp:[-3.0,.95],it:'shoe',nm:'RAJ',
-  L:[['RAJ','"Kopi-O kurang manis. Same as always."'],['YOU','Same as always.'],['RAJ','"I only came for a coffee before work. I am glad it was yours."'],['YOU','Do you have your shoe?'],['RAJ','"Both. I am going home now."']]},
+  L:[['RAJ','"Bro! Kopi-O kurang manis. Same as always."'],['YOU','Same as always, Raj. The fan is still running?'],
+     ['RAJ','"Still running, thanks to you. Remember my first day? I was so nervous. You said, bro, just drink your kopi first."'],
+     ['RAJ','"I got that job because of that morning. I only came for a coffee before work. I am glad it was yours."'],
+     ['RAJ','"Hey. Tell my mum I had my kopi. Tell her I was happy. Okay, bro?"'],
+     ['YOU','I kept your shoe, Raj.'],
+     ['RAJ','"Haha, keep it! Walk a bit in my place. ...I am going home now."']]},
  {obj:'Take Pak Hassan\'s order',m:[-.95,-.5],c:3,pit:-.3,clk:'10:10 AM',cup:'kopi',cp:[-1.7,-.05],it:'page7',nm:'PAK HASSAN',
-  L:[['PAK HASSAN','"Kopi, roti bakar. Kurang butter."'],['YOU','Page seven?'],['PAK HASSAN','"I turned it, finally. Nothing on it. Funny, all these years."'],['YOU','What is on the next one?'],['PAK HASSAN','"Tomorrow, I think. Go and read it for me."']]},
+  L:[['PAK HASSAN','"Cucu. Kopi, roti bakar. Kurang butter, you know."'],['YOU','The doctor said less butter, Pak Hassan.'],
+     ['PAK HASSAN','"Every morning you sit and listen to an old man talk about a book he never finishes. Who does that?"'],
+     ['PAK HASSAN','"I turned page seven, finally. Nothing on it. Funny. All these years I was only afraid of a white page."'],
+     ['PAK HASSAN','"You were sitting right beside me the whole time, cucu."'],
+     ['YOU','I will read the next one for you.'],
+     ['PAK HASSAN','"Read it loud. I will be listening. ...Terima kasih for all my mornings."']]},
  {obj:'Take Mei Ling\'s order',m:[-.9,1.15],c:4,pit:-.3,clk:'11:00 AM',cup:'milo',cp:[-1.7,.65],it:'card',nm:'MEI LING',
-  L:[['MEI LING','"Milo dinosaur. For my daughter."'],['YOU','Is it her birthday?'],['MEI LING','"Next week. ...It was always next week."'],['YOU','I am sorry, Mei Ling.'],['MEI LING','"Do not be. Tell her mama made it on time."']]}];
+  L:[['MEI LING','"Boy. One milo dinosaur. My daughter always asks if you put the extra milo on top."'],['YOU','Extra, always. She is turning twelve next week.'],
+     ['MEI LING','"You are the only one who remembers. Next week. ...It was always next week."'],
+     ['YOU','I will tell her happy birthday. I promise. I will find her.'],
+     ['MEI LING','"Tell her mama was not angry that she was at school. Tell her mama only wanted one more milo with her."'],
+     ['MEI LING','"Thank you for being kind to me, boy. Somebody is waiting for you too."'],
+     ['MEI LING','"Go on. ...Wake up. Mama made it on time."']]}];
 WPS.d5_serve={get x(){return LAST[Math.min(ci,LAST.length-1)].m[0]},get z(){return LAST[Math.min(ci,LAST.length-1)].m[1]},r:.65,go:1,get fn(){return serveRun}};
 const ITM={watch:[0xe8e8e0,[.05,.015,.05]],glass:[0xe6c8a0,[.05,.1,.05]],shoe:[0x6a4a2a,[.11,.07,.26]],page7:[0xe8e4d0,[.2,.006,.28]],card:[0xf2d6e0,[.2,.008,.14]]};
 function cupMesh(k,p){const [col,h]=CUP[k.cup],T=THREE;const m=new T.Mesh(new T.CylinderGeometry(.06,.05,h,10),new T.MeshLambertMaterial({color:col}));m.position.set(p[0],.78+h/2,p[1]);scene.add(m);cups.push(m);
   const [ic,sz]=ITM[k.it];const g=k.it==='watch'||k.it==='glass'?new T.CylinderGeometry(sz[0],sz[0],sz[1],10):new T.BoxGeometry(...sz);
   const it=new T.Mesh(g,new T.MeshBasicMaterial({color:ic}));it.position.set(p[0]+.22,.8+sz[1]/2,p[1]+.05);it.rotation.y=.5;scene.add(it);cups.push(it)}
 async function serveRun(){if(G.busy||CINE.on)return;G.busy=true;const k=LAST[ci],c=CL[k.c];A.click();await cineIn();
+  turnTo(c,600);
   await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),-.02,900);
   await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),k.pit,500);
-  const L=k.L,say2=(i)=>say(sp(L[i][0],L[i][1]),i===2||i===4?3400:2300);
+  const L=k.L,tm=t=>Math.max(2600,Math.min(5400,t.length*62)),say2=i=>say(sp(L[i][0],L[i][1]),tm(L[i][1]));
+  /* the whole goodbye happens here: you do not leave them */
   await say2(0);await say2(1);
-  /* make it */
-  await camTo(2.9,3.0,yawFrom(2.9,3.0,3.9,3.5),-.12,1100);
-  handAct('reach',1500);A.nz(.5,2500,1500,.08,'highpass');A.click();await csleep(1500);
-  await pace(k.m[0],k.m[1],1.9);await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),k.pit,600);
-  cupMesh(k,k.cp);A.tone(500,520,.15,.06,'sine');
+  handAct('reach',1200);A.nz(.4,1800,1200,.06,'highpass');await csleep(900);
+  cupMesh(k,k.cp);A.tone(500,520,.15,.06,'sine');await csleep(500);
   await say('You set it down. Their eyes go soft.',2400);
-  await say2(2);await say2(3);await say2(4);
-  await tween(t=>{fadeP(c,1-t)},2600);c.visible=false;A.tone(660,330,1.2,.08,'sine');
+  for(let i=2;i<L.length-1;i++)await say2(i);
+  /* they fade out while they say the last words */
+  const last=L.length-1,fd=tween(t=>{fadeP(c,1-t)},tm(L[last][1])+800);
+  await say2(last);await fd;c.visible=false;A.tone(660,330,1.4,.08,'sine');
   await csleep(900);
   ci++;setClock(k.clk);
   if(ci>=LAST.length){G.state='d5_door';setTime('dusk');applyLights(.7);setClock('5:40 PM');objT('Answer the knock');
@@ -123,8 +156,11 @@ async function atukLast(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await say(sp('ATUK','Whatever happen, cucu... do not be angry.'),3200);
   await say(sp('ATUK','You did well, cucu. Atuk is proud.'),2800);
   await say(sp('YOU','Atuk... I do not want to go.'),2600);
-  await say(sp('ATUK','I know, cucu. But your mama is waiting. Somebody is holding your hand.'),3600);
-  await say(sp('ATUK','Squeeze it. Atuk will be fine.'),3000);
+  await say(sp('ATUK','I know, cucu. Atuk held on to you so long, because Atuk was afraid to be alone.'),4200);
+  await say(sp('ATUK','But Atuk is not alone. Everyone is here. Look.'),3000);
+  await say(sp('ATUK','Your mama is waiting. Somebody is holding your hand. Squeeze it.'),3600);
+  await say(sp('YOU','...Thank you for staying, Atuk.'),2800);
+  await say(sp('ATUK','Always, cucu. Always.'),3000);
   await tween(k=>{fadeP(CA,1-k)},3200);CA.visible=false;
   /* white */
   A.tone(900,900,.14,.1,'sine');
