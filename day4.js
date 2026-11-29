@@ -394,8 +394,12 @@ function mkSoot(){if(SOOT){SOOT.visible=true;return}const T=THREE;SOOT=new T.Gro
     const up=cast([f[0],1.2,f[2]],[0,1,0]);if(up&&up.d<4){const m=new T.Mesh(new T.PlaneGeometry(3.2,3.2),mat(st));m.position.copy(up.p);m.position.y-=.03;m.rotation.x=Math.PI/2;SOOT.add(m)}
     const fl=new T.Mesh(new T.PlaneGeometry(2.6,2.6),mat(ft));fl.rotation.x=-Math.PI/2;fl.position.set(f[0],.02,f[2]);SOOT.add(fl)})}
 let FL2=null,fogD0=null,fogC0=null;
+G.tick.push(()=>{if(G.state==='d4_find'){try{(G.DOORS||[]).forEach(d=>{if(Math.abs(d.g.rotation.y-d.open)>.05)d.g.rotation.y=d.open})}catch(_){}}});
 G.tick.push(()=>{if(!FL2)return;const on=G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk',t=performance.now()/1000;
-  FL2.forEach((l,i)=>{l.intensity=on?24+Math.sin(t*11+i*2)*5+Math.sin(t*27+i)*3:0})});
+  FL2.forEach((l,i)=>{l.intensity=on?24+Math.sin(t*11+i*2)*5+Math.sin(t*27+i)*3:0;
+    /* the one fire light follows you into the store room and the back lane so the people there can be seen */
+    const tx=P.x>5.2&&P.z<-3?7.2:P.x<-2.6&&P.z<-4.6?-3.2:0,ty=tx?1.8:1.6,tz=tx>0?-6.6:tx<0?-5.2:-.8,k=.06;
+    l.position.x+=(tx-l.position.x)*k;l.position.y+=(ty-l.position.y)*k;l.position.z+=(tz-l.position.z)*k})});
 async function startFind(){G.busy=true;await cineIn();
   mkSmoke();SM.forEach(s=>s.visible=true);
   FIRE.forEach(f=>f.visible=false);SPOT.forEach((p,i)=>{const f=FIRE[i];f.position.set(p[0],p[1]+.6,p[2]);f.visible=true});
@@ -406,6 +410,7 @@ async function startFind(){G.busy=true;await cineIn();
   drvOn=false;drvAt=0;drvWait=0;drvRev=false;G.FIG.visible=false;
   FIND.forEach(k=>{const c=CROWD[k.c];c.visible=true;c.position.set(k.pos[0],0,k.pos[1]);c.rotation.y=k.pos[2];pose(c,0,k.pos[3]);fadeP(c,.7)});
   mkSoot();
+  try{(G.DOORS||[]).forEach(d=>{d.g.rotation.y=d.open});G.laneDoor&&G.laneDoor(true)}catch(_){}
   tapOn();
   cueI=setInterval(cue,1300);
   atuk.visible=true;atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;fadeP(atuk,.7);
@@ -424,8 +429,8 @@ const cue=()=>{const k=FIND[Math.min(ci2,FIND.length-1)],c=CROWD[k.c];if(G.state
 const FIND=[
  {obj:'Someone is reading in the smoke',cue:'page',m:[-.95,-.5],c:3,pos:[-1.7,-.5,Math.PI,'sit'],pit:-.3,it:'page7',name:'PAK HASSAN',lines:['"Page seven. I finally turned it."','"Take it. Read the next one for me."']},
  {obj:'A watch is ticking in the corner',cue:'tick',m:[-4.0,-2.3],c:0,pos:[-4.25,-3.3,0,'stand'],pit:-.3,it:'watch',name:'AH SENG',lines:['"Cold... always so cold. Teh-C peng."','"My watch. Keep it. It was always tired."']},
- {obj:'Someone is crying at the entrance',cue:'cry',m:[.4,2.45],c:4,pos:[.4,3.55,Math.PI,'stand'],pit:-.15,it:'card',name:'MEI LING',lines:['"I must go home. Tell my daughter... happy birthday."','"Next week. I know it was never next week."']},
- {obj:'Someone is calling from the kitchen',cue:'call',m:[3.4,-5.35],c:1,pos:[3.2,-6.2,0,'stand'],pit:-.3,it:'glass',name:'MAK CIK',lines:['"Panas... so hot. You came, cucu."','"It is not so hot now."']},
+ {obj:'Someone is crying in the store room',cue:'cry',m:[-3.3,-5.2],c:4,pos:[-3.75,-6.4,G.yawFrom(-3.75,-6.4,-3.3,-5.2),'stand'],pit:-.1,it:'card',name:'MEI LING',lines:['"I must go home. Tell my daughter... happy birthday."','"Next week. I know it was never next week."']},
+ {obj:'Someone is calling from the back lane',cue:'call',m:[7.2,-5.6],c:1,pos:[8.4,-7.5,G.yawFrom(8.4,-7.5,7.2,-5.6),'stand'],pit:-.25,it:'glass',name:'MAK CIK',lines:['"Panas... so hot. I ran out the back, cucu. You came."','"It is not so hot now."']},
  {obj:'The tap is running in the toilet',cue:'tap',m:[-7.7,2.45],c:2,pos:[-8.7,3.2,Math.PI/2,'stand'],pit:-.25,it:'shoe',name:'RAJ',lines:['"I stopped looking for my shoe."','"Keep this one. I will not need it."']}];
 G.d4items=[];G.d4meshes=[];G.d4street=()=>{applyLights(.1);G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(255,110,40,.1) 0%,rgba(110,18,10,.6) 100%)';mkFire();[[-1.4,1.4,4.6,0],[1.5,1.2,4.7,1],[0,2.4,4.3,2]].forEach(([x,y,z,i])=>{const f=FIRE[i];f.position.set(x,y,z);f.visible=true})};G.d4wreck=()=>{G.details();G.gore();buildRed();RED.visible=true;G.goreVis&&G.goreVis(true);setWreck(true)};G.d4find=()=>{ci2=0;mkFire();return startFind()};G.d4driver=async()=>{ci2=0;mkFire();await startFind();ci2=FIND.length;G.state='d4_driver';objT('Someone is crying behind you');driverSpawn()};
 WPS.d4_find={get x(){return FIND[Math.min(ci2,FIND.length-1)].m[0]},get z(){return FIND[Math.min(ci2,FIND.length-1)].m[1]},r:.65,go:1,get fn(){return findRun}};
