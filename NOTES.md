@@ -338,3 +338,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 164: Day 4 shop is normal (straight fan, lamp, stools, sign with wording) until the flash; wreck + faded sign applied at the flash. TV centred on screen for the news.
 - Build 165: Day 5: customers face you; signboard has its wording (normal hours); each goodbye stays with the customer (no walking back to Atuk), they know who you are, longer tearful lines, and fade out while saying their last words; Atuk answers 'afraid to be alone' with 'Atuk is not alone. Thank you for staying.'
 - Build 166: Day 5: customers only turn their HEAD to you (bodies stay seated); after Atuk fades the shop is empty, a bright light fills the open shutter, you walk into it and wake in the hospital.
+- Build 167: removed the white ECG/arm/nurse scene; after the light you go dark, blink your eyes open and see Mama and Papa.

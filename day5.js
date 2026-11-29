@@ -180,19 +180,10 @@ async function atukLast(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   A.tone(900,900,.14,.1,'sine');
   /* white */
   A.tone(900,900,.14,.1,'sine');
-  const w=document.createElement('div');w.id='hosp';w.style.cssText='position:fixed;inset:0;z-index:60;background:#f4f7f9;opacity:0;transition:opacity 3s;pointer-events:none';
-  w.innerHTML='<svg viewBox="0 0 844 390" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%"><rect x="60" y="60" width="240" height="140" rx="14" fill="#0e1614" stroke="#3c4246" stroke-width="6"/><polyline id="ecg" fill="none" stroke="#5aff96" stroke-width="3" points="76,130 140,130 146,92 150,156 156,120 220,130 284,130"/><text x="78" y="86" fill="#5aff96" font-family="monospace" font-size="16" font-weight="bold">HR 72</text><rect x="0" y="300" width="844" height="90" fill="#d6e0e6"/><rect x="340" y="262" width="280" height="68" rx="30" fill="#eceff4"/><rect x="430" y="225" width="130" height="63" rx="26" fill="#deb896"/><rect x="552" y="232" width="48" height="12" rx="6" fill="#deb896"/><rect x="554" y="246" width="48" height="12" rx="6" fill="#deb896"/><rect x="556" y="260" width="48" height="12" rx="6" fill="#deb896"/></svg>';
+  const w=document.createElement('div');w.id='hosp';w.style.cssText='position:fixed;inset:0;z-index:60;background:#f4f7f9;opacity:0;transition:opacity 2s;pointer-events:none';
   document.body.appendChild(w);requestAnimationFrame(()=>w.style.opacity=1);
-  scene.remove(gs);setTimeout(()=>ov.remove(),3400);
-  let on=true;(async()=>{while(on){A.tone(900,900,.14,.1,'sine');await sleep(1100)}})();
-  await sleep(3400);
-  await say(sp('NURSE','Can you hear me?'),2600);
-  await say(sp('NURSE','If you can hear me... squeeze my hand.'),3400);
-  await csleep(1500);A.click();
-  on=false;(async()=>{for(let i=0;i<6;i++){A.tone(900,900,.1,.12,'sine');await sleep(520)}})();
-  await sleep(1200);
-  await say(sp('NURSE','He squeezed! Somebody, call the doctor!'),3200);
-  await sleep(1200);
+  scene.remove(gs);setTimeout(()=>ov.remove(),2400);
+  await sleep(2300);
   await hospital(w);try{G.score.cue('end5')}catch(_){}
   $('endh').textContent='LAST ORDER';$('endp').textContent='Some goodbyes come too soon.';$('endl').textContent='If you are carrying one, talk to someone you trust.';
   $('end').style.display='flex';G.busy=false;G.state='end'}
@@ -259,12 +250,15 @@ async function hospital(w){
   setTime('day');applyLights(1);bulbSet(1);scene.fog.density=.003;CINE.noclip=true;
   for(const [m,x,z] of[[HOSP.mama,X-.75,-1.9],[HOSP.papa,X+.85,-2.0]]){m.position.set(x,0,z);m.rotation.y=G.yawFrom(x,z,X,-.8);m.userData.head.rotation.x=.3}
   P.x=X;P.z=-.8;P.yaw=0;P.pitch=.6;EYE.y=1.0;
-  c.style.filter='blur(9px) brightness(1.1)';
-  /* the white lifts, the room swims into focus */
-  w.style.transition='opacity 3.2s';w.style.opacity=0;
-  tween(k=>{c.style.filter=`blur(${9*(1-k)}px) brightness(1.1)`;P.pitch=.6-.12*k},4200);
-  await sleep(2600);
-  songIn();
+  /* straight to it: darkness, a faint monitor beep, then you blink your eyes open and Mama and Papa are right there */
+  c.style.filter='blur(7px) brightness(1.1)';lids(0,0);
+  w.style.transition='opacity 1.2s';w.style.opacity=0;
+  let bp=true;(async()=>{while(bp){A.tone(900,900,.1,.07,'sine');await sleep(1100)}})();
+  await sleep(2200);
+  await lids(.3,700);await sleep(350);await lids(0,240);await sleep(550);
+  tween(k=>{c.style.filter=`blur(${7*(1-k)}px) brightness(1.1)`;P.pitch=.6-.12*k},2600);
+  await lids(1,1300);
+  songIn();bp=false;
   const sw=(t,ms)=>say(t,ms);
   await vsay(MA,'MAMA','Sayang...? Can you hear Mama?',3000,1.3,.88);
   await vsay(PA,'PAPA','He is awake. Look... he is really awake.',3200,.65,.85);
