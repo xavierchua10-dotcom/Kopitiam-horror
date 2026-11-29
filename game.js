@@ -194,7 +194,7 @@ const NAMEOF=new Map(CROWD.map((c,i)=>[c,['AH SENG','MAK CIK','RAJ','PAK HASSAN'
 const NPCS=CROWD.concat([atuk]);[118,98,135,108,185].forEach((f,i)=>CROWD[i].userData.f0=f);atuk.userData.f0=92;
 const HOME=CROWD.map(c=>[c.position.x,c.position.z,c.rotation.y]);
 /* the customers outside ARE the crowd: they queue, walk in, and sit */
-const QI=[2,0,3,4,1],QUEUE=QI.map(i=>CROWD[i]),QPOS=[[-1.7,5.5,.15],[-2.7,5.1,-.1],[-3.5,5.8,.2],[-4.4,5.4,.05],[-5.2,5.9,.12]];
+const QI=[2,0,3,4,1],QUEUE=QI.map(i=>CROWD[i]),QPOS=[[-1.1,5.2,.1],[-.1,5.6,-.05],[.9,5.2,.12],[1.9,5.65,.02],[2.9,5.3,-.1]];
 const QROUTE=[[[-.7,-1.0],[-2.5,-1.0],[-2.6,-.2]],[[-.7,-1.0],[-2.4,-1.0]],[[-.7,-.5]],[],[[-.7,-1.0],[-2.1,-1.0],[-2.1,-2.6]]];
 
 function showCrowd(v){CROWD.forEach(c=>c.visible=v);atuk.visible=v}
@@ -251,7 +251,7 @@ for(const lx of[-1.9,1.9]){const L=new THREE.Mesh(new THREE.SphereGeometry(.22,8
 function plant(x,z){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.4,8),M(0xb85a3a));pot.position.set(x,.2,z);scene.add(pot);
   for(const [dx,dy,dz,r] of[[0,.75,0,.38],[.18,.6,.1,.28],[-.18,.62,-.08,.26]]){const l=new THREE.Mesh(new THREE.SphereGeometry(r,7,5),M(0x3da34f));l.position.set(x+dx,dy,z+dz);scene.add(l)}
   for(const [dx,dy,dz] of[[.12,.95,.2],[-.2,.8,.15],[.22,.7,-.1]]){const f=new THREE.Mesh(new THREE.SphereGeometry(.07,5,4),B(0xff6f91));f.position.set(x+dx,dy,z+dz);scene.add(f)}}
-for(const x of[-23,-17.5,-12.5,-7.5,-6.1,6.1,7.5,12.5,17.5,23])plant(x,5.6);
+for(const x of[-23,-17.5,-12.5,12.5,17.5,23])plant(x,5.6);
 function bike(x,z,col,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
   box(.22,.22,.9,M(col),0,.55,0,g);box(.26,.1,.4,M(0x222222),0,.72,-.1,g);box(.5,.04,.04,M(0x333333),0,.95,.38,g);box(.12,.35,.12,M(0xcfd3d8),0,.78,.34,g);
   for(const zz of[-.45,.45]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.1,10),M(0x1a1a1a));w.rotation.z=Math.PI/2;w.position.set(0,.27,zz);g.add(w)}}
@@ -1353,6 +1353,18 @@ try{const T=THREE,TB=[-6.2,-4.7,-3.2,5.3,6.8,8.3],Z=5.2,L=new T.MeshLambertMater
   AABB.push([x-.85,x+.85,Z-.55,Z+.95])});
  for(const m of[top,pole,base,seat,leg,cup,plate])m.instanceMatrix.needsUpdate=true;seat.instanceColor.needsUpdate=true;leg.instanceColor.needsUpdate=true;
 }catch(e){console.warn('five-foot tables',e)}
+/* ---- Malaysian shophouse row: pediment crests with year plaques, clay-tile lip, vertical Chinese signboards ---- */
+try{const T=THREE,Mt=c=>new T.MeshLambertMaterial({color:c}),ad=(geo,m,x,y,z)=>{const k=new T.Mesh(geo,m);k.position.set(x,y,z);k.userData.noSoot=1;scene.add(k);return k};
+ for(const cx of[-15,-5,5,15]){
+  ad(new T.BoxGeometry(9.2,.22,.5),Mt(0xfff0cc),cx,7.16,6.55);ad(new T.BoxGeometry(6.2,.5,.46),Mt(0xf4e4bc),cx,7.52,6.55);
+  ad(new T.BoxGeometry(3.4,.55,.42),Mt(0xfff0cc),cx,8.04,6.55);ad(new T.BoxGeometry(1.4,.45,.38),Mt(0xf4e4bc),cx,8.55,6.55);
+  const yr=cx===-15?'1938':cx===15?'1962':'1957';
+  ad(new T.PlaneGeometry(1.5,.62),new T.MeshLambertMaterial({map:ctex(120,50,g=>{g.fillStyle='#3a5a8a';g.fillRect(0,0,120,50);g.strokeStyle='#e9dfc4';g.lineWidth=3;g.strokeRect(3,3,114,44);g.fillStyle='#f4efe0';g.font='bold 30px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(yr,60,27)})}),cx,7.95,6.86);
+  ad(new T.BoxGeometry(9.6,.1,.7),Mt(0xa4472c),cx,7.02,6.62)}
+ const vs=(txt,x,y,col)=>{ad(new T.PlaneGeometry(.5,1.5),new T.MeshLambertMaterial({side:T.DoubleSide,map:ctex(64,256,g=>{g.fillStyle=col;g.fillRect(0,0,64,256);g.strokeStyle='#e0b84a';g.lineWidth=3;g.strokeRect(3,3,58,250);g.fillStyle='#f4e08a';g.font='900 40px "Noto Serif CJK SC","Noto Sans CJK SC","Microsoft YaHei",serif';g.textAlign='center';g.textBaseline='middle';[...txt].forEach((c,i)=>g.fillText(c,32,34+i*50))})}),x,y,6.2);
+  ad(new T.BoxGeometry(.04,.05,.5),Mt(0x222222),x,y+.78,6.35)};
+ vs('阿叔茶室',-2.9,2.2,'#a81c16');vs('药房',-9.6,2.2,'#1f7a58');vs('金行',4.6,2.2,'#a81c16');
+}catch(e){console.warn('shophouse row',e)}
 /* ---- full-force pass: glossy house floor, soft light shafts in the shop, auto-lite safety if the phone struggles ---- */
 {
   const T=THREE;
@@ -1465,7 +1477,7 @@ try{const T=THREE,TB=[-6.2,-4.7,-3.2,5.3,6.8,8.3],Z=5.2,L=new T.MeshLambertMater
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611300010';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611300020';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
