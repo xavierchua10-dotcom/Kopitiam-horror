@@ -139,7 +139,7 @@ async function atukLast(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   /* the driver: not a shadow today. a tired ordinary man, holding his cap, head up, looking at you */
   const DR=G.person(-.2,5.8,0,0x56677a,0x1b1b1b,0xb08460,{bot:0x33343a,shoe:0x1e1e1e,f:{wrinkle:1,brow:'#111',mouth:'#7a4a3a'}});
   {const m=DR.userData.head.children[0].material.map,g=m.image.getContext('2d');
-   g.fillStyle='rgba(185,60,60,.32)';g.fillRect(9,10,6,4);g.fillRect(17,10,6,4);g.fillStyle='rgba(60,40,55,.38)';g.fillRect(10,13,5,1);g.fillRect(18,13,5,1);
+   g.fillStyle='rgba(60,40,55,.28)';g.fillRect(10,13,5,1);g.fillRect(18,13,5,1);
    g.fillStyle='rgba(205,230,255,.55)';g.fillRect(11,14,1,4);g.fillRect(20,14,1,5);m.needsUpdate=true}
   {const fo=DR.userData.aR.fo,cm=new THREE.MeshLambertMaterial({color:0x24344f}),cap=new THREE.Mesh(new THREE.CylinderGeometry(.1,.11,.07,12),cm);cap.position.set(0,-.3,.07);fo.add(cap);
    const br=new THREE.Mesh(new THREE.BoxGeometry(.13,.015,.09),cm);br.position.set(0,-.29,.16);fo.add(br)}
