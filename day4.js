@@ -214,19 +214,15 @@ async function centreRun(){
   A.tone(60,45,1.4,.14,'sine');
   await csleep(900);
   darkAtmos(.45);   /* lit enough to see everyone and the words... */
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,-2.4),-.05,1300);
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,.9),-.05,1500);
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,-2.2,-.4),.15,1200);
-  await tween(k=>{const l=.45-.33*k;applyLights(l);bulbSet(l)},1500);   /* ...then the shop settles dark: only the flames light it, in brown smoky air (same as the search that follows) */
+  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,-2.4),-.05,1100);
+  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,.9),-.05,1200);
+  await tween(k=>{const l=.45-.33*k;applyLights(l);bulbSet(l)},1200);   /* ...then the shop settles dark: only the flames light it, in brown smoky air (same as the search that follows) */
   beep=true;bg=1250;(async()=>{for(let k=0;k<3&&beep;k++){A.tone(900,900,.14,.07,'sine');await sleep(1250)}beep=false})();
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,atuk.position.x,atuk.position.z),.02,1000);
-  await say('The shop is wrecked. Red marks on every wall.',2800);
-  await say(sp('YOU','Atuk, what happened to the shop?'),2200);
-  await csleep(900);
-  await say(sp('ATUK','Which shop? ...Same like always.'),2600);
-  await say(sp('YOU>ATUK','Look around!'),1600);
-  await say(sp('ATUK','...Don\'t look too long, cucu.'),2600);
-  await say(sp('ATUK','Everybody leaves. Atuk know. Just... not you.'),3200);
+  await camTo(-.2,-.2,yawFrom(-.2,-.2,atuk.position.x,atuk.position.z),.02,900);
+  await say('The shop is wrecked. Red marks on every wall.',2400);
+  await say(sp('YOU','Atuk, what happened to the shop?'),2000);
+  await say(sp('ATUK','Which shop? ...Same like always.'),2400);
+  await say(sp('ATUK','...Don\'t look at them too long, cucu.'),2400);
   try{if(chant)chant.stop(5)}catch(_){}
   await afterFlash()}
 
@@ -309,6 +305,7 @@ async function footage(){
   const cv=$('c'),fov0=G.camera.fov,P0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch},ey0=EYE.y,cl=$('cctime');
   /* hide the real, wrecked shop; show a clean one */
   const rz0=G.camera.rotation.z;G.camera.rotation.z=0;
+  const wordsOn=Object.values(WORDS).filter(m=>m&&m.visible);wordsOn.forEach(m=>m.visible=false);
   /* a street-lamp glow seen through the front (and the lamp glow in the toilet hall) shows up as a red disc on the camera: hide those while it films */
   const hidG=[],wp=new THREE.Vector3();scene.traverse(o=>{if(!(o.isSprite||o.isMesh)||!o.visible||!o.material||Array.isArray(o.material))return;o.getWorldPosition(wp);
     const glow=o.isSprite||o.material.blending===THREE.AdditiveBlending,lantern=o.geometry&&o.geometry.type==='SphereGeometry'&&Math.abs(wp.x)<3&&wp.z>4.5&&wp.z<5.6&&wp.y>2&&wp.y<3.2;
@@ -349,7 +346,7 @@ async function footage(){
   A.static(0);cc.style.transition='opacity .1s';cc.style.opacity=0;$('ccsig').style.display='none';fl.style.opacity=0;
   cv.style.filter='';FAKE.all.forEach(g=>g.visible=false);LOR.visible=false;FAKE.fl.intensity=0;FIRE.forEach(f=>f.visible=false);
   G.camera.fov=fov0;G.camera.updateProjectionMatrix();
-  P.x=P0.x;P.z=P0.z;P.yaw=P0.yaw;P.pitch=P0.pitch;EYE.y=ey0;G.camera.rotation.z=rz0;hidG.forEach(([o,x,y,z])=>o.scale.set(x,y,z));
+  P.x=P0.x;P.z=P0.z;P.yaw=P0.yaw;P.pitch=P0.pitch;EYE.y=ey0;G.camera.rotation.z=rz0;wordsOn.forEach(m=>m.visible=true);hidG.forEach(([o,x,y,z])=>o.scale.set(x,y,z));
   CROWD.forEach(c=>c.visible=true);atuk.visible=true;RED.visible=true;G.goreVis&&G.goreVis(true);setWreck(true);setTime('dusk');G.haze.style.opacity=1;darkAtmos();
   cc.style.transition='opacity .5s'}
 
