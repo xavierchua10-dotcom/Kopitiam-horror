@@ -201,7 +201,8 @@ async function trip(){
   A.tone(75,40,.5,.3,'sine');A.nz(.3,900,300,.2,'bandpass',1);
   const e0=EYE.y,xe=x0+fx*.45,ze=z0+fz*.45;
   FIG.position.set(xe-fx*1.9,0,ze-fz*1.9);FIG.rotation.y=Math.atan2(xe-FIG.position.x,ze-FIG.position.z);FIG.visible=true;
-  const a0=fu&&fu.aL?[fu.aL.up,fu.aR.up]:null;if(fu&&fu.aL){fu.aL.up=1.7;fu.aR.up=1.7}
+  /* arms still out from the push (set every frame after its own pose runs) */
+  let arms=true;const armT=()=>{if(!arms||!fu||!fu.aL)return;fu.aL.up.rotation.x=fu.aR.up.rotation.x=-1.45;fu.aL.fo.rotation.x=fu.aR.fo.rotation.x=-.15};G.tick.push(armT);
   const yT=yawFrom(xe,ze,FIG.position.x,FIG.position.z);let dy=yT-yw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
   await tween(k=>{const e=k*k*(3-2*k),f=Math.min(1,k*2.2),ef=f*f;EYE.y=e0+(.5-e0)*ef;cam.rotation.z=.26*ef;P.x=x0+fx*.45*f;P.z=z0+fz*.45*f;
     const t=Math.max(0,(k-.2)/.8),et=t*t*(3-2*t);P.yaw=yw+dy*et;P.pitch=pit0+(.25-pit0)*et-.3*Math.sin(Math.min(1,k*3)*Math.PI)},900);
@@ -210,7 +211,7 @@ async function trip(){
   A.sting();A.tone(120,60,.5,.25,'sawtooth');
   await csleep(2000);
   await flicker([.15,.9,.1,1],110);
-  FIG.visible=false;if(a0){fu.aL.up=a0[0];fu.aR.up=a0[1]}
+  FIG.visible=false;arms=false;{const i=G.tick.indexOf(armT);if(i>=0)G.tick.splice(i,1)}
   await csleep(600);
   /* you stay down: turn your head to the room and look up at the customers from the floor */
   await camTo(P.x,P.z,yawFrom(P.x,P.z,-3,-.6),.3,1100);
@@ -688,7 +689,7 @@ async function findRun(){if(G.busy||CINE.on)return;G.busy=true;const k=FIND[ci2]
   await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),-.02,900);
   await turnTo(c,1500);
   await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),k.pit,600);
-  const u=c.userData;u.aR&&(u.aR.up=1.6);A.tone(300,200,.4,.06,'sine');
+  A.tone(300,200,.4,.06,'sine');
   await say(sp(k.name,k.lines[0]),Math.max(3000,Math.min(6000,k.lines[0].length*65)));
   await say(sp('YOU','I am here. I am here.'),1800);
   await say(sp(k.name,k.lines[1]),3200);
