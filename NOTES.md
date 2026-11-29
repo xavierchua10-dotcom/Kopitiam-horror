@@ -304,3 +304,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 130 (202611300030): street assets — air-con units now proper boxes with fan grille + pipe, cream shophouse pillars with base/cap/red band, fuller tree tops, slimmer motorbikes with cowl/seat/headlight/tail light, 药房 sign moved off the FARMASI sign.
 - Build 131 (202611300040): morning crowd scatters along the five-foot way — Raj stays at the shutter, Ah Seng stands apart, Pak Hassan and Mak Cik face each other chatting, Mei Ling stands further right (less cramped).
 - Build 132 (202611300050): NPC idle life — slow breathing + weight-shift sway for everyone standing or sitting (additive, skipped while walking); the chatting pair outside nod.
+- Build 133 (202611300060): morning crowd moved off the 'Go to the kopitiam' waypoint so nobody blocks the marker; chatting pair now right of the door, Mei Ling right of the chalkboard.
