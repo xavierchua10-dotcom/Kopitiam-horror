@@ -153,11 +153,42 @@ function darkAtmos(lv0=.1){inFootage=false;
 /* the CCTV is the clean shop from three days ago: no flames, smoke, soot, fog or fire light */
 function cleanAtmos(){inFootage=true;FIRE.forEach(f=>{f.visible=false;const u=f.userData;if(u&&u.comp){u.comp.forEach(o=>o.visible=false);u.on=false}});SM&&SM.forEach(s=>s.visible=false);SOOT&&(SOOT.visible=false);
   if(fogD0!==null){scene.fog.density=fogD0;scene.fog.color.setHex(fogC0)}}
+/* ---- on the way to the store room: you trip, the driver's black hands grab your legs from the floor, then are gone ---- */
+async function trip(){
+  const cam=G.camera,x0=P.x,z0=P.z,pit0=P.pitch,yw=P.yaw;
+  const M0=new THREE.MeshBasicMaterial({color:0x040404}),H=new THREE.Group();
+  const bx=(w,h,d,x,y,z,r)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M0);m.position.set(x,y,z);if(r)m.rotation.set(r[0],r[1],r[2]);H.add(m);return m};
+  /* a dark shape lying on the floor ahead of you, two long arms reaching back across your legs */
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),M0);hd.position.set(0,.14,-.95);hd.scale.set(1,.9,1.15);H.add(hd);
+  bx(.42,.16,.8,0,.1,-1.45);
+  for(const sx of[-.2,.2]){bx(.07,.07,.95,sx,.07,-.5);for(let k=0;k<4;k++)bx(.018,.018,.13,sx+(k-1.5)*.02,.05,-.01,[0,(k-1.5)*.15,0])}
+  const fx=-Math.sin(yw),fz=-Math.cos(yw);H.position.set(x0+fx*.55,0,z0+fz*.55);H.rotation.y=yw+Math.PI;H.visible=false;scene.add(H);
+  /* the stumble */
+  A.tone(75,40,.5,.3,'sine');A.nz(.2,500,200,.25,'lowpass',.8);
+  const e0=EYE.y;
+  await tween(k=>{const e=k*k;EYE.y=e0+(.5-e0)*e;P.pitch=pit0-.75*e;cam.rotation.z=.26*e;P.x=x0+fx*.25*k;P.z=z0+fz*.25*k},650);
+  A.nz(.18,200,80,.35,'lowpass',.8);
+  await csleep(500);
+  /* a hand on each leg */
+  H.visible=true;A.nz(.9,500,180,.14,'bandpass',1);
+  try{G.SFX&&G.SFX.has('monster_growl_1')&&G.SFX.play('monster_growl_1',{g:.35,lp:900,rate:.75})}catch(_){}
+  await tween(k=>{P.pitch=pit0-.75-Math.sin(k*40)*.015;cam.rotation.z=.26+Math.sin(k*33)*.02},1500);
+  await say('...Something is holding my leg.',2200);
+  /* gone */
+  await flicker([.15,.9,.1,1],110);
+  H.visible=false;scene.remove(H);
+  await csleep(700);
+  const e1=EYE.y,p1=P.pitch;
+  await tween(k=>{const e=k*k*(3-2*k);EYE.y=e1+(1.6-e1)*e;P.pitch=p1+(pit0-p1)*e;cam.rotation.z=.26*(1-e)},1300);
+  cam.rotation.z=0;EYE.y=1.6;P.pitch=pit0;
+  await say('...What was that?',2000)}
+
 async function centreRun(){
   await camTo(P.x,P.z,yawTo(-.2,-.2),0,800);
+  await pace(1.0,.9,1.3);
+  await trip();
   await pace(-.2,-.2,1.3);
   await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,-1.2),-.05,900);
-  await say('...Why did I stop walking?',2200);
   let bg=1000;beep=true;(async()=>{while(beep){A.tone(900,900,.12,.09,'sine');await sleep(bg)}})();
   A.tone(60,45,2,.1,'sine');
   await say('It is too quiet. Nobody is talking.',2200);
@@ -166,11 +197,13 @@ async function centreRun(){
   await say(sp('RAJ','We cannot get out!'),1800);
   await say(sp('ATUK','Cucu... tolong...'),2200);
   await say(sp('YOU','...Who is that?'),1800);
-  bg=330;
-  /* the change is ONE flash: a single bright pulse, then in the dark everyone has already turned to you, wounded, with the words on every wall. the wrong chant (a temple chant that is off: sinking, doubled, out of step) starts with it */
+  /* the wrong beat: every sound cuts at once and everyone freezes mid-motion; half a second of dead silence, then the flash */
+  beep=false;CROWD.forEach(cc=>{cc.userData.noSway=true});atuk.userData&&(atuk.userData.noSway=true);
   await camTo(-.2,-.2,yawFrom(-.2,-.2,-2.4,-.3),-.05,900);
-  await csleep(500);
-  beep=false;A.tone(900,900,2.4,.09,'sine');
+  await csleep(1100);
+  /* the change is ONE flash: a single bright pulse, then in the dark everyone has already turned to you, wounded, with the words on every wall. the wrong chant (a temple chant that is off: sinking, doubled, out of step) starts with it */
+  CROWD.forEach(cc=>{cc.userData.noSway=false});atuk.userData&&(atuk.userData.noSway=false);
+  A.tone(900,900,2.4,.09,'sine');
   try{if(G.SFX&&G.SFX.has('stinger'))G.SFX.play('stinger',{g:.9})}catch(_){}
   await flicker([1.3],140);applyLights(0);
   let chant=null;try{if(G.SFX&&G.SFX.has('chant_wrong'))chant=G.SFX.loop('chant_wrong',{g:.55,fade:3})}catch(_){}

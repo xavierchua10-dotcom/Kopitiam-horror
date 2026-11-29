@@ -317,3 +317,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 143 (202611300160): Day 4 reveal — customers' arms drop limp and the head tilts when they turn to face you (no more hands on the table).
 - Build 144 (202611300170): Day 4 reveal atmosphere — lights dim step by step with each person, and after the break the shop stays dark (flames + brown smoky air + burn marks) instead of going back to full light.
 - Build 145 (202611300180): CCTV is clean (no flames, smoke or red glow before the crash — it's the 3-days-ago footage); Day 4 reveal is now one flash: everyone already transformed, wounded, facing you, with the Chinese words on the walls.
+- Build 146 (202611300190): Day 4 — on the way to the store room you trip, black hands grab your legs from the floor then vanish and you stand up; half a second of dead silence (sound cuts, everyone freezes) right before the flash.
