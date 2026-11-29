@@ -143,6 +143,16 @@ async function centre(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();awa
 /* when a customer turns to face you their arms drop limp (no more hands resting on the table) and the head tilts */
 function limp(g){const u=g.userData,a0=[u.aL.up.rotation.x,u.aR.up.rotation.x,u.aL.fo.rotation.x,u.aR.fo.rotation.x,u.head.rotation.x];
   tween(k=>{const e=k*k*(3-2*k);u.aL.up.rotation.x=a0[0]+(.04-a0[0])*e;u.aR.up.rotation.x=a0[1]+(.04-a0[1])*e;u.aL.fo.rotation.x=a0[2]+(-.08-a0[2])*e;u.aR.fo.rotation.x=a0[3]+(-.08-a0[3])*e;u.aL.up.rotation.z=.08*e;u.aR.up.rotation.z=-.08*e;u.head.rotation.x=a0[4]+(.14-a0[4])*e},700)}
+let inFootage=false;
+function darkAtmos(lv0=.1){inFootage=false;
+  mkSmoke();SM.forEach(s=>s.visible=true);mkFire();FIRE.forEach(f=>f.visible=false);SPOT.forEach((p,k)=>{const f=FIRE[k];f.position.set(p[0],p[1]+.6,p[2]);f.visible=true});
+  if(!FL2){const l=new THREE.PointLight(0xff6a1c,0,11,1.5);l.position.set(0,1.6,-.8);scene.add(l);FL2=[l]}
+  if(fogD0===null){fogD0=scene.fog.density;fogC0=scene.fog.color.getHex()}
+  scene.fog.density=fogD0*1.1;scene.fog.color.set(0x140b08);G.haze.style.background='radial-gradient(ellipse at 50% 58%,rgba(255,120,50,.08) 0%,rgba(46,22,14,.74) 100%)';
+  mkSoot();applyLights(lv0);bulbSet(lv0)}
+/* the CCTV is the clean shop from three days ago: no flames, smoke, soot, fog or fire light */
+function cleanAtmos(){inFootage=true;FIRE.forEach(f=>{f.visible=false;const u=f.userData;if(u&&u.comp){u.comp.forEach(o=>o.visible=false);u.on=false}});SM&&SM.forEach(s=>s.visible=false);SOOT&&(SOOT.visible=false);
+  if(fogD0!==null){scene.fog.density=fogD0;scene.fog.color.setHex(fogC0)}}
 async function centreRun(){
   await camTo(P.x,P.z,yawTo(-.2,-.2),0,800);
   await pace(-.2,-.2,1.3);
@@ -156,30 +166,25 @@ async function centreRun(){
   await say(sp('RAJ','We cannot get out!'),1800);
   await say(sp('ATUK','Cucu... tolong...'),2200);
   await say(sp('YOU','...Who is that?'),1800);
-  /* the truth, one person at a time. the wrong chant (a temple chant that is off: sinking, doubled, out of step) starts with the change */
-  let chant=null;try{if(G.SFX&&G.SFX.has('chant_wrong'))chant=G.SFX.loop('chant_wrong',{g:.55,fade:3})}catch(_){}
-  RED.children.forEach(o=>o.visible=false);RED.visible=true;let lv=.75;
-  for(const [i,w] of [[1,'left'],[0,'back'],[3,'right'],[2,'front'],[4,'ceil']]){const cc=CROWD[i];
-    await camTo(-.2,-.2,yawFrom(-.2,-.2,cc.position.x,cc.position.z),-.08,900);
-    const fl=flicker([0,.5,0,.3],90);await csleep(120);turnTo(cc,1);limp(cc);G.gore([i]);bg=Math.max(260,bg*.72);   /* the change is hidden inside the flicker */
-    await fl;applyLights(lv);lv=Math.max(.25,lv-.12);
-    if(w==='ceil')await camTo(-.2,-.2,yawFrom(-.2,-.2,-1.7,1.1),.8,900);
-    const wm=WORDS[w];if(wm){wm.visible=true;wm.material.opacity=0;await tween(k=>{wm.material.opacity=k},1000)}
-    A.tone(70,45,.4,.16,'sine');await csleep(500)}
-  /* the break: one long tone, the lights flicker, the whole shop goes red */
+  bg=330;
+  /* the change is ONE flash: a single bright pulse, then in the dark everyone has already turned to you, wounded, with the words on every wall. the wrong chant (a temple chant that is off: sinking, doubled, out of step) starts with it */
+  await camTo(-.2,-.2,yawFrom(-.2,-.2,-2.4,-.3),-.05,900);
+  await csleep(500);
   beep=false;A.tone(900,900,2.4,.09,'sine');
-  await flicker([.5,0,.7,0,.2],110);
-  RED.children.forEach(o=>{o.visible=true;if(o.material&&o.material.map)o.material.opacity=1});G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.08) 0%,rgba(140,30,22,.5) 100%)';
+  try{if(G.SFX&&G.SFX.has('stinger'))G.SFX.play('stinger',{g:.9})}catch(_){}
+  await flicker([1.3],140);applyLights(0);
+  let chant=null;try{if(G.SFX&&G.SFX.has('chant_wrong'))chant=G.SFX.loop('chant_wrong',{g:.55,fade:3})}catch(_){}
+  RED.visible=true;RED.children.forEach(o=>{o.visible=true;if(o.material&&o.material.map)o.material.opacity=1});
+  Object.values(WORDS).forEach(m=>{if(m){m.visible=true;m.material.opacity=1}});
+  G.gore();G.goreVis&&G.goreVis(true);
+  CROWD.forEach(cc=>{turnTo(cc,1);limp(cc)});
   A.tone(60,45,1.4,.14,'sine');
-  await flicker([0,.3,0,.2,0,.4],110);
-  G.gore(['floor']);G.goreVis&&G.goreVis(true);
-  /* the shop stays dark: only the flames light it, in brown smoky air (same as the search that follows) */
-  mkSmoke();SM.forEach(s=>s.visible=true);mkFire();FIRE.forEach(f=>f.visible=false);SPOT.forEach((p,k)=>{const f=FIRE[k];f.position.set(p[0],p[1]+.6,p[2]);f.visible=true});
-  if(!FL2){const l=new THREE.PointLight(0xff6a1c,0,11,1.5);l.position.set(0,1.6,-.8);scene.add(l);FL2=[l]}
-  if(fogD0===null){fogD0=scene.fog.density;fogC0=scene.fog.color.getHex()}
-  scene.fog.density=fogD0*1.1;scene.fog.color.set(0x140b08);G.haze.style.background='radial-gradient(ellipse at 50% 58%,rgba(255,120,50,.08) 0%,rgba(46,22,14,.74) 100%)';
-  mkSoot();applyLights(.1);bulbSet(.1);
-  await csleep(1600);
+  await csleep(900);
+  darkAtmos(.45);   /* lit enough to see everyone and the words... */
+  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,-2.4),-.05,1300);
+  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,.9),-.05,1500);
+  await camTo(-.2,-.2,yawFrom(-.2,-.2,-2.2,-.4),.15,1200);
+  await tween(k=>{const l=.45-.33*k;applyLights(l);bulbSet(l)},1500);   /* ...then the shop settles dark: only the flames light it, in brown smoky air (same as the search that follows) */
   beep=true;bg=1250;(async()=>{for(let k=0;k<3&&beep;k++){A.tone(900,900,.14,.07,'sine');await sleep(1250)}beep=false})();
   await camTo(-.2,-.2,yawFrom(-.2,-.2,atuk.position.x,atuk.position.z),.02,1000);
   await say('The shop is wrecked. Red marks on every wall.',2800);
@@ -239,7 +244,7 @@ async function footage(){
   ccBuild();fakeBuild();mkFire();
   const cv=$('c'),fov0=G.camera.fov,P0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch},ey0=EYE.y,cl=$('cctime');
   /* hide the real, wrecked shop; show a clean one */
-  CROWD.forEach(c=>c.visible=false);atuk.visible=false;RED.visible=false;G.goreVis&&G.goreVis(false);setWreck(false);
+  CROWD.forEach(c=>c.visible=false);atuk.visible=false;RED.visible=false;G.goreVis&&G.goreVis(false);setWreck(false);cleanAtmos();
   G.haze.style.opacity=0;setTime('dusk',1);applyLights(1);bulbSet(1);
   FAKE.crowd.forEach((c,i)=>{c.visible=true;c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.set(0,HOME[i][2],0);pose(c,0,'sit')});
   const me=FAKE.me,ak=FAKE.atuk;me.visible=ak.visible=true;me.position.set(2.9,0,2.7);me.rotation.set(0,-2.4,0);ak.position.set(3.9,0,3.5);ak.rotation.set(0,1.0,0);pose(ak,0,'stand');pose(me,0,'stand');
@@ -276,7 +281,7 @@ async function footage(){
   cv.style.filter='';FAKE.all.forEach(g=>g.visible=false);LOR.visible=false;FAKE.fl.intensity=0;FIRE.forEach(f=>f.visible=false);
   G.camera.fov=fov0;G.camera.updateProjectionMatrix();
   P.x=P0.x;P.z=P0.z;P.yaw=P0.yaw;P.pitch=P0.pitch;EYE.y=ey0;
-  CROWD.forEach(c=>c.visible=true);atuk.visible=true;RED.visible=true;G.goreVis&&G.goreVis(true);setWreck(true);setTime('dusk');applyLights(1);bulbSet(1);G.haze.style.opacity=1;
+  CROWD.forEach(c=>c.visible=true);atuk.visible=true;RED.visible=true;G.goreVis&&G.goreVis(true);setWreck(true);setTime('dusk');G.haze.style.opacity=1;darkAtmos();
   cc.style.transition='opacity .5s'}
 
 async function newsScene(){
@@ -446,7 +451,7 @@ function mkSoot(){if(SOOT){SOOT.visible=true;return}const T=THREE;SOOT=new T.Gro
 let FL2=null,fogD0=null,fogC0=null;
 G.tick.push(()=>{if(G.state==='d4_find'){try{(G.DOORS||[]).forEach(d=>{if(Math.abs(d.g.rotation.y-d.open)>.05)d.g.rotation.y=d.open})}catch(_){}}});
 let strobeDark=false;
-G.tick.push(()=>{if(!FL2)return;const on=!strobeDark&&(G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk'||G.state==='d4_look'),t=performance.now()/1000;
+G.tick.push(()=>{if(!FL2)return;const on=!strobeDark&&!inFootage&&(G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk'||G.state==='d4_look'),t=performance.now()/1000;
   FL2.forEach((l,i)=>{l.intensity=on?24+Math.sin(t*11+i*2)*5+Math.sin(t*27+i)*3:0;
     /* the one fire light follows you into the store room and the back lane so the people there can be seen */
     const tx=P.x>5.2&&P.z<-3?7.2:P.x<-2.6&&P.z<-4.6?-3.2:0,ty=tx?1.8:1.6,tz=tx>0?-6.6:tx<0?-5.2:-.8,k=.06;

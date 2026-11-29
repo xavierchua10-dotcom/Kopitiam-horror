@@ -316,3 +316,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 142 (202611300150): the 'wrong' temple chant (sfx/chant_wrong.mp3) fades in when the Day 4 transformation starts and fades out after Atuk's last line.
 - Build 143 (202611300160): Day 4 reveal — customers' arms drop limp and the head tilts when they turn to face you (no more hands on the table).
 - Build 144 (202611300170): Day 4 reveal atmosphere — lights dim step by step with each person, and after the break the shop stays dark (flames + brown smoky air + burn marks) instead of going back to full light.
+- Build 145 (202611300180): CCTV is clean (no flames, smoke or red glow before the crash — it's the 3-days-ago footage); Day 4 reveal is now one flash: everyone already transformed, wounded, facing you, with the Chinese words on the walls.
