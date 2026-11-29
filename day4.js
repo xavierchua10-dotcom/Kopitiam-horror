@@ -211,6 +211,12 @@ async function centreRun(){
   A.tone(60,45,1.4,.14,'sine');
   await csleep(900);
   darkAtmos(.45);   /* lit enough to see everyone and the words... */
+  /* you scramble backwards across the floor on your hands, still facing them, toward the counter */
+  {const x0=P.x,z0=P.z,cam=G.camera;let n=0;
+   await tween(k=>{const e=k*(2-k);P.x=x0+1.9*e;P.z=z0+.9*e;EYE.y=.5+Math.sin(k*22)*.05;cam.rotation.z=.26+Math.sin(k*22+1)*.05;P.pitch=.3+Math.sin(k*22)*.03;
+     const m=Math.floor(k*6);if(m>n){n=m;A.nz(.22,300,120,.22,'lowpass',.8);A.tone(110,70,.2,.07,'sine')}},2700);
+   EYE.y=.5;cam.rotation.z=.26;P.pitch=.3}
+  await csleep(600);
   await camTo(P.x,P.z,yawFrom(P.x,P.z,-3,-2.4),.3,1100);
   await camTo(P.x,P.z,yawFrom(P.x,P.z,-3,.9),.3,1200);
   await tween(k=>{const l=.45-.33*k;applyLights(l);bulbSet(l)},1200);   /* ...then the shop settles dark: only the flames light it, in brown smoky air (same as the search that follows) */
@@ -298,9 +304,11 @@ async function footage(){
   const rz0=G.camera.rotation.z;G.camera.rotation.z=0;
   const wordsOn=Object.values(WORDS).filter(m=>m&&m.visible);wordsOn.forEach(m=>m.visible=false);
   /* a street-lamp glow seen through the front (and the lamp glow in the toilet hall) shows up as a red disc on the camera: hide those while it films */
-  const hidG=[],wp=new THREE.Vector3();scene.traverse(o=>{if(!(o.isSprite||o.isMesh)||!o.visible||!o.material||Array.isArray(o.material))return;o.getWorldPosition(wp);
+  const hidG=[],wp=new THREE.Vector3();scene.traverse(o=>{if(!(o.isSprite||o.isMesh)||!o.material||Array.isArray(o.material))return;o.getWorldPosition(wp);
     const glow=o.isSprite||o.material.blending===THREE.AdditiveBlending,lantern=o.geometry&&o.geometry.type==='SphereGeometry'&&Math.abs(wp.x)<3&&wp.z>4.5&&wp.z<5.6&&wp.y>2&&wp.y<3.2;
-    if((glow&&wp.x<-5.1&&Math.abs(wp.z)<7&&wp.y>1.5)||(o.isSprite&&wp.z>9&&wp.y>3&&wp.y<4)||lantern){hidG.push([o,o.scale.x,o.scale.y,o.scale.z]);o.scale.set(0,0,0)}});
+    if((glow&&wp.x<-5.1&&Math.abs(wp.z)<7&&wp.y>1.5)||(o.isSprite&&wp.z>9)||lantern||(o.geometry&&o.geometry.type==='SphereGeometry'&&(wp.lengthSq()>2500||(wp.z>9&&wp.y>1.5))))hidG.push([o,o.visible])});
+  const tor=G.torch,tI=tor?tor.intensity:0;   /* the torch on your camera lights the wall as a red disc on the CCTV: switch it off while it films */
+  const hideTick=()=>{for(const h of hidG)h[0].visible=false;if(tor)tor.intensity=0};G.tick.push(hideTick);   /* their own ticks keep switching them back on, so keep switching them off while it films */
   CROWD.forEach(c=>c.visible=false);atuk.visible=false;RED.visible=false;G.goreVis&&G.goreVis(false);setWreck(false);cleanAtmos();
   G.haze.style.opacity=0;setTime('dusk',1);applyLights(1);bulbSet(1);
   FAKE.crowd.forEach((c,i)=>{c.visible=true;c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.set(0,HOME[i][2],0);pose(c,0,'sit')});
@@ -337,7 +345,7 @@ async function footage(){
   A.static(0);cc.style.transition='opacity .1s';cc.style.opacity=0;$('ccsig').style.display='none';fl.style.opacity=0;
   cv.style.filter='';FAKE.all.forEach(g=>g.visible=false);LOR.visible=false;FAKE.fl.intensity=0;FIRE.forEach(f=>f.visible=false);
   G.camera.fov=fov0;G.camera.updateProjectionMatrix();
-  P.x=P0.x;P.z=P0.z;P.yaw=P0.yaw;P.pitch=P0.pitch;EYE.y=ey0;G.camera.rotation.z=rz0;wordsOn.forEach(m=>m.visible=true);hidG.forEach(([o,x,y,z])=>o.scale.set(x,y,z));
+  P.x=P0.x;P.z=P0.z;P.yaw=P0.yaw;P.pitch=P0.pitch;EYE.y=ey0;G.camera.rotation.z=rz0;wordsOn.forEach(m=>m.visible=true);{const ix=G.tick.indexOf(hideTick);if(ix>=0)G.tick.splice(ix,1);if(tor)tor.intensity=tI;hidG.forEach(([o,v])=>{o.visible=v})}
   CROWD.forEach(c=>c.visible=true);atuk.visible=true;RED.visible=true;G.goreVis&&G.goreVis(true);setWreck(true);setTime('dusk');G.haze.style.opacity=1;darkAtmos();
   cc.style.transition='opacity .5s'}
 
