@@ -61,7 +61,7 @@ function buildRed(){if(built)return;built=true;
   const tube=scene.children.find(m=>m.isMesh&&Math.abs(m.position.y-2.94)<.01&&Math.abs(m.position.z-1.4)<.01);
   if(tube)rec(tube,o=>{o.rotation.z=.5;o.position.y=2.55});
 }
-G.unwreck=()=>{RED.visible=false;setWreck(false)};
+G.unwreck=()=>{RED.visible=false;Object.values(WORDS).forEach(m=>{if(m)m.visible=false});goreHide();G.goreVis&&G.goreVis(false);try{FIRE.forEach(f=>f.visible=false)}catch(_){}};   /* Day 5: no blood, no words, no wounds anywhere */
 
 /* ================= fire sprites for the street ================= */
 const FIRE=[];let FFR=null,FGL,FSM,FEM;
