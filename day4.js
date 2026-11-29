@@ -99,18 +99,40 @@ G.tick.push(()=>{if(!FFR)return;const t=performance.now()/1000;for(const f of FI
 /* ================= opening ================= */
 let beep=false,atukMats=[];
 async function beepLoop(){beep=true;while(beep){A.tone(900,900,.14,.1,'sine');await sleep(1250)}}
+/* ---- the wounds are painted + built once in the warm-up, then taken off again; the flash just puts them back on (no work at the flash) ---- */
+const GORE={ready:false,meshes:[],clean:[],wound:[],ctx:[]};
+function goreWarm(){
+  const before=new Set();scene.traverse(o=>before.add(o));
+  GORE.ctx=CROWD.map(c=>{const m=c.userData.head.children[0].material.map,im=m.image;return[im.getContext('2d'),m,im.width,im.height]});
+  GORE.clean=GORE.ctx.map(([g,m,w,h])=>g.getImageData(0,0,w,h));
+  G.gore();
+  GORE.wound=GORE.ctx.map(([g,m,w,h])=>g.getImageData(0,0,w,h));
+  GORE.meshes=[];scene.traverse(o=>{if(!before.has(o)&&o.isMesh)GORE.meshes.push(o)});
+  GORE.ready=true}
+function goreHide(){
+  if(!GORE.ready)return;
+  GORE.ctx.forEach(([g,m],i)=>{g.putImageData(GORE.clean[i],0,0);m.needsUpdate=true});
+  GORE.meshes.forEach(o=>o.visible=false);
+  try{CROWD[2].userData.L.sh.children[2].visible=true}catch(_){}}
+function goreReveal(){
+  if(!GORE.ready){G.gore();G.goreVis&&G.goreVis(true);return}
+  GORE.ctx.forEach(([g,m],i)=>{g.putImageData(GORE.wound[i],0,0);m.needsUpdate=true});
+  GORE.meshes.forEach(o=>o.visible=true);
+  try{CROWD[2].userData.L.sh.children[2].visible=false}catch(_){}
+  G.goreVis&&G.goreVis(true)}
+
 /* ---- warm-up: the reveal (wounds, words, flames, smoke, soot, fire light) is built and drawn once while the screen is black, then hidden ---- */
 async function warmUp(){
   const p0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch,y:EYE.y};
   try{
     RED.visible=true;RED.children.forEach(o=>{o.visible=true});Object.values(WORDS).forEach(m=>{if(m)m.visible=true});
-    G.gore();G.goreVis&&G.goreVis(true);
+    goreWarm();
     darkAtmos(.45);
     G.FIG.visible=true;G.tvSet('static');G.tvSet('crash');
     {const R=G.rnd;if(R){R.compile(scene,G.camera);scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(mm=>{if(!mm)return;for(const k in mm){const v=mm[k];if(v&&v.isTexture)try{R.initTexture(v)}catch(_){}}})})}}
     for(const [x,z,tx,tz] of [[-.2,-.2,-3,.3],[-.2,-.2,3.9,3.5],[2.5,2,-3,-1]]){P.x=x;P.z=z;P.yaw=yawFrom(x,z,tx,tz);P.pitch=0;EYE.y=1.6;await csleep(260)}
   }catch(e){}
-  RED.visible=false;Object.values(WORDS).forEach(m=>{if(m)m.visible=false});G.goreVis&&G.goreVis(false);G.FIG.visible=false;G.tvSet('off');
+  RED.visible=false;Object.values(WORDS).forEach(m=>{if(m)m.visible=false});goreHide();G.FIG.visible=false;G.tvSet('off');
   cleanAtmos();inFootage=false;
   G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.04) 0%,rgba(140,30,22,.22) 100%)';G.haze.style.opacity=1;
   applyLights(1);bulbSet(1);
@@ -224,7 +246,7 @@ async function centreRun(){
   let chant=null;try{if(G.SFX&&G.SFX.has('chant_wrong'))chant=G.SFX.loop('chant_wrong',{g:.55,fade:3})}catch(_){}
   RED.visible=true;RED.children.forEach(o=>{o.visible=true;if(o.material&&o.material.map)o.material.opacity=1});
   Object.values(WORDS).forEach(m=>{if(m){m.visible=true;m.material.opacity=1}});
-  G.gore();G.goreVis&&G.goreVis(true);
+  goreReveal();
   CROWD.forEach(cc=>{turnTo(cc,1);limp(cc)});
   A.tone(60,45,1.4,.14,'sine');
   await csleep(900);
