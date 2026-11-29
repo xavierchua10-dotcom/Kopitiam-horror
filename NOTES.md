@@ -278,3 +278,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 104 (202611291235): single Quality control (Auto/High/Low, localStorage lo_q) replaces Graphics + Smooth city + Effects rows. Auto = adaptive res + auto FX; High = full res + full FX; Low = 0.6 res + FX off.
 - Build 105 (202611291300): house dressing — plaster-textured ceiling + rail, family/sea pictures, calendar, switch plate, shelf+plant, living-room rug.
 - Build 106 (202611291320): hide the old dark shop ceiling plane that sat at the same height as the new ceiling (z-fight risk on phones).
+- Build 107 (202611291345): no shop sound in the house — tube-light buzz off and air-con hum quieter at home; only the clock and a quiet room remain.
