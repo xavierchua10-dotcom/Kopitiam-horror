@@ -4,7 +4,7 @@ const cv=$('c');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'})}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="card"><p>This game needs WebGL, which your browser did not start.</p></div>');throw e}
 let RES=1;try{if(localStorage.lo_res_v!=='2'){localStorage.removeItem('lo_res');localStorage.lo_res_v='2'}const v=parseFloat(localStorage.lo_res);if(v>=.4&&v<=1)RES=v}catch(_){}
-function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(Math.max(120,Math.round(innerWidth*RES)),Math.max(200,Math.round(innerHeight*RES)),false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect>1?68:88;camera.updateProjectionMatrix()}
+function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(Math.max(120,Math.round(innerWidth*RES)),Math.max(200,Math.round(innerHeight*RES)),false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect>1?68:88;camera.updateProjectionMatrix()}
 const isLand=()=>innerWidth>innerHeight*1.1;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05070a);scene.fog=new THREE.FogExp2(0x05070a,.075);
 const camera=new THREE.PerspectiveCamera(88,1,.12,160);camera.rotation.order='YXZ';scene.add(camera);
@@ -1110,7 +1110,7 @@ function update(dt){
 }
 let ema=33,adT=0,SHN=0;
 function frame(t){requestAnimationFrame(frame);const raw=t-last;if(raw<30)return;const dt=Math.min(.07,raw/1000);last=t;ema=ema*.93+Math.min(raw,200)*.07;adT+=raw;
-  if(adT>1800){adT=0;if(ema>37&&RES>.6){RES=Math.max(.6,RES-.1);try{localStorage.lo_res=RES}catch(_){}resize()}}
+  if(adT>1800){adT=0;if(ema>44&&RES>.6){RES=Math.max(.6,RES-.1);try{localStorage.lo_res=RES}catch(_){}resize()}}
   update(dt);{const inH=P.x>3&&P.x<15.2&&P.z>15&&P.z<23.2;FIN+=((inH?.3:1)-FIN)*Math.min(1,dt*3);HV+=((inH?1:0)-HV)*Math.min(1,dt*3);
     /* the two shop tube lights are far out of range in the house, so borrow them there: every room stays evenly lit (fades out, hops, fades in) */
     const h=HV>.5,fd=Math.abs(1-2*HV),i1=L1.intensity,i2=L2.intensity;if(h){L1.position.set(5.6,2.6,18.2);L2.position.set(11.6,2.6,19.8)}else{L1.position.set(0,2.6,1.4);L2.position.set(0,2.6,-1.7)}
@@ -1311,7 +1311,7 @@ let FXM='auto';try{const v=localStorage.lo_fx;if(v==='full'||v==='off')FXM=v}cat
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291110';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291125';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));

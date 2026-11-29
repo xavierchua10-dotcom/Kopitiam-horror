@@ -271,3 +271,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 097 (202611291018): hands no longer get stains, dust or soot drawn over them (hand materials are now drawn last). Seen when lifting the shutter: the interior wall stains and dust showed through the sleeves.
 - Build 098 (202611291040): Day 4 lag — shop shadow pass off in Day 4, 3 fire lights merged into 1 (8 lights → 5, ~24% faster in headless test).
 - Build 099 (202611291110): general lag — shadows refresh every 3rd frame, render scale cap 1.5→1.25, auto-quality drops resolution sooner (<27fps instead of <23fps).
+- Build 100 (202611291125): reverted render-scale cap (back to 1.5) and auto-quality threshold; kept shadow throttle + Day 4 light cuts. Xavier wants full quality.
