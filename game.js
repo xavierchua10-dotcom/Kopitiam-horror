@@ -3,7 +3,8 @@ const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms
 const cv=$('c');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'})}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="card"><p>This game needs WebGL, which your browser did not start.</p></div>');throw e}
-let RES=1;try{if(localStorage.lo_res_v!=='2'){localStorage.removeItem('lo_res');localStorage.lo_res_v='2'}const v=parseFloat(localStorage.lo_res);if(v>=.4&&v<=1)RES=v}catch(_){}
+let RES=1;try{if(localStorage.lo_res_v!=='3'){localStorage.removeItem('lo_res');localStorage.lo_res_v='3'}const v=parseFloat(localStorage.lo_res);if(v>=.4&&v<=1)RES=v}catch(_){}
+let QM='auto';try{const v=localStorage.lo_q;if(v==='high'||v==='low')QM=v}catch(_){}if(QM==='high')RES=1;else if(QM==='low')RES=.6;
 function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(Math.max(120,Math.round(innerWidth*RES)),Math.max(200,Math.round(innerHeight*RES)),false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect>1?68:88;camera.updateProjectionMatrix()}
 const isLand=()=>innerWidth>innerHeight*1.1;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05070a);scene.fog=new THREE.FogExp2(0x05070a,.075);
@@ -1110,7 +1111,7 @@ function update(dt){
 }
 let ema=33,adT=0,SHN=0;
 function frame(t){requestAnimationFrame(frame);const raw=t-last;if(raw<30)return;const dt=Math.min(.07,raw/1000);last=t;ema=ema*.93+Math.min(raw,200)*.07;adT+=raw;
-  if(adT>1800){adT=0;if(ema>44&&RES>.6){RES=Math.max(.6,RES-.1);try{localStorage.lo_res=RES}catch(_){}resize()}}
+  if(adT>1800){adT=0;if(QM==='auto'&&ema>44&&RES>.6){RES=Math.max(.6,RES-.1);try{localStorage.lo_res=RES}catch(_){}resize()}}
   update(dt);{const inH=P.x>3&&P.x<15.2&&P.z>15&&P.z<23.2;FIN+=((inH?.3:1)-FIN)*Math.min(1,dt*3);HV+=((inH?1:0)-HV)*Math.min(1,dt*3);
     /* the two shop tube lights are far out of range in the house, so borrow them there: every room stays evenly lit (fades out, hops, fades in) */
     const h=HV>.5,fd=Math.abs(1-2*HV),i1=L1.intensity,i2=L2.intensity;if(h){L1.position.set(5.6,2.6,18.2);L2.position.set(11.6,2.6,19.8)}else{L1.position.set(0,2.6,1.4);L2.position.set(0,2.6,-1.7)}
@@ -1135,7 +1136,7 @@ const G={dayCard,KC,flo,wall,doorLeaf,regDoor,tm:nightClock,yawFrom,ZONES,AABB,A
   AEV,AMBD,get ac(){return ac},get master(){return master},get ambG(){return ambG},
   get state(){return state},set state(v){state=v},get busy(){return busy},set busy(v){busy=v},
   setLights(v){lightsOn=v},setBlur(v){cv.style.transition='filter 1.4s';cv.style.filter=v?'blur(8px)':''}};
-let FXM='auto';try{const v=localStorage.lo_fx;if(v==='full'||v==='off')FXM=v}catch(_){}
+let FXM=QM==='high'?'full':QM==='low'?'off':'auto';
 /* ---- look pass: soft real shadows in the shop + a colour grade with a little film grain ---- */
 {
   const T=THREE;let SH=null,shT=0;
@@ -1311,7 +1312,7 @@ let FXM='auto';try{const v=localStorage.lo_fx;if(v==='full'||v==='off')FXM=v}cat
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291215';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291235';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
@@ -1335,12 +1336,17 @@ async function begin(){goFull();$('title').style.display='none';initAudio();if(a
   state='intro';lightsOn=true;applyLights(.0);await lightsOnNow();$('fade').style.opacity=0;
   state='lit1';objT('Close up for the night');$('hint').textContent=isLand()?'Left thumb: move · Right thumb: look':'Tap the floor to walk · drag to look';$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),8000);
   A.static(.04);setTimeout(()=>A.static(0),2500)}
+const qqs=[...document.querySelectorAll('#qq button')];
+const qMark=()=>qqs.forEach(x=>x.classList.toggle('on',x.dataset.q===QM));
+qqs.forEach(x=>x.addEventListener('click',()=>{QM=x.dataset.q;try{localStorage.lo_q=QM}catch(_){}
+  if(QM==='high'){RES=1;FXM='full'}else if(QM==='low'){RES=.6;FXM='off'}else{RES=1;FXM='auto';try{localStorage.removeItem('lo_res')}catch(_){}}
+  window.__lite=0;resize();qMark();fxMark()}));
 const gqs=[...document.querySelectorAll('#gq button')];
 const gqMark=()=>gqs.forEach(x=>x.classList.toggle('on',Math.abs(parseFloat(x.dataset.r)-RES)<.16));gqMark();
 gqs.forEach(x=>x.addEventListener('click',()=>{RES=parseFloat(x.dataset.r);try{localStorage.lo_res=RES}catch(_){}resize();gqMark()}));
 document.documentElement.classList.toggle('sm',SMOOTH);
 const fxMark=()=>{document.querySelectorAll('#fq button').forEach(x=>x.classList.toggle('on',x.dataset.f===FXM));const g=document.getElementById('grade'),n=document.getElementById('grain');if(g)g.style.display=FXM==='off'?'none':'';if(n)n.style.display=FXM==='off'?'none':''};
-document.querySelectorAll('#fq button').forEach(x=>x.addEventListener('click',()=>{FXM=x.dataset.f;window.__lite=0;try{localStorage.lo_fx=FXM}catch(_){}fxMark()}));fxMark();
+fxMark();qMark();
 document.querySelectorAll('#cq button').forEach(x=>{x.classList.toggle('on',(x.dataset.s==='1')===SMOOTH);x.addEventListener('click',()=>{if((x.dataset.s==='1')===SMOOTH)return;try{localStorage.lo_smooth=x.dataset.s}catch(_){}location.reload()})});
 $('begin').addEventListener('click',()=>{if(SCQ)playScene(SCQ);else begin()});
 /* ---- Scenes (testing only: open with ?dev once, ?dev=0 turns it off). Plays one cutscene on its own. ---- */

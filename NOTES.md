@@ -275,3 +275,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 101 (202611291150): red haze through raised shutter — sign glow sprite now hidden while shutter is up.
 - Build 102 (202611291205): shop ceiling — same grimy plaster as upper walls + dark rail trim (single-sided, noSoot, not tap-pickable).
 - Build 103 (202611291215): shop dust motes fewer (80→28) and dimmer.
+- Build 104 (202611291235): single Quality control (Auto/High/Low, localStorage lo_q) replaces Graphics + Smooth city + Effects rows. Auto = adaptive res + auto FX; High = full res + full FX; Low = 0.6 res + FX off.

@@ -100,3 +100,8 @@ body.cine #sub{bottom:calc(12% + 12px)!important;z-index:8}
 #dday .s{font-family:ui-monospace,Menlo,monospace;font-size:clamp(9px,1.9vh,14px);letter-spacing:.22em;color:#9c928b;margin-top:1.6vh}
 #dday .cl{position:absolute;bottom:13%;left:0;right:0;font-family:ui-monospace,Menlo,monospace;font-size:clamp(10px,2.3vh,17px);letter-spacing:.3em;color:#d03636}
 #dday.five .n{color:#f1e6c8;text-shadow:0 0 6vh rgba(255,200,110,.5),0 .8vh 4vh #000;animation:none}#dday.five .k,#dday.five .cl{color:#c9a24a}
+
+#qq{display:flex;gap:0;margin-top:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:11px}
+#qq button{margin:0;padding:7px 16px;font-size:12px;font-weight:600;border:0;background:transparent;color:var(--mut);border-radius:999px;box-shadow:none;letter-spacing:.3px}
+#qq button.on{background:rgba(255,255,255,.14);color:var(--txt)}
+.qh{font-size:11px;color:#8f88ad;margin-top:6px;text-align:center}
