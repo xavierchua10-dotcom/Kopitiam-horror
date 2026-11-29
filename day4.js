@@ -695,6 +695,7 @@ async function findRun(){if(G.busy||CINE.on)return;G.busy=true;const k=FIND[ci2]
   await say(sp(k.name,k.lines[0]),Math.max(3000,Math.min(6000,k.lines[0].length*65)));
   await say(sp('YOU','I am here. I am here.'),1800);
   await say(sp(k.name,k.lines[1]),3200);
+  await say(sp('YOU',({page7:'I will read it, Pak Hassan.',watch:'I will keep it, Ah Seng.',card:'I will tell her. I promise.',glass:'I will keep it, Mak Cik.',shoe:'I will keep it, Raj.'})[k.it]||'I will keep it.'),2400);
   await say('You touch their hand. It is warm, and then it is not there.',3000);
   const o=itemMesh(k.it,[c.position.x,0,c.position.z]);G.d4items.push(k.it);G.d4meshes.push(o);
   await tween(k=>{fadeP(c,.7*(1-k))},2400);c.visible=false;A.tone(500,200,.9,.08,'sine');
