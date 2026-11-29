@@ -1228,6 +1228,29 @@ let FXM=QM==='high'?'full':QM==='low'?'off':'auto';
     G.tick.push(()=>{PUD.visible=TIME!=='day'&&FXM!=='off'})
   }catch(e){console.warn('street',e)}
 }
+/* ---- Malaysian street details: junction name plates, utility poles + wires, a gutter drain along the kerb, notices on the shop wall ---- */
+try{const T=THREE,cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
+  /* street name plates at the corner poles: JALAN BESAR, readable along the road and from it */
+  const pl=cv2(256,64,(x,w,h)=>{x.fillStyle='#14409a';x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(5,5,w-10,h-10);x.fillStyle='#fff';x.font='bold 30px Arial,sans-serif';x.textAlign='center';x.fillText('JALAN BESAR',w/2,42)});
+  const plm=new T.MeshBasicMaterial({map:pl,side:T.DoubleSide});
+  for(const px of[-25,25]){const a=new T.Mesh(new T.PlaneGeometry(1.5,.375),plm);a.position.set(px,2.75,6.4);a.rotation.y=Math.PI/2;scene.add(a);
+    const b=new T.Mesh(new T.PlaneGeometry(1.5,.375),plm);b.position.set(px,2.3,6.4);scene.add(b)}
+  /* utility poles on the far kerb, three wires between them */
+  const pm=M(0x4a4036),poles=[-24,-8,8,24];
+  for(const px of poles){const p=new T.Mesh(new T.CylinderGeometry(.09,.12,7,6),pm);p.position.set(px,3.5,13.4);scene.add(p);
+    const a=new T.Mesh(new T.BoxGeometry(.1,.08,2),pm);a.position.set(px,6.6,13.4);scene.add(a);AABB.push([px-.22,px+.22,13.2,13.6])}
+  const wm=new T.LineBasicMaterial({color:0x8a8c92});
+  for(let i=0;i<poles.length-1;i++)for(const dz of[-.8,0,.8]){const p0=new T.Vector3(poles[i],6.6,13.4+dz),p1=new T.Vector3(poles[i+1],6.6,13.4+dz),m=p0.clone().lerp(p1,.5);m.y-=.9;
+    scene.add(new T.Line(new T.BufferGeometry().setFromPoints(new T.QuadraticBezierCurve3(p0,m,p1).getPoints(24)),wm))}
+  /* open drain with a grate along the kerb of the five-foot way */
+  const dt=cv2(32,16,(x,w,h)=>{x.fillStyle='#07080a';x.fillRect(0,0,w,h);x.fillStyle='#5a5d62';for(let i=0;i<w;i+=4)x.fillRect(i,0,2,h)});dt.wrapS=dt.wrapT=T.RepeatWrapping;dt.repeat.set(160,1);
+  const dr=new T.Mesh(new T.PlaneGeometry(52,.4),new T.MeshBasicMaterial({map:dt,polygonOffset:true,polygonOffsetFactor:-2}));dr.rotation.x=-Math.PI/2;dr.position.set(0,.02,6.7);scene.add(dr);
+  /* notices on the shop's west wall */
+  const wp=(w,h,y,z,f)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:cv2(160,Math.round(160*h/w),f),fog:true}));m.position.set(-4.93,y,z);m.rotation.y=Math.PI/2;scene.add(m)};
+  wp(.6,.8,1.7,-2.2,(x,w,h)=>{x.fillStyle='#f4efe0';x.fillRect(0,0,w,h);x.fillStyle='#b01818';x.fillRect(0,0,w,34);x.fillStyle='#fff';x.font='bold 20px Arial,sans-serif';x.textAlign='center';x.fillText('KOPITIAM',w/2,24);x.fillStyle='#222';x.font='bold 14px Arial,sans-serif';['KOPI O   1.80','KOPI C   2.20','TEH C    2.20','MILO     2.80','ROTI BAKAR 3.50'].forEach((t,i)=>x.fillText(t,w/2,58+i*22))});
+  wp(.5,.34,1.9,-1.2,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.strokeStyle='#d01818';x.lineWidth=7;x.beginPath();x.arc(46,h/2,30,0,7);x.stroke();x.beginPath();x.moveTo(25,h/2+20);x.lineTo(67,h/2-20);x.stroke();x.fillStyle='#111';x.font='bold 17px Arial,sans-serif';x.fillText('JANGAN',92,h/2-4);x.fillText('MEROKOK',92,h/2+18)});
+  wp(.7,.45,1.5,-3.2,(x,w,h)=>{x.fillStyle='#103a8a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 22px Arial,sans-serif';x.textAlign='center';x.fillText('ICE COLD',w/2,48);x.fillText('KOPI  TEH  MILO',w/2,78);x.fillStyle='#ffd23a';x.font='bold 36px Arial,sans-serif';x.fillText('RM 1.50',w/2,126)})
+}catch(e){console.warn('street details',e)}
 /* ---- full-force pass: glossy house floor, soft light shafts in the shop, auto-lite safety if the phone struggles ---- */
 {
   const T=THREE;
@@ -1340,7 +1363,7 @@ let FXM=QM==='high'?'full':QM==='low'?'off':'auto';
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291650';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291720';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
