@@ -183,7 +183,7 @@ function person(x,z,rot,shirt,hair=0x222222,skin=0xc9a27e,o={}){const g=new THRE
   const mouth=nsph(.04,NM(0x3a0f0c),0,-.075,.158,head,1.5,.08,.5,6,4);mouth.visible=false;
   if(shirt!==0x050506)polishPerson({body,head,L,R,aL,aR,top,bot,sk,hm},shirt,skin,hair,o);
   g.userData={L,R,aL,aR,body,head,mouth,f0:120,talk:null,sit:!!o.sit};pose(g,0,o.sit?'sit':'stand');g.visible=false;return g}
-function pose(g,t,mode){const u=g.userData,s=mode==='walk'?Math.sin(t):0;
+function pose(g,t,mode){const u=g.userData,s=mode==='walk'?Math.sin(t):0;u.mode=mode;
   if(mode==='sit'){u.L.th.rotation.x=u.R.th.rotation.x=-1.5;u.L.sh.rotation.x=u.R.sh.rotation.x=1.5;u.aL.up.rotation.x=u.aR.up.rotation.x=-.5;u.aL.fo.rotation.x=u.aR.fo.rotation.x=-1.0;u.body.position.y=-.34;u.body.rotation.set(0,0,0);return}
   u.L.th.rotation.x=s*.65;u.R.th.rotation.x=-s*.65;u.L.sh.rotation.x=Math.max(0,-s)*.7;u.R.sh.rotation.x=Math.max(0,s)*.7;
   u.aL.up.rotation.x=-s*.55;u.aR.up.rotation.x=s*.55;u.aL.fo.rotation.x=-.15-Math.max(0,s)*.5;u.aR.fo.rotation.x=-.15-Math.max(0,-s)*.5;
@@ -599,6 +599,12 @@ function speak(g,dur,f0,vol=1){const u=g.userData,rate=g===atuk?3.4:4.4,n=Math.m
 function npcTick(dt){for(const g of NPCS){if(!g.visible)continue;const u=g.userData,dx=P.x-g.position.x,dz=P.z-g.position.z,d=Math.hypot(dx,dz);
   let tgt=0;if(d<4.5){let a=Math.atan2(dx,dz)-(g.rotation.y+Math.PI);a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<1.9)tgt=Math.max(-1.05,Math.min(1.05,a))}
   u.head.rotation.y+=(tgt-u.head.rotation.y)*Math.min(1,dt*5);u.head.rotation.x=tgt?.06:0;
+  /* idle life: slow breathing + weight-shift sway (additive, so scenes that pose the body still work); the chatting pair nod */
+  {const w=u.sw||(u.sw={z:0,x:0,y:0,py:0,ph:NPCS.indexOf(g)*1.7+.4}),b=u.body;
+   if(w.z||w.x||w.y||w.py){b.rotation.z-=w.z;b.rotation.x-=w.x;b.rotation.y-=w.y;b.position.y-=w.py;w.z=w.x=w.y=w.py=0}
+   if(u.mode!=='walk'&&!u.noSway){const t=performance.now()/1000,s1=Math.sin(t*.9+w.ph),c1=Math.sin(t*1.7+w.ph);
+    w.z=s1*.03;w.x=c1*.01;w.y=s1*.04;w.py=Math.abs(c1)*.01;b.rotation.z+=w.z;b.rotation.x+=w.x;b.rotation.y+=w.y;b.position.y+=w.py;
+    if((g===CROWD[3]||g===CROWD[1])&&g.position.z>4.3)u.head.rotation.x+=Math.max(0,Math.sin(t*2.2+w.ph))*.1}}
   let m=0;const tk=u.talk;if(tk){const t=(performance.now()-tk.t0)/1000;if(t>tk.end+.2)u.talk=null;else for(const [st,dd,a] of tk.syl){if(t>=st&&t<=st+dd){m=Math.sin((t-st)/dd*Math.PI)*a;break}}}
   u.mouth.visible=m>.08;u.mouth.scale.y=.08+m;u.mouth.scale.x=1.5-m*.3}}
 let lastNpc=null,lastNpcT=0;
@@ -1486,7 +1492,7 @@ try{const T=THREE,Mt=c=>new T.MeshLambertMaterial({color:c}),ad=(geo,m,x,y,z)=>{
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611300040';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611300050';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
