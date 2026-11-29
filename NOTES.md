@@ -270,3 +270,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 096 (202611290824): shop wall clock is now a real clock face with moving hands. Day 1 it follows the shop time; from Day 2 to Day 4 it is stuck at 5:48 (the minute of the crash), a clue that pays off on Day 3 (Ah Seng's watch) and Day 4.
 - Build 097 (202611291018): hands no longer get stains, dust or soot drawn over them (hand materials are now drawn last). Seen when lifting the shutter: the interior wall stains and dust showed through the sleeves.
 - Build 098 (202611291040): Day 4 lag — shop shadow pass off in Day 4, 3 fire lights merged into 1 (8 lights → 5, ~24% faster in headless test).
+- Build 099 (202611291110): general lag — shadows refresh every 3rd frame, render scale cap 1.5→1.25, auto-quality drops resolution sooner (<27fps instead of <23fps).

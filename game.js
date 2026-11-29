@@ -4,7 +4,7 @@ const cv=$('c');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'})}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="card"><p>This game needs WebGL, which your browser did not start.</p></div>');throw e}
 let RES=1;try{if(localStorage.lo_res_v!=='2'){localStorage.removeItem('lo_res');localStorage.lo_res_v='2'}const v=parseFloat(localStorage.lo_res);if(v>=.4&&v<=1)RES=v}catch(_){}
-function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(Math.max(120,Math.round(innerWidth*RES)),Math.max(200,Math.round(innerHeight*RES)),false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect>1?68:88;camera.updateProjectionMatrix()}
+function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(Math.max(120,Math.round(innerWidth*RES)),Math.max(200,Math.round(innerHeight*RES)),false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect>1?68:88;camera.updateProjectionMatrix()}
 const isLand=()=>innerWidth>innerHeight*1.1;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05070a);scene.fog=new THREE.FogExp2(0x05070a,.075);
 const camera=new THREE.PerspectiveCamera(88,1,.12,160);camera.rotation.order='YXZ';scene.add(camera);
@@ -1108,13 +1108,13 @@ function update(dt){
     if(vis>.8&&d<7)lookT+=dt;else lookT=Math.max(0,lookT-dt*.5);
     if(lookT>1.4||d<2.2){lookT=0;doScare()}}
 }
-let ema=33,adT=0;
+let ema=33,adT=0,SHN=0;
 function frame(t){requestAnimationFrame(frame);const raw=t-last;if(raw<30)return;const dt=Math.min(.07,raw/1000);last=t;ema=ema*.93+Math.min(raw,200)*.07;adT+=raw;
-  if(adT>1800){adT=0;if(ema>44&&RES>.6){RES=Math.max(.6,RES-.1);try{localStorage.lo_res=RES}catch(_){}resize()}}
+  if(adT>1800){adT=0;if(ema>37&&RES>.6){RES=Math.max(.6,RES-.1);try{localStorage.lo_res=RES}catch(_){}resize()}}
   update(dt);{const inH=P.x>3&&P.x<15.2&&P.z>15&&P.z<23.2;FIN+=((inH?.3:1)-FIN)*Math.min(1,dt*3);HV+=((inH?1:0)-HV)*Math.min(1,dt*3);
     /* the two shop tube lights are far out of range in the house, so borrow them there: every room stays evenly lit (fades out, hops, fades in) */
     const h=HV>.5,fd=Math.abs(1-2*HV),i1=L1.intensity,i2=L2.intensity;if(h){L1.position.set(5.6,2.6,18.2);L2.position.set(11.6,2.6,19.8)}else{L1.position.set(0,2.6,1.4);L2.position.set(0,2.6,-1.7)}
-    L1.intensity=i1*fd;L2.intensity=i2*fd;const d0=scene.fog.density;scene.fog.density=d0*FIN;renderer.render(scene,camera);scene.fog.density=d0;L1.intensity=i1;L2.intensity=i2}}
+    L1.intensity=i1*fd;L2.intensity=i2*fd;const d0=scene.fog.density;scene.fog.density=d0*FIN;if(++SHN%3===1)renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);scene.fog.density=d0;L1.intensity=i1;L2.intensity=i2}}
 
 /* ---------- hook for the later days (day2.js ...) ---------- */
 /* ---- free doors: tap the door button to open it, tap again to close it (store room only so far) ---- */
@@ -1140,7 +1140,7 @@ let FXM='auto';try{const v=localStorage.lo_fx;if(v==='full'||v==='off')FXM=v}cat
 {
   const T=THREE;let SH=null,shT=0;
   try{
-    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
     SH=new T.SpotLight(0xffe2b0,0,14,1.25,.7,1.2);SH.position.set(-1.2,2.85,.4);SH.target.position.set(-1.2,0,.4);
     SH.castShadow=true;SH.shadow.mapSize.set(512,512);SH.shadow.bias=-.0006;SH.shadow.camera.near=.3;SH.shadow.camera.far=10;
     scene.add(SH,SH.target);
@@ -1311,7 +1311,7 @@ let FXM='auto';try{const v=localStorage.lo_fx;if(v==='full'||v==='off')FXM=v}cat
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291040';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291110';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
@@ -1431,4 +1431,4 @@ if(DEV){const ov=document.createElement('div');ov.id='chap';ov.className='card';
 $('again').addEventListener('click',()=>location.reload());
 if('serviceWorker' in navigator){const rg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});document.readyState==='complete'?rg():addEventListener('load',rg)}
 requestAnimationFrame(t=>{last=t;frame(t)});
-window.__lo={chapter,G,day5:()=>G.day5&&G.day5(),day4:()=>G.day4&&G.day4(),day2:()=>G.day2&&G.day2(),day3:()=>G.day3&&G.day3(),hand:()=>[hV,hMode],D:()=>D,setState:v=>{state=v},setTime,shut:()=>shutter.position.y,board:drawBoard,crowd:showCrowd,land:isLand,st:()=>({state,busy,scareDone,x:P.x,z:P.z,yaw:P.yaw,lights:lightsOn,cur:cur&&cur.id}),goto:(x,z)=>{P.tx=x;P.tz=z},tp:(x,z,y)=>{P.x=x;P.z=z;P.yaw=y||0;P.tx=null},look:(y,p)=>{P.yaw=y;P.pitch=p||0},act:id=>{const o=ITS.find(i=>i.id===id);o.act()},begin};
+window.__lo={rnd:renderer,chapter,G,day5:()=>G.day5&&G.day5(),day4:()=>G.day4&&G.day4(),day2:()=>G.day2&&G.day2(),day3:()=>G.day3&&G.day3(),hand:()=>[hV,hMode],D:()=>D,setState:v=>{state=v},setTime,shut:()=>shutter.position.y,board:drawBoard,crowd:showCrowd,land:isLand,st:()=>({state,busy,scareDone,x:P.x,z:P.z,yaw:P.yaw,lights:lightsOn,cur:cur&&cur.id}),goto:(x,z)=>{P.tx=x;P.tz=z},tp:(x,z,y)=>{P.x=x;P.z=z;P.yaw=y||0;P.tx=null},look:(y,p)=>{P.yaw=y;P.pitch=p||0},act:id=>{const o=ITS.find(i=>i.id===id);o.act()},begin};
