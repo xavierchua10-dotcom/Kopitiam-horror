@@ -109,17 +109,12 @@ async function radioScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn()
   A.static(.12);
   await say('"...lori hilang kawalan..."',3000);
   A.static(.18);await csleep(700);
-  /* Atuk does not shout: he walks over slowly, back to you, and turns it off */
-  atuk.visible=true;
-  {const x0=atuk.position.x,z0=atuk.position.z,tx=4.05,tz=.5;atuk.rotation.y=yawFrom(x0,z0,tx,tz);
-   await tween(k=>{atuk.position.set(x0+(tx-x0)*k,0,z0+(tz-z0)*k);pose(atuk,performance.now()/170,'walk')},2600)}
-  pose(atuk,0,'stand');atuk.rotation.y=0;
-  /* pull the camera back so his whole figure reads against the room, not against the table */
-  await camTo(2.7,1.5,yawFrom(2.7,1.5,3.95,-.1),-.08,1100);
-  await csleep(400);
-  A.static(0);A.click();
-  await tween(k=>{atuk.position.x=4.05+Math.sin(k*60)*.012*(1-k)},700);
+  /* the radio dies by itself; Atuk stays at his table, does not shout, and does not look */
+  await csleep(500);
+  A.static(0);A.click();await csleep(1400);
   await say(sp('ATUK','Matikan, cucu. Bad luck to listen.'),2600);
+  await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.0,1100);
+  await tween(k=>{atuk.position.x=3.9+Math.sin(k*60)*.012*(1-k)},700);
   atuk.rotation.y=Math.atan2(-(P.x-atuk.position.x),-(P.z-atuk.position.z));
   await say(sp('YOU','...Lori? What lorry?'),1800);
   await say(sp('ATUK','Nothing. Go. Wash your face.'),2200);
