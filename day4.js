@@ -153,7 +153,8 @@ async function centreRun(){
   await say(sp('RAJ','We cannot get out!'),1800);
   await say(sp('ATUK','Cucu... tolong...'),2200);
   await say(sp('YOU','...Who is that?'),1800);
-  /* the truth, one person at a time */
+  /* the truth, one person at a time. the wrong chant (a temple chant that is off: sinking, doubled, out of step) starts with the change */
+  let chant=null;try{if(G.SFX&&G.SFX.has('chant_wrong'))chant=G.SFX.loop('chant_wrong',{g:.55,fade:3})}catch(_){}
   RED.children.forEach(o=>o.visible=false);RED.visible=true;
   for(const [i,w] of [[1,'left'],[0,'back'],[3,'right'],[2,'front'],[4,'ceil']]){const cc=CROWD[i];
     await camTo(-.2,-.2,yawFrom(-.2,-.2,cc.position.x,cc.position.z),-.08,900);
@@ -179,6 +180,7 @@ async function centreRun(){
   await say(sp('YOU>ATUK','Look around!'),1600);
   await say(sp('ATUK','...Don\'t look too long, cucu.'),2600);
   await say(sp('ATUK','Everybody leaves. Atuk know. Just... not you.'),3200);
+  try{if(chant)chant.stop(5)}catch(_){}
   await camTo(P.x,P.z,0,0,600);
   G.state='d4_look';setClock('12:30 PM');objT('Look at the customers');G.busy=false;await cineOut()}
 

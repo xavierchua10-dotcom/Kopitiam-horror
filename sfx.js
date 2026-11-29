@@ -7,7 +7,7 @@ export default function install(G){
     'monster_growl_1','monster_growl_5','monster_roar_2','monster_roar_4','monster_grunt_long','monster_breath',
     'zombie','zombie_6','zombie_8','tone_moaning','tone_moaning_deep_3','ghost_moan_2','ghost_scream_3','ghost_chior',
     'harmonized_tone_pleasant_but_spooky','child_laugh','child_laugh_7','laugh_spooky_4','scratch_high_pitch','hiss',
-    'piano_drone_low_sustained_2','piano_crescendo','spooky_ambience','suspenseful_pitch_increase','bite','injured','truck_pass'];
+    'piano_drone_low_sustained_2','piano_crescendo','spooky_ambience','suspenseful_pitch_increase','bite','injured','truck_pass','chant_wrong'];
   const buf={},pick=a=>a[Math.random()*a.length|0];
   let started=false,verb=null;
 
