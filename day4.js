@@ -427,11 +427,11 @@ const cue=()=>{const k=FIND[Math.min(ci2,FIND.length-1)],c=CROWD[k.c];if(G.state
   else if(k.cue==='page'){A.nz(.35,3000,2400,q*.8,'highpass')}
   else if(k.cue==='tap'){A.nz(.6,5000,3000,q,'highpass')}};
 const FIND=[
- {obj:'Someone is reading in the smoke',cue:'page',m:[-.95,-.5],c:3,pos:[-1.7,-.5,Math.PI,'sit'],pit:-.3,it:'page7',name:'PAK HASSAN',lines:['"Page seven. I finally turned it."','"Take it. Read the next one for me."']},
- {obj:'A watch is ticking in the corner',cue:'tick',m:[-4.0,-2.3],c:0,pos:[-4.25,-3.3,0,'stand'],pit:-.3,it:'watch',name:'AH SENG',lines:['"Cold... always so cold. Teh-C peng."','"My watch. Keep it. It was always tired."']},
- {obj:'Someone is crying in the store room',cue:'cry',m:[-3.3,-5.2],c:4,pos:[-3.75,-6.4,G.yawFrom(-3.75,-6.4,-3.3,-5.2),'stand'],pit:-.1,it:'card',name:'MEI LING',lines:['"I must go home. Tell my daughter... happy birthday."','"Next week. I know it was never next week."']},
- {obj:'Someone is calling from the back lane',cue:'call',m:[7.2,-5.6],c:1,pos:[8.4,-7.5,G.yawFrom(8.4,-7.5,7.2,-5.6),'stand'],pit:-.25,it:'glass',name:'MAK CIK',lines:['"Panas... so hot. I ran out the back, cucu. You came."','"It is not so hot now."']},
- {obj:'The tap is running in the toilet',cue:'tap',m:[-7.7,2.45],c:2,pos:[-8.7,3.2,Math.PI/2,'stand'],pit:-.25,it:'shoe',name:'RAJ',lines:['"I stopped looking for my shoe."','"Keep this one. I will not need it."']}];
+ {obj:'Someone is reading in the smoke',cue:'page',m:[-.95,-.5],c:3,pos:[-1.7,-.5,Math.PI,'sit'],pit:-.3,it:'page7',name:'PAK HASSAN',lines:['"Cucu... page seven. I finally turned it. You always asked what I was reading."','"Take it. Now you can read the next one for me."']},
+ {obj:'A watch is ticking in the corner',cue:'tick',m:[-4.0,-2.3],c:0,pos:[-4.25,-3.3,0,'stand'],pit:-.3,it:'watch',name:'AH SENG',lines:['"Boy... always so cold. Teh-C peng. You still remember my kopi, ya?"','"My watch. Keep it. It was always tired."']},
+ {obj:'Someone is crying in the store room',cue:'cry',m:[-3.3,-5.2],c:4,pos:[-3.75,-6.4,G.yawFrom(-3.75,-6.4,-3.3,-5.2),'stand'],pit:-.1,it:'card',name:'MEI LING',lines:['"Boy, I must go home. Tell my daughter... happy birthday. You always ask about her, thank you."','"Next week. I know it was never next week."']},
+ {obj:'Someone is calling from the back lane',cue:'call',m:[7.2,-5.6],c:1,pos:[8.4,-7.5,G.yawFrom(8.4,-7.5,7.2,-5.6),'stand'],pit:-.25,it:'glass',name:'MAK CIK',lines:['"Adik... panas. I ran out the back. I knew you would come, same as you always bring my tea."','"It is not so hot now."']},
+ {obj:'The tap is running in the toilet',cue:'tap',m:[-7.7,2.45],c:2,pos:[-8.7,3.2,Math.PI/2,'stand'],pit:-.25,it:'shoe',name:'RAJ',lines:['"Bro... I stopped looking for my shoe. You fixed my fan, you could fix this too. Ha."','"Keep this one. I will not need it."']}];
 G.d4items=[];G.d4meshes=[];G.d4street=()=>{applyLights(.1);G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(255,110,40,.1) 0%,rgba(110,18,10,.6) 100%)';mkFire();[[-1.4,1.4,4.6,0],[1.5,1.2,4.7,1],[0,2.4,4.3,2]].forEach(([x,y,z,i])=>{const f=FIRE[i];f.position.set(x,y,z);f.visible=true})};G.d4wreck=()=>{G.details();G.gore();buildRed();RED.visible=true;G.goreVis&&G.goreVis(true);setWreck(true)};G.d4find=()=>{ci2=0;mkFire();return startFind()};G.d4driver=async()=>{ci2=0;mkFire();await startFind();ci2=FIND.length;G.state='d4_driver';objT('Someone is crying behind you');driverSpawn()};
 WPS.d4_find={get x(){return FIND[Math.min(ci2,FIND.length-1)].m[0]},get z(){return FIND[Math.min(ci2,FIND.length-1)].m[1]},r:.65,go:1,get fn(){return findRun}};
 function itemMesh(k,p){const T=THREE;let m;
@@ -446,7 +446,7 @@ async function findRun(){if(G.busy||CINE.on)return;G.busy=true;const k=FIND[ci2]
   await turnTo(c,1500);
   await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),k.pit,600);
   const u=c.userData;u.aR&&(u.aR.up=1.6);A.tone(300,200,.4,.06,'sine');
-  await say(sp(k.name,k.lines[0]),3000);
+  await say(sp(k.name,k.lines[0]),Math.max(3000,Math.min(6000,k.lines[0].length*65)));
   await say(sp('YOU','I am here. I am here.'),1800);
   await say(sp(k.name,k.lines[1]),3200);
   await say('You touch their hand. It is warm, and then it is not there.',3000);

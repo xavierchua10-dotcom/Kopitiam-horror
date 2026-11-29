@@ -781,10 +781,11 @@ const SERVED=[];
 function drinkCup(col){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.09,8,1,true),M(0xe4e0d2,{side:THREE.DoubleSide}));c.position.y=.045;g.add(c);
   const l=new THREE.Mesh(new THREE.CylinderGeometry(.054,.046,.075,8),M(col));l.position.y=.044;g.add(l);g.scale.setScalar(1.4);scene.add(g);return g}
 const DRINKS=[
- {k:'xmak',who:'MAK CIK',col:0xc08a52,name:'teh tarik',mk:'Teh tarik. Pull it high until the foam sits right.',sx:-3,sz:-2.6,px:-2.05,pz:-2.3,cz:-1.8,cx:-3,line:'Hari ni nak balik awal. Rasa tak sedap hati.'},
- {k:'xseng',who:'AH SENG',col:0x7a5030,name:'kopi susu',mk:'Kopi susu. One spoon of condensed milk, stir slowly.',sx:-3,sz:-1.0,px:-2.05,pz:-1.2,cz:-1.8,cx:-3,line:'Every day same table, same kopi. Never change ah, Atuk.'},
- {k:'xhas',who:'PAK HASSAN',col:0x2a1608,name:'kopi-O kosong',mk:'Kopi-O kosong. Black, no sugar. Easy.',sx:-1.7,sz:-.5,px:-1.0,pz:-.5,cz:.3,cx:-1.7,line:'That lorry outside again. Brakes sound funny lately.'},
- {k:'xmei',who:'MEI LING',col:0x6a4630,name:'Milo ais',mk:'Milo ais. Scoop, stir, ice, a little extra Milo on top.',sx:-1.7,sz:1.1,px:-1.0,pz:1.1,cz:.3,cx:-1.7,line:'You look tired, boy. Not sleeping ah?'}];
+ {k:'xmak',who:'MAK CIK',col:0xc08a52,name:'teh tarik',mk:'Teh tarik. Pull it high until the foam sits right.',sx:-3,sz:-2.6,px:-2.05,pz:-2.3,cz:-1.8,cx:-3,line:'Adik, teh tarik. Tarik tinggi macam Atuk. Dah makan belum? Hari ni Mak Cik nak balik awal... rasa tak sedap hati.'},
+ {k:'xseng',who:'AH SENG',col:0x7a5030,name:'kopi susu',mk:'Kopi susu. One spoon of condensed milk, stir slowly.',sx:-3,sz:-1.0,px:-2.05,pz:-1.2,cz:-1.8,cx:-3,line:'Boy, kopi susu. One spoon only. You remember or not? Last time you put two, I still never complain.'},
+ {k:'xhas',who:'PAK HASSAN',col:0x2a1608,name:'kopi-O kosong',mk:'Kopi-O kosong. Black, no sugar. Easy.',sx:-1.7,sz:-.5,px:-1.0,pz:-.5,cz:.3,cx:-1.7,line:'Cucu Atuk! Kopi-O kosong. Your Atuk says you can brew it with your eyes closed now. ...That lorry outside again. Brakes sound funny.'},
+ {k:'xmei',who:'MEI LING',col:0x6a4630,name:'Milo ais',mk:'Milo ais. Scoop, stir, ice, a little extra Milo on top.',sx:-1.7,sz:1.1,px:-1.0,pz:1.1,cz:.3,cx:-1.7,line:'You look tired, boy. Not sleeping ah? Eat first, then work. Your mama will scold me if you faint.'},
+ {k:'xraj',who:'RAJ',col:0x2a1a10,name:'kopi-O kurang manis',mk:'Kopi-O kurang manis. Black, a little less sugar.',sx:-3,sz:.4,px:-2.05,pz:.5,cz:1.62,cx:-3,line:'Bro, the usual. Kopi-O kurang manis. Eh, the fan you fixed for me last week, still running good.'}];
 async function mkDrink(d){
   await camTo(-.95,-5.7,yawFrom(-.95,-5.7,-1.4,-6.4),-.5,1100);
   KLIQ.material.color.setHex(d.col);KST.material.color.setHex(d.col);KC.position.set(-1.4,.95,-6.36);KC.scale.setScalar(1.4);KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
@@ -796,7 +797,7 @@ async function svDrink(d){
   await camTo(d.px,d.pz,yawFrom(d.px,d.pz,d.sx,d.sz),-.1,1000);
   const cup=drinkCup(d.col);cup.position.set(d.sx+(d.cx-d.sx)*.45,.78,d.sz+(d.cz-d.sz)*.45);cup.visible=false;SERVED.push(cup);
   handAct('serve',1);A.tone(2400,1800,.06,.05);await csleep(350);cup.visible=true;await csleep(450);
-  await say(sp(d.who,d.line),3000)}
+  await say(sp(d.who,d.line),Math.max(3000,Math.min(6500,d.line.length*70)))}
 DRINKS.forEach(d=>{const i=CH.length;CH.push({k:d.k+'m',x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Make '+d.name,fn:()=>runChore(i),run:()=>mkDrink(d)});const j=CH.length;CH.push({k:d.k+'s',x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+d.who.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase()),fn:()=>runChore(j),run:()=>svDrink(d)})});
 const KBAG=new THREE.Group();KBAG.visible=false;scene.add(KBAG);box(.15,.22,.08,M(0x5a3a22),0,0,0,KBAG);box(.155,.07,.085,M(0xc8a050),0,.02,0,KBAG);
 async function chStock(){
@@ -865,7 +866,7 @@ async function chServe(){
   await say('"Kopi-O kurang manis, ya?" He nods without looking up.',2800)}
 async function runChore(i){if(busy||CINE.on||i!==ci)return;busy=true;A.click();await cineIn();
   await (CH[i].run||[chSugar,chWipe,chCups,chKopi,chServe][i])();
-  const key=CH[i].k;D[key]=1;if(key!=='kopi'&&key[0]!=='x'){D.n++;setClock(CLK[D.n-1])}if(key==='xmeis')setClock('10:40 AM');if(i===CH.length-1)setClock('11:30 AM');
+  const key=CH[i].k;D[key]=1;if(key!=='kopi'&&key[0]!=='x'){D.n++;setClock(CLK[D.n-1])}if(key==='xrajs')setClock('10:40 AM');if(i===CH.length-1)setClock('11:30 AM');
   ci++;if(ci>=CH.length){state='d1_report';objT('Tell Atuk')}else objT(CH[ci].obj);
   await camTo(P.x,P.z,P.yaw,0,500);busy=false;await cineOut()}
 it('bath',[-8.25,1.4,2.5],'Check the light',()=>false,bathAct,[]);
@@ -1335,7 +1336,7 @@ let FXM=QM==='high'?'full':QM==='low'?'off':'auto';
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291500';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291530';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
