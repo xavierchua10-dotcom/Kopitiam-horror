@@ -677,7 +677,10 @@ async function midnightDoor(){
   await say(sp('YOU>ATUK','Atuk...? What time is it?'),2200);
   await say(sp('ATUK','Listen. From tomorrow, shop open eight in the evening. Close two in the morning.'),3600);
   await say(sp('YOU>ATUK','Eight in the evening? But we always open seven to five...'),2600);
-  await say(sp('ATUK','Customers still here, cucu. Tomorrow, eight o\'clock. Do not be late.'),3400);
+  await say(sp('ATUK','Day customers all finish already, cucu.'),2600);
+  await say(sp('ATUK','The ones who come now, only come at night. Somebody must open for them.'),3800);
+  await say(sp('YOU>ATUK','Who...?'),1600);
+  await say(sp('ATUK','Just open the shutter. Same like always. Tomorrow, eight o\'clock. Do not be late.'),3800);
   /* he does not vanish: he turns and walks back to his own room */
   {let cx=13.1,cz=19.7;for(const [tx,tz] of [[13.1,20.0],[9.1,20.0],[9.1,19.4],[9.1,18.3]]){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz),x0=cx,z0=cz,ry=atuk.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
     await tween(k=>{atuk.position.set(x0+dx*k,0,z0+dz*k);atuk.rotation.y=ry+dyy*Math.min(1,k*6);pose(atuk,performance.now()/170,'walk');
@@ -1409,7 +1412,7 @@ try{const T=THREE,cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291830';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291900';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));

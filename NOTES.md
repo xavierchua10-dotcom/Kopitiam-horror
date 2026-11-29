@@ -288,3 +288,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 114 (202611291720): Malaysian street details — JALAN BESAR name plates at the junction poles, utility poles with wires, a gutter drain along the kerb, notices on the shop's west wall (price list, JANGAN MEROKOK, ice-cold poster).
 - Build 115 (202611291800): Day 1 pre-blackout scene — a lorry rumbles past, customers comment, Pak Hassan steps out to watch it, it brakes and turns away down the road; he returns to his seat, then the existing blackout follows.
 - Build 116 (202611291830): pre-blackout lorry reworked — a horn cuts Atuk off mid-sentence, you turn and step back to peek out as the lorry passes, then look back into the shop and watch Pak Hassan get up and walk out; Atuk finishes his line afterwards.
+- Build 117 (202611291900): Night 1 — Atuk now gives a reason for the night shift (the ones who come now only come at night; somebody must open for them).
