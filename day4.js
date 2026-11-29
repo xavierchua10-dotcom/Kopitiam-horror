@@ -197,16 +197,16 @@ function cleanAtmos(){inFootage=true;FIRE.forEach(f=>{f.visible=false;const u=f.
 async function trip(){
   const cam=G.camera,x0=P.x,z0=P.z,pit0=P.pitch,yw=P.yaw;
   const FIG=G.FIG,fu=FIG.userData.pm&&FIG.userData.pm.userData,fx=-Math.sin(yw),fz=-Math.cos(yw);
-  /* the shove: a gasp, a lurch, you go down on your hands and knees */
+  /* the shove: it is already standing right behind you; one smooth move: you go down and spin round to it, no pause on the floor */
   A.tone(75,40,.5,.3,'sine');A.nz(.3,900,300,.2,'bandpass',1);
-  const e0=EYE.y;
-  await tween(k=>{const e=k*k;EYE.y=e0+(.5-e0)*e;P.pitch=pit0-.3*e;cam.rotation.z=.26*e;P.x=x0+fx*.45*k;P.z=z0+fz*.45*k},380);
-  A.nz(.18,200,80,.35,'lowpass',.8);
-  /* he is already standing behind you, arms still out from the push, before you turn */
-  FIG.position.set(P.x-fx*1.8,0,P.z-fz*1.8);FIG.rotation.y=Math.atan2(P.x-FIG.position.x,P.z-FIG.position.z);FIG.visible=true;
+  const e0=EYE.y,xe=x0+fx*.45,ze=z0+fz*.45;
+  FIG.position.set(xe-fx*1.9,0,ze-fz*1.9);FIG.rotation.y=Math.atan2(xe-FIG.position.x,ze-FIG.position.z);FIG.visible=true;
   const a0=fu&&fu.aL?[fu.aL.up,fu.aR.up]:null;if(fu&&fu.aL){fu.aL.up=1.7;fu.aR.up=1.7}
-  /* you look back over your shoulder, straight away */
-  await camTo(P.x,P.z,yawFrom(P.x,P.z,FIG.position.x,FIG.position.z),.25,560);
+  const yT=yawFrom(xe,ze,FIG.position.x,FIG.position.z);let dy=yT-yw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  await tween(k=>{const e=k*k*(3-2*k),f=Math.min(1,k*2.2),ef=f*f;EYE.y=e0+(.5-e0)*ef;cam.rotation.z=.26*ef;P.x=x0+fx*.45*f;P.z=z0+fz*.45*f;
+    const t=Math.max(0,(k-.2)/.8),et=t*t*(3-2*t);P.yaw=yw+dy*et;P.pitch=pit0+(.25-pit0)*et-.3*Math.sin(Math.min(1,k*3)*Math.PI)},900);
+  P.yaw=yw+dy;P.pitch=.25;
+  A.nz(.18,200,80,.35,'lowpass',.8);
   A.sting();A.tone(120,60,.5,.25,'sawtooth');
   await csleep(2000);
   await flicker([.15,.9,.1,1],110);
