@@ -1335,7 +1335,7 @@ let FXM=QM==='high'?'full':QM==='low'?'off':'auto';
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291300';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291320';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
@@ -1469,7 +1469,7 @@ window.__lo={rnd:renderer,chapter,G,day5:()=>G.day5&&G.day5(),day4:()=>G.day4&&G
  x.fillStyle='rgba(55,48,36,.22)';x.fillRect(5,9,5,4);x.fillRect(6,8,3,1);x.fillRect(21,20,6,4);x.fillRect(22,24,3,1);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,3.2);t.magFilter=t.minFilter=THREE.NearestFilter;
  const ce=new THREE.Mesh(new THREE.PlaneGeometry(10,8),new THREE.MeshLambertMaterial({map:t,color:0xbcbcbc,flatShading:true}));
- ce.rotation.x=Math.PI/2;ce.position.set(0,3.0,0);ce.userData.noSoot=1;ce.name='ceiling';scene.add(ce);
+ ce.rotation.x=Math.PI/2;ce.position.set(0,3.0,0);ceil.visible=false;ce.userData.noSoot=1;ce.name='ceiling';scene.add(ce);
  const rm=new THREE.MeshLambertMaterial({color:0x6b6553,flatShading:true}),rl=[];
  const rb=(w,h,d,px,py,pz)=>{const b=new THREE.BoxGeometry(w,h,d);b.translate(px,py,pz);rl.push(b)};
  rb(10,.1,.1,0,2.95,3.95);rb(10,.1,.1,0,2.95,-3.95);rb(.1,.1,8,-4.95,2.95,0);rb(.1,.1,8,4.95,2.95,0);
