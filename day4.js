@@ -202,13 +202,14 @@ async function trip(){
   const e0=EYE.y;
   await tween(k=>{const e=k*k;EYE.y=e0+(.5-e0)*e;P.pitch=pit0-.5*e;cam.rotation.z=.26*e;P.x=x0+fx*.45*k;P.z=z0+fz*.45*k},520);
   A.nz(.18,200,80,.35,'lowpass',.8);
-  await csleep(700);
-  /* you look back over your shoulder: he is standing over you, arms still out from the push */
-  FIG.position.set(P.x-fx*2.3,0,P.z-fz*2.3);FIG.rotation.y=Math.atan2(P.x-FIG.position.x,P.z-FIG.position.z);FIG.visible=true;
+  /* he is already standing behind you, arms still out from the push, before you turn */
+  FIG.position.set(P.x-fx*2.0,0,P.z-fz*2.0);FIG.rotation.y=Math.atan2(P.x-FIG.position.x,P.z-FIG.position.z);FIG.visible=true;
   const a0=fu&&fu.aL?[fu.aL.up,fu.aR.up]:null;if(fu&&fu.aL){fu.aL.up=1.7;fu.aR.up=1.7}
-  await camTo(P.x,P.z,yawFrom(P.x,P.z,FIG.position.x,FIG.position.z),.16,700);
+  await csleep(500);
+  /* you look back over your shoulder */
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,FIG.position.x,FIG.position.z),.2,900);
   A.sting();A.tone(120,60,.5,.25,'sawtooth');
-  await csleep(1500);
+  await csleep(2000);
   await flicker([.15,.9,.1,1],110);
   FIG.visible=false;if(a0){fu.aL.up=a0[0];fu.aR.up=a0[1]}
   await csleep(600);
