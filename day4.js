@@ -228,8 +228,39 @@ async function centreRun(){
   await say(sp('ATUK','...Don\'t look too long, cucu.'),2600);
   await say(sp('ATUK','Everybody leaves. Atuk know. Just... not you.'),3200);
   try{if(chant)chant.stop(5)}catch(_){}
-  await camTo(P.x,P.z,0,0,600);
-  G.state='d4_look';setClock('12:30 PM');objT('Look at the customers');G.busy=false;await cineOut()}
+  await afterFlash()}
+
+/* ---- after the flash: everyone stands, you stumble back and fall, the shadow figure appears and switches the TV on, and it shows you the news ---- */
+async function afterFlash(){
+  G.state='d4_look';setClock('12:30 PM');
+  const cam=G.camera;
+  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,.3),-.05,900);
+  const x0=P.x,z0=P.z;
+  /* a blink of darkness hides the pop: they were sitting; now they stand, arms limp, still looking at you */
+  applyLights(0);bulbSet(0);await csleep(220);
+  CROWD.forEach(c=>{const dx=-.2-c.position.x,dz=-.2-c.position.z,L=Math.hypot(dx,dz)||1;c.position.x+=dx/L*.65;c.position.z+=dz/L*.65;pose(c,0,'stand');c.userData.noSway=false;limp(c)});
+  A.tone(60,45,1.2,.16,'sine');
+  applyLights(.12);bulbSet(.12);
+  await csleep(400);CROWD.forEach(c=>turnTo(c,500));
+  /* you stumble back and go down, looking up at them */
+  A.nz(.25,300,120,.3,'lowpass',.8);A.tone(80,40,.5,.3,'sine');
+  const e0=EYE.y,p0=P.pitch;
+  await tween(k=>{const e=k*k;P.x=x0+.9*k;P.z=z0+.7*k;EYE.y=e0+(.5-e0)*e;P.pitch=p0+.36*e;cam.rotation.z=.3*e},900);
+  A.nz(.2,200,80,.35,'lowpass',.8);
+  await csleep(500);
+  const stop=beatT();
+  await say('They are all standing. All looking at me.',2800);
+  fade(.5);
+  /* the TV clicks on behind you; the shadow figure is standing beside it */
+  stop();
+  const FIG=G.FIG;
+  await flicker([.1,0,.1]);applyLights(.12);bulbSet(.12);
+  FIG.position.set(4.1,0,1.4);FIG.rotation.y=Math.atan2(P.x-4.1,P.z-1.4);FIG.visible=true;
+  G.tvSet('static');A.static(.25);A.sting();
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,4.6,1.0),.22,1400);
+  await csleep(1600);
+  await flicker([0,.1,0]);applyLights(.12);bulbSet(.12);FIG.visible=false;
+  await newsScene(true)}
 
 /* ---------- the silent turn: they only look at you ---------- */
 const fade=a=>atukMats.forEach(m=>m.opacity=a);
@@ -277,6 +308,11 @@ async function footage(){
   ccBuild();fakeBuild();mkFire();
   const cv=$('c'),fov0=G.camera.fov,P0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch},ey0=EYE.y,cl=$('cctime');
   /* hide the real, wrecked shop; show a clean one */
+  const rz0=G.camera.rotation.z;G.camera.rotation.z=0;
+  /* a street-lamp glow seen through the front (and the lamp glow in the toilet hall) shows up as a red disc on the camera: hide those while it films */
+  const hidG=[],wp=new THREE.Vector3();scene.traverse(o=>{if(!(o.isSprite||o.isMesh)||!o.visible||!o.material||Array.isArray(o.material))return;o.getWorldPosition(wp);
+    const glow=o.isSprite||o.material.blending===THREE.AdditiveBlending,lantern=o.geometry&&o.geometry.type==='SphereGeometry'&&Math.abs(wp.x)<3&&wp.z>4.5&&wp.z<5.6&&wp.y>2&&wp.y<3.2;
+    if((glow&&wp.x<-5.1&&Math.abs(wp.z)<7&&wp.y>1.5)||(o.isSprite&&wp.z>9&&wp.y>3&&wp.y<4)||lantern){hidG.push([o,o.scale.x,o.scale.y,o.scale.z]);o.scale.set(0,0,0)}});
   CROWD.forEach(c=>c.visible=false);atuk.visible=false;RED.visible=false;G.goreVis&&G.goreVis(false);setWreck(false);cleanAtmos();
   G.haze.style.opacity=0;setTime('dusk',1);applyLights(1);bulbSet(1);
   FAKE.crowd.forEach((c,i)=>{c.visible=true;c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.set(0,HOME[i][2],0);pose(c,0,'sit')});
@@ -313,15 +349,17 @@ async function footage(){
   A.static(0);cc.style.transition='opacity .1s';cc.style.opacity=0;$('ccsig').style.display='none';fl.style.opacity=0;
   cv.style.filter='';FAKE.all.forEach(g=>g.visible=false);LOR.visible=false;FAKE.fl.intensity=0;FIRE.forEach(f=>f.visible=false);
   G.camera.fov=fov0;G.camera.updateProjectionMatrix();
-  P.x=P0.x;P.z=P0.z;P.yaw=P0.yaw;P.pitch=P0.pitch;EYE.y=ey0;
+  P.x=P0.x;P.z=P0.z;P.yaw=P0.yaw;P.pitch=P0.pitch;EYE.y=ey0;G.camera.rotation.z=rz0;hidG.forEach(([o,x,y,z])=>o.scale.set(x,y,z));
   CROWD.forEach(c=>c.visible=true);atuk.visible=true;RED.visible=true;G.goreVis&&G.goreVis(true);setWreck(true);setTime('dusk');G.haze.style.opacity=1;darkAtmos();
   cc.style.transition='opacity .5s'}
 
-async function newsScene(){
+async function newsScene(onFloor){
   setClock('12:48 PM');
+  if(onFloor){G.tvSet('crash');A.static(.05);await csleep(600)}
+  else{
   await camTo(3.9,.5,yawFrom(3.9,.5,4.9,.5),.27,1400);
   G.tvSet('static');A.static(.25);await csleep(900);
-  G.tvSet('crash');A.static(.05);await csleep(500);
+  G.tvSet('crash');A.static(.05);await csleep(500)}
   await newsLine('Breaking news. This evening, a lorry lost control and crashed into a kopitiam on Jalan Besar. This is CCTV from inside the shop.',4600);
   A.static(0);await footage();
   G.tvSet('static');A.static(.3);await csleep(900);G.tvSet('crash');A.static(.05);
@@ -333,6 +371,7 @@ async function newsScene(){
   await csleep(900);
   await say(sp('YOU','...That is me. That is all of us.'),2800);
   A.tone(60,40,1.2,.2,'sine');
+  if(onFloor){const e1=EYE.y,p1=P.pitch;await tween(k=>{const e=k*k*(3-2*k);EYE.y=e1+(1.6-e1)*e;P.pitch=p1*(1-e);G.camera.rotation.z=.3*(1-e)},1300);G.camera.rotation.z=0;EYE.y=1.6}
   await camTo(3.9,.5,yawFrom(3.9,.5,2.5,2.5),0,1100);
   await turnToYou(1300);
   await say(sp('ATUK','Dengar ah, cucu.'),2000);
