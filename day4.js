@@ -395,7 +395,8 @@ function mkSoot(){if(SOOT){SOOT.visible=true;return}const T=THREE;SOOT=new T.Gro
     const fl=new T.Mesh(new T.PlaneGeometry(2.6,2.6),mat(ft));fl.rotation.x=-Math.PI/2;fl.position.set(f[0],.02,f[2]);SOOT.add(fl)})}
 let FL2=null,fogD0=null,fogC0=null;
 G.tick.push(()=>{if(G.state==='d4_find'){try{(G.DOORS||[]).forEach(d=>{if(Math.abs(d.g.rotation.y-d.open)>.05)d.g.rotation.y=d.open})}catch(_){}}});
-G.tick.push(()=>{if(!FL2)return;const on=G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk',t=performance.now()/1000;
+let strobeDark=false;
+G.tick.push(()=>{if(!FL2)return;const on=!strobeDark&&(G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk'),t=performance.now()/1000;
   FL2.forEach((l,i)=>{l.intensity=on?24+Math.sin(t*11+i*2)*5+Math.sin(t*27+i)*3:0;
     /* the one fire light follows you into the store room and the back lane so the people there can be seen */
     const tx=P.x>5.2&&P.z<-3?7.2:P.x<-2.6&&P.z<-4.6?-3.2:0,ty=tx?1.8:1.6,tz=tx>0?-6.6:tx<0?-5.2:-.8,k=.06;
@@ -441,6 +442,37 @@ function itemMesh(k,p){const T=THREE;let m;
   else if(k==='shoe'){m=new T.Mesh(new T.BoxGeometry(.11,.07,.26),new T.MeshBasicMaterial({color:0x6a4a2a}))}
   else{m=new T.Mesh(new T.BoxGeometry(.2,.008,.14),new T.MeshBasicMaterial({color:0xf2d6e0}))}
   m.position.set(p[0]+.3,p[1]+.05,p[2]+.1);m.rotation.y=Math.random()*3;scene.add(m);return m}
+G.d4strobe=()=>{strobed=false;return strobe()};
+/* ---- the strobe: after the second person, the lights flash dark/lit ~1.2 times a second for a few seconds. In each dark beat the people still in the room quietly step closer and turn to face you; when it ends they are back in their seats. (never white, never faster than 3 Hz) ---- */
+let strobed=false;
+async function strobe(){
+  if(strobed||G.state!=='d4_find')return;strobed=true;G.busy=true;
+  const live=CROWD.filter(c=>c.visible);
+  const sv=live.map(c=>({c,p:c.position.clone(),r:c.rotation.y,m:c.userData.mode||'stand'}));
+  const fv=FIRE.map(f=>f.visible);
+  const sfx=(n,o)=>{try{if(G.SFX&&G.SFX.has(n))G.SFX.play(n,o)}catch(_){}};
+  const am=scene.children.find(o=>o.isAmbientLight),am0=am&&am.intensity;
+  await say('...The lights are buzzing.',1800);
+  A.nz(.5,2600,1800,.05,'highpass');
+  const dist=[2.7,2.1,1.6,1.15];
+  for(let n=0;n<dist.length;n++){
+    /* dark beat: nearly black, and they move */
+    strobeDark=true;applyLights(0);if(am)am.intensity=.2;FIRE.forEach(f=>f.visible=false);
+    sfx('switch',{g:.6});A.nz(.12,3000,2000,.09,'highpass');
+    const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
+    live.forEach((c,j)=>{const a=(j-(live.length-1)/2)*.6,cs=Math.cos(a),sn=Math.sin(a),dx=fx*cs-fz*sn,dz=fx*sn+fz*cs;
+      c.position.set(P.x+dx*dist[n],0,P.z+dz*dist[n]);c.rotation.y=Math.atan2(-dx,-dz)+Math.PI;pose(c,0,'stand')});
+    await csleep(300);
+    /* lit beat */
+    strobeDark=false;applyLights(.1);if(am)am.intensity=am0;FIRE.forEach((f,i)=>f.visible=fv[i]);
+    sfx('switch',{g:.5});
+    await csleep(480)}
+  /* the end: lights stay on, everyone is back in their seat as if nothing happened */
+  strobeDark=true;applyLights(0);if(am)am.intensity=.2;FIRE.forEach(f=>f.visible=false);await csleep(450);
+  sv.forEach(s=>{s.c.position.copy(s.p);s.c.rotation.y=s.r;pose(s.c,0,s.m)});
+  strobeDark=false;applyLights(.1);if(am)am.intensity=am0;FIRE.forEach((f,i)=>f.visible=fv[i]);
+  await csleep(1300);await say('...Did they move?',2200);
+  G.busy=false}
 async function findRun(){if(G.busy||CINE.on)return;G.busy=true;const k=FIND[ci2],c=CROWD[k.c];A.click();await cineIn();
   await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),-.02,900);
   await turnTo(c,1500);
@@ -456,7 +488,7 @@ async function findRun(){if(G.busy||CINE.on)return;G.busy=true;const k=FIND[ci2]
   await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),-.02,500);
   ci2++;setClock(['3:52 AM','4:03 AM','4:15 AM','4:26 AM','4:41 AM'][ci2-1]);try{G.score.cue('found',ci2)}catch(_){}
   if(ci2>=FIND.length){G.state='d4_driver';objT('Someone is crying behind you');driverSpawn()}else objT(FIND[ci2].obj);
-  G.busy=false;await cineOut()}
+  G.busy=false;await cineOut();if(ci2===2&&!strobed)strobe()}
 
 /* ---- Day 4: the driver stalks the search in free roam. Closer after every person you find, and only ever moved while you are not looking. After the fifth he stands in the hall with his back to you; go to him and he turns round. ---- */
 let drvOn=false,drvAt=0,drvWait=0,drvRev=false,drvCry=0,DRV=null;
