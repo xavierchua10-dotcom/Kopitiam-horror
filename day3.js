@@ -96,35 +96,37 @@ const raw=(w,h)=>shellTex(w,h,(g,ox,W,H)=>{g.fillStyle='#c9604a';g.fillRect(ox-W
 const splat=(w,h,n,r0,dr)=>shellTex(w,h,(g,ox,W,H)=>{blob(g,ox+rnd(-W*.05,W*.05),H*.38,r0,BL);for(let i=0;i<n;i++)blob(g,ox+rnd(-W*.22,W*.22),rnd(H*.1,H*.85),rnd(3,r0*.55),BL);drips(g,ox,H*.45,dr,W*.2,H*.5,4);for(let i=0;i<30;i++){g.fillStyle=BL[1];g.beginPath();g.arc(ox+rnd(-W*.3,W*.3),rnd(0,H),rnd(.6,1.8),0,7);g.fill()}});
 const soot=(w,h)=>shellTex(w,h,(g,ox,W,H)=>{for(let i=0;i<10;i++)blob(g,ox+rnd(-W*.25,W*.25),rnd(0,H),rnd(6,16),['rgba(16,13,11,.75)','rgba(16,13,11,.55)'])});
 let goreDone=false;const goreFloor=[];
-function goreDetails(){if(goreDone)return;goreDone=true;
+const gDone=new Set();
+function goreDetails(ids){const want=k=>!gDone.has(k)&&(!ids||ids.includes(k))&&(gDone.add(k),true);   /* ids: which people (0-4) and/or 'floor'; no ids = everything */
   const U=i=>CROWD[i].userData;
   /* Mak Cik Salmah: raw blistered burn from hand to elbow, charred sleeve, scorched face */
-  {const u=U(1);for(const arm of[u.aL,u.aR]){shell(arm.fo,.071,.06,.24,-.12,1,raw(64,48));capS(arm.fo,.078,-.26,raw(48,48))}
+  if(want(1)){const u=U(1);for(const arm of[u.aL,u.aR]){shell(arm.fo,.071,.06,.24,-.12,1,raw(64,48));capS(arm.fo,.078,-.26,raw(48,48))}
    shell(u.aL.up,.086,.07,.26,-.13,1,soot(64,40));shell(u.body,.249,.224,.56,1.17,.72,soot(96,48));
    FP(u.head,g=>{faceSoot(g,4,7,10,6);faceSoot(g,18,15,8,5,.45);faceBlister(g,20,12);faceBlister(g,6,16);faceBlister(g,14,9);g.fillStyle='#8a2a20';g.fillRect(3,17,6,3);faceDrip(g,22,17,5)})}
   /* Ah Seng: split forehead, blood sheeting down his face and shirt, cracked watch */
-  {const u=U(0),fo=u.aL.fo,band=new THREE.Mesh(new THREE.CylinderGeometry(.068,.068,.045,10),M(0x9a9a9a));band.position.y=-.2;fo.add(band);
+  if(want(0)){const u=U(0),fo=u.aL.fo,band=new THREE.Mesh(new THREE.CylinderGeometry(.068,.068,.045,10),M(0x9a9a9a));band.position.y=-.2;fo.add(band);
    const wf=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.05),new THREE.MeshBasicMaterial({color:0xe8e4d4}));wf.position.set(0,-.2,.072);fo.add(wf);
    shell(fo,.071,.06,.24,-.12,1,splat(64,48,6,10,3));capS(fo,.078,-.26,splat(48,48,3,9,2));
    shell(u.body,.249,.224,.56,1.17,.72,splat(96,64,10,16,6));
    FP(u.head,g=>{faceGash(g,6,6,11);g.fillStyle='#7a0d0a';g.fillRect(8,8,9,2);faceDrip(g,8,9,15,3);faceDrip(g,12,9,10);faceDrip(g,15,9,7);g.fillStyle='rgba(120,12,9,.8)';g.fillRect(6,11,4,8);faceSoot(g,19,14,7,6,.4)})}
   /* Raj: shoe gone, foot torn and bloody, shin skinned */
-  {const u=U(2),sh=u.L.sh,shoe=sh.children[2];shoe.visible=false;
+  if(want(2)){const u=U(2),sh=u.L.sh,shoe=sh.children[2];shoe.visible=false;
    shell(sh,.085,.069,.4,-.2,1,raw(64,64));capS(sh,.082,-.41,splat(48,48,4,10,3),1.1,.62,1.9);
    shell(u.R.sh,.085,.069,.4,-.2,1,splat(64,64,4,12,4));shell(u.body,.249,.224,.56,1.17,.72,soot(96,48));
    FP(u.head,g=>{faceSoot(g,5,8,9,5);g.fillStyle='#8a2a20';g.fillRect(17,14,7,2);g.fillStyle='#4a0806';g.fillRect(18,15,5,1);faceDrip(g,21,16,6,2);faceSoot(g,2,15,7,8,.4)})}
   /* Mei Ling: soaked top, blood from hairline through her face, bloody hands */
-  {const u=U(4);shell(u.body,.249,.224,.56,1.17,.72,splat(96,64,14,24,9));
+  if(want(4)){const u=U(4);shell(u.body,.249,.224,.56,1.17,.72,splat(96,64,14,24,9));
    for(const arm of[u.aL,u.aR]){shell(arm.fo,.071,.06,.24,-.12,1,splat(64,48,7,12,4));capS(arm.fo,.078,-.26,splat(48,48,4,10,2))}
    FP(u.head,g=>{g.fillStyle='#4a0806';g.fillRect(17,5,7,4);g.fillStyle='#a8160e';g.fillRect(18,5,5,3);faceDrip(g,19,8,16,3);faceDrip(g,23,8,9);faceDrip(g,15,9,6);g.fillStyle='rgba(110,12,9,.7)';g.fillRect(19,16,6,6);faceDrip(g,18,21,6)})}
   /* Pak Hassan: bruised eye, blood from nose, a bloody hand over the newspaper */
-  {const t=mkT(60,80,(g)=>{g.fillStyle='#d9d2bd';g.fillRect(0,0,60,80);g.fillStyle='#2a2824';g.fillRect(4,5,52,9);g.fillStyle='#555';for(let y=20;y<74;y+=4)g.fillRect(5,y,50,1.5);
+  if(want(3)){const t=mkT(60,80,(g)=>{g.fillStyle='#d9d2bd';g.fillRect(0,0,60,80);g.fillStyle='#2a2824';g.fillRect(4,5,52,9);g.fillStyle='#555';for(let y=20;y<74;y+=4)g.fillRect(5,y,50,1.5);
      g.fillStyle='#222';g.font='bold 8px sans-serif';g.fillText('7',27,78);g.fillStyle='rgba(30,25,20,.6)';g.beginPath();g.ellipse(30,44,22,15,.3,0,7);g.fill();
      blob(g,34,50,13,BL);g.fillStyle='#4a0806';for(const [x,w,y,l] of [[20,5,52,13],[26,5,49,16],[32,5,50,15],[38,5,52,13]]){g.fillRect(x,y,w,l);g.beginPath();g.arc(x+2,y,3,0,7);g.fill()}g.fillStyle='#4a0806';g.beginPath();g.ellipse(30,68,11,7,0,0,7);g.fill();drips(g,34,56,5,10,18,2)}),
    pm=new THREE.Mesh(new THREE.PlaneGeometry(.36,.48),new THREE.MeshLambertMaterial({map:t}));pm.rotation.x=-Math.PI/2;pm.rotation.z=.12;pm.position.set(-1.7,.785,.0);scene.add(pm);
    const u=U(3);shell(u.aR.fo,.071,.06,.24,-.12,1,splat(64,48,6,10,3));capS(u.aR.fo,.078,-.26,splat(48,48,3,9,2));shell(u.body,.249,.224,.56,1.17,.72,splat(96,64,9,15,5));
    FP(u.head,g=>{g.fillStyle='rgba(70,40,90,.75)';g.fillRect(4,10,9,6);g.fillStyle='rgba(40,20,50,.6)';g.fillRect(5,11,7,3);g.fillStyle='#4a0806';g.fillRect(14,15,3,6);g.fillStyle='#a8160e';g.fillRect(14,15,2,5);faceDrip(g,15,20,4,2);g.fillStyle='#4a0806';g.fillRect(14,21,5,2)})}
   /* floor: irregular dark pools with a wet shine, and a drip trail */
+  if(!want('floor'))return;
   const poolT=r=>mkT(96,96,(g)=>{blob(g,48,48,r*1.9,['#2a0403','#4a0806','#6e0b09']);for(let i=0;i<5;i++)blob(g,48+rnd(-30,30),48+rnd(-30,30),rnd(6,14),['#3c0605','#5a0908']);g.fillStyle='rgba(255,170,150,.35)';g.fillRect(40,38,16,3)});
   for(const [x,z,r] of [[-3,-1.0,.5],[-3,.4,.55],[-1.7,-.5,.45],[-1.7,1.1,.5],[-3,-2.6,.4]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),new THREE.MeshLambertMaterial({map:poolT(14),transparent:true,alphaTest:.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));p.rotation.x=-Math.PI/2;p.rotation.z=Math.random()*6;p.position.set(x,.014,z);scene.add(p);goreFloor.push(p)}
 }

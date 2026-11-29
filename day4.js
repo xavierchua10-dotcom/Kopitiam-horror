@@ -11,7 +11,7 @@ const pace=(x,z,sp_=1.7)=>{const x0=P.x,z0=P.z,L=Math.hypot(x-x0,z-z0);if(L<.9)r
   return tween(k=>{const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;P.x=x0+(x-x0)*e;P.z=z0+(z-z0)*e;st++;EYE.y=1.6+Math.sin(performance.now()/110)*.035*Math.min(1,Math.min(k,1-k)*8);if(st%16===0)A.step()},Math.max(700,L/sp_*1000)).then(()=>{EYE.y=1.6})};
 
 /* ================= the wrecked, red shop (built once, kept in a group so Day 5 can hide it) ================= */
-const RED=new THREE.Group();scene.add(RED);RED.visible=false;
+const RED=new THREE.Group();scene.add(RED);RED.visible=false;const WORDS={};
 let built=false,wrecked=[];
 const setWreck=on=>{for(const w of wrecked){const [o,r,p,wr,wp]=w;if(on){o.rotation.copy(wr);o.position.copy(wp)}else{o.rotation.copy(r);o.position.copy(p)}}};
 function buildRed(){if(built)return;built=true;
@@ -32,13 +32,13 @@ function buildRed(){if(built)return;built=true;
   const palms=n=>(g,px,py)=>{for(let i=0;i<n;i++)palm(g,Math.random()*px*.9+px*.05,Math.random()*py*.8+py*.15,1.2+Math.random()*1.3,(Math.random()-.5)*1.1,Math.random()<.4?10+Math.random()*30:0)};
   const scorch=(w,h,px,py,pos,ry)=>dec(w,h,px,py,(g,x,y)=>{const q=g.createRadialGradient(x*.5,y*.9,4,x*.5,y*.9,x*.55);q.addColorStop(0,'rgba(8,6,5,.9)');q.addColorStop(1,'rgba(8,6,5,0)');g.fillStyle=q;g.fillRect(0,0,x,y)},pos,ry);
   /* walls: the curse words and a few palms */
-  dec(3.6,2.3,512,328,(g,px,py)=>{cjk(g,'还我命',px*.5,py*.42,150);palms(4)(g,px,py)},[-3.1,1.55,-3.96],0);
+  WORDS.back=dec(3.6,2.3,512,328,(g,px,py)=>{cjk(g,'还我命',px*.5,py*.42,150);palms(4)(g,px,py)},[-3.1,1.55,-3.96],0);
   dec(2.0,2.0,256,256,palms(3),[2.3,1.45,-3.96],0);
-  dec(4.4,2.6,512,300,(g,px,py)=>{cjk(g,'冤',px*.34,py*.45,200);cjk(g,'救命',px*.74,py*.5,120);palms(5)(g,px,py)},[-4.96,1.6,-2.0],Math.PI/2);
-  dec(3.2,2.4,400,300,(g,px,py)=>{cjk(g,'对不起',px*.5,py*.4,100);palms(3)(g,px,py)},[4.96,1.5,-2.2],-Math.PI/2);
-  dec(3,2.4,360,288,(g,px,py)=>{cjk(g,'走',px*.5,py*.42,190);palms(3)(g,px,py)},[-3.5,1.5,3.96],Math.PI);
+  WORDS.left=dec(4.4,2.6,512,300,(g,px,py)=>{cjk(g,'冤',px*.34,py*.45,200);cjk(g,'救命',px*.74,py*.5,120);palms(5)(g,px,py)},[-4.96,1.6,-2.0],Math.PI/2);
+  WORDS.right=dec(3.2,2.4,400,300,(g,px,py)=>{cjk(g,'对不起',px*.5,py*.4,100);palms(3)(g,px,py)},[4.96,1.5,-2.2],-Math.PI/2);
+  WORDS.front=dec(3,2.4,360,288,(g,px,py)=>{cjk(g,'走',px*.5,py*.42,190);palms(3)(g,px,py)},[-3.5,1.5,3.96],Math.PI);
   /* ceiling: curse marks, scorch, a burnt hole glowing orange */
-  dec(5,3.2,640,410,(g,px,py)=>{cjk(g,'冤',px*.28,py*.5,170);palm(g,px*.62,py*.3,2.2,.4,24);palm(g,px*.72,py*.62,1.8,-.5,0);palm(g,px*.5,py*.82,1.4,.2,18);
+  WORDS.ceil=dec(5,3.2,640,410,(g,px,py)=>{cjk(g,'冤',px*.28,py*.5,170);palm(g,px*.62,py*.3,2.2,.4,24);palm(g,px*.72,py*.62,1.8,-.5,0);palm(g,px*.5,py*.82,1.4,.2,18);
     const sc=g.createRadialGradient(px*.78,py*.4,6,px*.78,py*.4,120);sc.addColorStop(0,'rgba(8,6,5,.95)');sc.addColorStop(.6,'rgba(18,14,12,.75)');sc.addColorStop(1,'rgba(18,14,12,0)');g.fillStyle=sc;g.fillRect(0,0,px,py);
     g.fillStyle='#050403';g.beginPath();g.moveTo(px*.7,py*.28);for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=34+Math.random()*30;g.lineTo(px*.78+Math.cos(a)*r*1.3,py*.4+Math.sin(a)*r)}g.fill();
     const gl=g.createRadialGradient(px*.78,py*.4,2,px*.78,py*.4,44);gl.addColorStop(0,'rgba(255,150,40,.9)');gl.addColorStop(1,'rgba(255,90,10,0)');g.fillStyle=gl;g.fillRect(px*.6,py*.15,px*.36,py*.5)},[0,2.955,.2],0,Math.PI/2);
@@ -125,30 +125,51 @@ async function start(){
 
 /* ================= the shop ================= */
 WPS.d4_go={x:2.8,z:3.05,r:.6,go:1,fn:greet};
-/* the shop breaks in front of you: the beeping (the hospital monitor) speeds up into one long tone, the lights flicker, the red marks and the fire come in, then the wounds */
-async function breakShop(){
-  for(let i=0;i<7;i++){A.tone(900,900,.12,.1,'sine');await csleep(Math.max(170,640-i*75))}
-  A.tone(900,900,2.2,.09,'sine');
-  await flicker([.5,0,.7,0,.2],90);
-  RED.visible=true;G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.08) 0%,rgba(140,30,22,.5) 100%)';applyLights(.5);bulbSet(.5);
-  A.tone(60,45,1.4,.14,'sine');
-  await flicker([0,.3,0,.15,0,.4],110);
-  G.gore();G.goreVis&&G.goreVis(true);applyLights(1);bulbSet(1);
-  await csleep(1100);
-  beep=true;(async()=>{for(let i=0;i<3&&beep;i++){A.tone(900,900,.14,.07,'sine');await sleep(1250)}beep=false})();
-  await csleep(1200)}
+/* Atuk sends you to the store room for kopi powder; on the way you stop in the middle of the shop, voices begin, and the truth shows one person at a time (wounds + a word on the wall each) while the beeping (the hospital monitor) speeds up */
+WPS.d4_errand={x:-.2,z:-.2,r:.8,go:1,fn:centre};
 async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await pace(2.95,3.05);
   await camTo(P.x,P.z,yawTo(-3,-1),-.02,1100);
   await say('Everyone sits where they always sit.',2200);
-  await say(sp('YOU','...Why is it beeping?'),2200);
-  await breakShop();
-  await say('The shop is wrecked. Red marks on every wall.',2800);
-  await say('Nobody looks up. Nobody ever looks up.',2400);
   await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,1000);
   await say(sp('ATUK','Eh, you ah. Who make the kopi today?'),2400);
   await say(sp('YOU','Me, Atuk. I did.'),1800);
   await say(sp('ATUK','Oh. ...Good. Atuk forget things lately.'),2800);
+  await say(sp('ATUK','Cucu, go store room. Take the new kopi powder.'),2800);
+  await say(sp('YOU','Okay, Atuk.'),1500);
+  await camTo(P.x,P.z,yawTo(-.2,-.2),0,700);
+  G.state='d4_errand';objT('Get the kopi powder from the store room');G.busy=false;await cineOut()}
+async function centre(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  await pace(-.2,-.2,1.3);
+  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,-1.2),-.05,900);
+  await say('...Why did I stop walking?',2200);
+  let bg=1000;beep=true;(async()=>{while(beep){A.tone(900,900,.12,.09,'sine');await sleep(bg)}})();
+  A.tone(60,45,2,.1,'sine');
+  await say('It is too quiet. Nobody is talking.',2200);
+  A.nz(.6,600,300,.12,'bandpass',1);G.SFX&&G.SFX.play('yell_far',{g:.5,lp:1800,wet:.6});
+  await say(sp('MEI LING','Panas! Please! Somebody!'),2000);
+  await say(sp('RAJ','We cannot get out!'),1800);
+  await say(sp('ATUK','Cucu... tolong...'),2200);
+  await say(sp('YOU','...Who is that?'),1800);
+  /* the truth, one person at a time */
+  RED.children.forEach(o=>o.visible=false);RED.visible=true;
+  for(const [i,w] of [[1,'left'],[0,'back'],[3,'right'],[2,'front'],[4,'ceil']]){const cc=CROWD[i];
+    await camTo(-.2,-.2,yawFrom(-.2,-.2,cc.position.x,cc.position.z),-.08,900);
+    await flicker([0,.5,0,.3],70);G.gore([i]);applyLights(.7);bg=Math.max(260,bg*.72);
+    if(w==='ceil')await camTo(-.2,-.2,yawFrom(-.2,-.2,-1.7,1.1),.8,900);
+    const wm=WORDS[w];if(wm){wm.visible=true;wm.material.opacity=0;await tween(k=>{wm.material.opacity=k},1000)}
+    A.tone(70,45,.4,.16,'sine');await csleep(500)}
+  /* the break: one long tone, the lights flicker, the whole shop goes red */
+  beep=false;A.tone(900,900,2.4,.09,'sine');
+  await flicker([.5,0,.7,0,.2],90);
+  RED.children.forEach(o=>{o.visible=true;if(o.material&&o.material.map)o.material.opacity=1});G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.08) 0%,rgba(140,30,22,.5) 100%)';
+  A.tone(60,45,1.4,.14,'sine');
+  await flicker([0,.3,0,.2,0,.4],110);
+  G.gore(['floor']);G.goreVis&&G.goreVis(true);applyLights(1);bulbSet(1);
+  await csleep(1600);
+  beep=true;bg=1250;(async()=>{for(let k=0;k<3&&beep;k++){A.tone(900,900,.14,.07,'sine');await sleep(1250)}beep=false})();
+  await camTo(-.2,-.2,yawFrom(-.2,-.2,atuk.position.x,atuk.position.z),.02,1000);
+  await say('The shop is wrecked. Red marks on every wall.',2800);
   await say(sp('YOU','Atuk, what happened to the shop?'),2200);
   await csleep(900);
   await say(sp('ATUK','Which shop? ...Same like always.'),2600);
