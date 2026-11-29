@@ -369,7 +369,7 @@ G.tick.push(dt=>{
 async function cry(n){for(let i=0;i<n;i++){A.tone(170+Math.random()*40,140,.55,.05,'sine');A.tone(340+Math.random()*60,280,.4,.018,'sine');await csleep(520+Math.random()*260)}}
 async function homeNight(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();const dg=window.__doorG;dg.rotation.y=0;
   await camTo(6.1,13.5,yawFrom(6.1,13.5,6.1,15),.03,900);
-  handAct('knock',2300);for(let i=0;i<3;i++){A.knock();await csleep(650)}
+  handAct('knock',2300);try{G.score.cue('knock3')}catch(_){}for(let i=0;i<3;i++){A.knock();await csleep(650)}
   await csleep(600);A.tone(170,110,.7,.05,'sawtooth');
   atuk.visible=true;atuk.position.set(6.1,0,15.85);atuk.rotation.y=0;pose(atuk,0,'stand');
   A.door();await tween(k=>{dg.rotation.y=-1.25*k},900);
@@ -384,7 +384,7 @@ async function homeNight(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=0;await sleep(1800);
   await say('Something outside. Very faint.',2400);
   await cry(3);
-  await say('A man. Crying.',2200);
+  try{G.score.cue('choir3')}catch(_){}await say('A man. Crying.',2200);
   await cry(3);
   await say('"...maaf... maaf..."',3000);
   await cry(4);

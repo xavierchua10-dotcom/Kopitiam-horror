@@ -279,3 +279,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 105 (202611291300): house dressing — plaster-textured ceiling + rail, family/sea pictures, calendar, switch plate, shelf+plant, living-room rug.
 - Build 106 (202611291320): hide the old dark shop ceiling plane that sat at the same height as the new ceiling (z-fight risk on phones).
 - Build 107 (202611291345): no shop sound in the house — tube-light buzz off and air-con hum quieter at home; only the clock and a quiet room remain.
+- Build 108 (202611291430): soundtrack — quiet title ambience; Day 2 hum lowered, low piano + slow sting at 2:07; Day 3 rising doom drone that dies at the knocks, then choir and silence; Day 4 fire roar + heavy drone, choir under the search, two metal groans, piano crescendo on the last survivor; Day 5 song plays through the goodbyes and ends on a clock tick.

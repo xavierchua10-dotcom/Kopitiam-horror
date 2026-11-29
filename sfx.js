@@ -7,7 +7,7 @@ export default function install(G){
     'monster_growl_1','monster_growl_5','monster_roar_2','monster_roar_4','monster_grunt_long','monster_breath',
     'zombie','zombie_6','zombie_8','tone_moaning','tone_moaning_deep_3','ghost_moan_2','ghost_scream_3','ghost_chior',
     'harmonized_tone_pleasant_but_spooky','child_laugh','child_laugh_7','laugh_spooky_4','scratch_high_pitch','hiss',
-    'piano_drone_low_sustained_2','spooky_ambience','suspenseful_pitch_increase','bite','injured'];
+    'piano_drone_low_sustained_2','piano_crescendo','spooky_ambience','suspenseful_pitch_increase','bite','injured'];
   const buf={},pick=a=>a[Math.random()*a.length|0];
   let started=false,verb=null;
 
@@ -65,10 +65,10 @@ export default function install(G){
   A.door=()=>{if(!buf.door_squeak){door0();return}play('door_squeak',{g:.7,rate:.95+Math.random()*.1,wet:.25})};
   A.shutter=()=>{if(!buf.shutter_motor){shutter0();return}play('shutter_motor',{g:.8,wet:.25})};
   A.jiggle=()=>{if(!buf.jiggle){jiggle0();return}play('jiggle',{g:.7,wet:.2})};
-  let humL=null,humV=0,humK=1,acK=1;
+  let humL=null,humV=0,humK=1,acK=1,dayHK=1;const humApply=(tc=.1)=>{if(humL)humL.g.gain.setTargetAtTime(humV*5*humK*dayHK,G.ac.currentTime,tc)};
   A.humv=v=>{if(!buf.loop_fluor){humv0&&humv0(v);return}
     if(!humL){humL=loop('loop_fluor',{g:0,fade:.3});humv0&&humv0(0)}
-    humV=v;humL.g.gain.setTargetAtTime(v*5*humK,G.ac.currentTime,.1)};
+    humV=v;humApply()};
   let stL=null,stV=0;
   A.static=v=>{if(!buf.loop_static){static0(v);return}
     if(v>0&&!stL)stL=loop('loop_static',{g:0,fade:.1});
@@ -110,13 +110,58 @@ export default function install(G){
     const shop=P.x>-5&&P.x<5&&P.z>-4&&P.z<4.2,kit=P.x>-2.6&&P.x<5.1&&P.z<=-4&&P.z>-7.2,home=P.x>3&&P.x<15&&P.z>15&&P.z<23;
     frL.g.gain.setTargetAtTime(kit?.28:shop?.07:0,ac.currentTime,.6);ckL.g.gain.setTargetAtTime(home?.3:0,ac.currentTime,.6);
     /* the tube-light buzz and air-con belong to the shop: in the house only the clock and quiet room remain */
-    humK=home?0:1;acK=home?.25:1;if(humL)humL.g.gain.setTargetAtTime(humV*5*humK,ac.currentTime,.4)},700);
+    humK=home?0:1;acK=home?.25:1;humApply(.4)},700);
   const D=G.AMBD;
   D[1].ev.push('metal','chop');
   D[2].ev.push('metal','moan','scratch','bed','creepy','chop','drawer');
   D[3].ev.push('moan','deepmoan','laugh','scratch','bed','hiss','creepy','mech','doom','chop','drawer','metalscr');
   D[4].ev.push('moan','deepmoan','scream','drone','hiss','creepy','mech','doom','yell','metalscr');
   D[5].ev.push('choir','harm','bell');
+
+
+  /* ---------- the score: quiet beds that change day by day, plus a few one-time cues. Everything is state-driven, so it also works from the scene menu. ---------- */
+  const SC={silent:false,drT:0,foundN:0,choir:false,done:{},end5:false};
+  const bed=(n,o)=>({n,o,l:null,v:0});
+  const BEDS={drone:bed('drone_doom',{lp:520,rate:.62,amb:true}),fire:bed('loop_static',{lp:620,hp:70,rate:.8,amb:true}),choir:bed('ghost_chior',{lp:1700,amb:true,wet:0})};
+  const setBed=(b,v)=>{if(!G.ac)return;if(!b.l){if(v<=.001||!buf[b.n])return;b.l=loop(b.n,{...b.o,g:0,fade:1});if(!b.l.g){b.l=null;return}}
+    b.v=v;b.l.g.gain.setTargetAtTime(v,G.ac.currentTime,v>0?2.2:1.2)};
+  const once=(k,f)=>{if(SC.done[k])return;SC.done[k]=1;f()};
+  G.score={dbg:{SC,BEDS},cue(k,a){
+    if(k==='found'){SC.foundN=a|0;
+      if(a===1||a===3)play('metal_resonance',{g:.5,lp:1500,rate:.7,wet:.4});            /* the building groans */
+      if(a>=5)play('piano_crescendo',{g:.6,wet:.5});                                       /* the last survivor found */
+      return}
+    if(k==='card2'){play('slow_stinger',{g:.8,wet:.4});return}                           /* 2:07 AM */
+    if(k==='knock3'){SC.knockCut=true;return}                                            /* the knocks: the drone dies */
+    if(k==='choir3'){play('ghost_chior',{g:.38,lp:2400,wet:.5});setTimeout(()=>{SC.silent=true},9000);return}  /* then the choir, then silence */
+    if(k==='end5'){SC.end5=true;SC.silent=true;loop('clock',{g:.5,fade:1.5});return}}};
+  let prevSt='',inT=0;
+  setInterval(()=>{const ac=G.ac;if(!ac)return;const st=G.state||'',day=(/^d([1-5])_/.exec(st)||[])[1]|0;
+    /* reset per-day flags when a new day starts */
+    if(st!==prevSt){
+      if(st==='d2_intro'&&/^d1_|^lit1/.test(prevSt))once('d1end',()=>play('piano_drone_low_sustained_2',{g:.4,lp:800,rate:.85,wet:.6}));
+      if(st==='d2_close')once('d2piano',()=>play('piano_drone_low_sustained_2',{g:.3,lp:900,wet:.5}));
+      if(/^d3_(intro|go)$/.test(st)){SC.silent=false;SC.knockCut=false;SC.drT=0}
+      if(/^d4_intro$/.test(st)){SC.silent=false;SC.foundN=0}
+      if(/^d[12]_intro$/.test(st)){SC.silent=false;SC.done={}}
+      prevSt=st}
+    const d3on=/^d3_(tv|talk|rule|close|lock|lockfree|chores)$/.test(st)&&!SC.knockCut;
+    if(d3on)SC.drT+=.4;
+    let dr=0;
+    if(!SC.silent){if(d3on)dr=.05+Math.min(.3,SC.drT/170*.3);
+      else if(day===4)dr=/^d4_(back|find|driver|atuk)$/.test(st)?.34:st==='d4_run'?.25:.1}
+    setBed(BEDS.drone,dr);
+    const fire=!SC.silent&&/^d4_(back|find|driver|atuk)$/.test(st);setBed(BEDS.fire,fire?.15:0);
+    if(fire&&st!=='d4_find'&&Math.random()<.55&&G.A.nz)G.A.nz(.04+Math.random()*.07,2200+Math.random()*3000,1300,.05+Math.random()*.05,'highpass');
+    setBed(BEDS.choir,!SC.silent&&st==='d4_find'&&SC.foundN<4?.13:0);
+    /* shop hum: a little too quiet on night 2, nearly gone on day 5, dead silent after the choir */
+    dayHK=SC.silent?0:day===2?.6:day===5?.2:1;humApply(.8)},400);
+
+  /* title screen: very quiet spooky ambience (a browser only lets sound start after the first tap) */
+  (()=>{let T=null,armed=false;const shown=()=>{const a=document.getElementById('title'),b=document.getElementById('chap');return (a&&a.style.display!=='none')||(b&&b.style.display&&b.style.display!=='none')};
+    const go=()=>{if(T||!shown())return;try{T=new Audio('./sfx/spooky_ambience.mp3');T.loop=true;T.volume=0;const p=T.play();if(p&&p.catch)p.catch(()=>{T=null});}catch(_){T=null}};
+    ['pointerdown','touchstart','keydown'].forEach(e=>addEventListener(e,()=>{if(!armed||!T)go()},{passive:true}));armed=true;
+    setInterval(()=>{if(!T)return;const want=shown()?.1:0;T.volume=Math.max(0,Math.min(1,T.volume+(want-T.volume)*.12));if(!want&&T.volume<.004){T.pause();T=null}},200)})();
 
   /* the chase: something follows, and you hear it */
   let gt=3;

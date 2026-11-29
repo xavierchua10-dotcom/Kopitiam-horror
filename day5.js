@@ -52,7 +52,7 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await say(sp('ATUK','Where else would Atuk be?'),2200);
   await say(sp('ATUK','Today is the last order, cucu. Make each one properly.'),3200);
   await camTo(P.x,P.z,0,0,700);
-  ci=0;G.state='d5_serve';setClock('7:15 AM');objT(LAST[0].obj);G.busy=false;await cineOut()}
+  songIn(.12);ci=0;G.state='d5_serve';setClock('7:15 AM');objT(LAST[0].obj);G.busy=false;await cineOut()}
 
 /* ---------- five last orders ---------- */
 const CUP={tehc:[0xe6c8a0,.13],tarik:[0xd9b88a,.1],kopio:[0x2a1a10,.09],kopi:[0x2a1a10,.09],milo:[0x6a4a30,.13]};
@@ -140,7 +140,7 @@ async function atukLast(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await sleep(1200);
   await say(sp('NURSE','He squeezed! Somebody, call the doctor!'),3200);
   await sleep(1200);
-  await hospital(w);
+  await hospital(w);try{G.score.cue('end5')}catch(_){}
   $('endh').textContent='LAST ORDER';$('endp').textContent='Some goodbyes come too soon.';$('endl').textContent='If you are carrying one, talk to someone you trust.';
   $('end').style.display='flex';G.busy=false;G.state='end'}
 
@@ -197,7 +197,7 @@ async function vsay(g,nm,txt,ms,pitch=1,rate=.9){
   const ok=await spoken;await subs;if(!ok&&g){}}
 /* the hospital song: fades in as you wake, fades out into the end card */
 let SONG=null;
-function songIn(){try{if(!SONG){SONG=new Audio('./sfx/forgotten_memories.mp3');SONG.preload='auto'}SONG.currentTime=0;SONG.volume=0;const p=SONG.play();if(p&&p.catch)p.catch(()=>{});const t0=performance.now();const f=()=>{if(!SONG)return;const k=Math.min(1,(performance.now()-t0)/4000);SONG.volume=.18*k;if(k<1&&!SONG.paused)requestAnimationFrame(f)};f()}catch(e){}}
+function songIn(vol=.18){try{if(SONG&&!SONG.paused){songTo(vol,3000);return}if(!SONG){SONG=new Audio('./sfx/forgotten_memories.mp3');SONG.preload='auto'}SONG.loop=true;SONG.currentTime=0;SONG.volume=0;const p=SONG.play();if(p&&p.catch)p.catch(()=>{});const t0=performance.now();const f=()=>{if(!SONG)return;const k=Math.min(1,(performance.now()-t0)/4000);SONG.volume=vol*k;if(k<1&&!SONG.paused)requestAnimationFrame(f)};f()}catch(e){}}
 function songTo(v,ms){try{if(!SONG)return;const v0=SONG.volume,t0=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);SONG.volume=v0+(v-v0)*k;if(k<1&&!SONG.paused)requestAnimationFrame(f)};f()}catch(e){}}
 function songOut(ms){try{if(!SONG)return;const v0=SONG.volume,t0=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);SONG.volume=v0*(1-k);if(k<1)requestAnimationFrame(f);else SONG.pause()};f()}catch(e){}}
 async function hospital(w){
@@ -236,5 +236,5 @@ async function hospital(w){
   songOut(3000);$('fade').style.transition='opacity 2.8s';$('fade').style.opacity=1;await sleep(3200);
   scene.fog.density=.012;CINE.noclip=false;EYE.y=1.6;await cineOut()}
 G.d5hospital=async()=>{const w=document.createElement('div');w.id='hosp';w.style.cssText='position:fixed;inset:0;z-index:60;background:#f4f7f9;opacity:1;pointer-events:none';document.body.appendChild(w);G.busy=true;
-  await hospital(w);$('endh').textContent='LAST ORDER';$('endp').textContent='Some goodbyes come too soon.';$('endl').innerHTML='If you are carrying one, talk to someone you trust.<br><span style="font-size:11px;opacity:.7">Music: “Forgotten Memories”</span>';$('end').style.display='flex';G.busy=false;G.state='end'};
+  await hospital(w);try{G.score.cue('end5')}catch(_){}$('endh').textContent='LAST ORDER';$('endp').textContent='Some goodbyes come too soon.';$('endl').innerHTML='If you are carrying one, talk to someone you trust.<br><span style="font-size:11px;opacity:.7">Music: “Forgotten Memories”</span>';$('end').style.display='flex';G.busy=false;G.state='end'};
 G.day5=start}

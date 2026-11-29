@@ -449,7 +449,7 @@ async function findRun(){if(G.busy||CINE.on)return;G.busy=true;const k=FIND[ci2]
   await tween(k=>{fadeP(c,.7*(1-k))},2400);c.visible=false;A.tone(500,200,.9,.08,'sine');
   await csleep(600);await say('They left something behind.',2200);
   await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),-.02,500);
-  ci2++;setClock(['3:52 AM','4:03 AM','4:15 AM','4:26 AM','4:41 AM'][ci2-1]);
+  ci2++;setClock(['3:52 AM','4:03 AM','4:15 AM','4:26 AM','4:41 AM'][ci2-1]);try{G.score.cue('found',ci2)}catch(_){}
   if(ci2>=FIND.length){G.state='d4_driver';objT('Someone is crying behind you');driverSpawn()}else objT(FIND[ci2].obj);
   G.busy=false;await cineOut()}
 

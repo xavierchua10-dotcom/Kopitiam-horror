@@ -237,7 +237,7 @@ async function homeNight(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   $('fade').style.transition='opacity 1.2s';$('fade').style.opacity=1;await sleep(1400);
   setTime('night');applyLights(.12);bulbSet(0);setClock('2:07 AM');drawClock(2,7);
   CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=.55;
-  await card('2:07 AM','Night 2',2200);
+  try{G.score.cue('card2')}catch(_){}await card('2:07 AM','Night 2',2200);
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=0;await sleep(1800);
   A.knock();await csleep(1500);
   await say('Somebody is knocking. Far away. Slow.',2600);
