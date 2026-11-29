@@ -99,6 +99,23 @@ G.tick.push(()=>{if(!FFR)return;const t=performance.now()/1000;for(const f of FI
 /* ================= opening ================= */
 let beep=false,atukMats=[];
 async function beepLoop(){beep=true;while(beep){A.tone(900,900,.14,.1,'sine');await sleep(1250)}}
+/* ---- warm-up: the reveal (wounds, words, flames, smoke, soot, fire light) is built and drawn once while the screen is black, then hidden ---- */
+async function warmUp(){
+  const p0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch,y:EYE.y};
+  try{
+    RED.visible=true;RED.children.forEach(o=>{o.visible=true});Object.values(WORDS).forEach(m=>{if(m)m.visible=true});
+    G.gore();G.goreVis&&G.goreVis(true);
+    darkAtmos(.45);
+    G.FIG.visible=true;G.tvSet('static');G.tvSet('crash');
+    {const R=G.rnd;if(R){R.compile(scene,G.camera);scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(mm=>{if(!mm)return;for(const k in mm){const v=mm[k];if(v&&v.isTexture)try{R.initTexture(v)}catch(_){}}})})}}
+    for(const [x,z,tx,tz] of [[-.2,-.2,-3,.3],[-.2,-.2,3.9,3.5],[2.5,2,-3,-1]]){P.x=x;P.z=z;P.yaw=yawFrom(x,z,tx,tz);P.pitch=0;EYE.y=1.6;await csleep(260)}
+  }catch(e){}
+  RED.visible=false;Object.values(WORDS).forEach(m=>{if(m)m.visible=false});G.goreVis&&G.goreVis(false);G.FIG.visible=false;G.tvSet('off');
+  cleanAtmos();inFootage=false;
+  G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.04) 0%,rgba(140,30,22,.22) 100%)';G.haze.style.opacity=1;
+  applyLights(1);bulbSet(1);
+  P.x=p0.x;P.z=p0.z;P.yaw=p0.yaw;P.pitch=p0.pitch;EYE.y=p0.y}
+
 async function start(){
   G.busy=true;G.state='d4_intro';objT('');
   setTime('dusk');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');drawClock(7,30);
@@ -110,6 +127,7 @@ async function start(){
   G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.04) 0%,rgba(140,30,22,.22) 100%)';G.haze.style.opacity=1;
   window.__doorG.rotation.y=0;CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;lids(0,0);G.setBlur(true);
   $('fade').style.transition='opacity 1s';$('fade').style.opacity=1;
+  await warmUp();   /* build + draw everything the reveal needs once, behind the black screen, so the flash does not hitch */
   await G.dayCard(4,G.tm('6:30 AM'),2800);
   await cineIn();
   $('fade').style.transition='opacity 1.4s';$('fade').style.opacity=0;beepLoop();await sleep(2000);
@@ -406,6 +424,7 @@ async function trapRun(){
     const r=new T.Mesh(new T.BoxGeometry(.05,.05,.95),m);CB.add(r);const h=new T.Mesh(new T.BoxGeometry(.05,.05,.2),m);h.position.set(.07,0,.42);h.rotation.y=.9;CB.add(h);
     CB.position.set(8.5,.07,-8.1);CB.rotation.y=.5;scene.add(CB)}
   CB.visible=true;
+  G.laneDoor&&G.laneDoor(true);   /* the back door to the lane stands open (and stops blocking) */
   G.state='d4_crowbar';objT('Find the crowbar at the trash area');G.busy=false;await cineOut()}
 WPS.d4_crowbar={x:8.4,z:-7.3,r:.85,go:1,fn:crowbarRun};
 async function crowbarRun(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
@@ -467,9 +486,11 @@ async function collapseRun(){
 /* the chase: you steer, it never quite catches you — but it never stops */
 let chase=false,RT=0,hb=0;
 const ROUTE=[[.5,4.7],[.9,6.8],[5.6,13.0],[6.1,15.4],[6.1,17.4],[6.5,20.8],[13.1,20.8],[13.1,18.9]];
-WPS.d4_run={get x(){return ROUTE[Math.min(RT,ROUTE.length-1)][0]},get z(){return ROUTE[Math.min(RT,ROUTE.length-1)][1]},r:.95,get fn(){return runStep}};
-function runStep(){if(!chase)return;RT++;if(RT>=ROUTE.length){chase=false;G.spd=1;finish()}}
+/* one checkmark only: your room. (ROUTE just tracks how far along you are.) */
+WPS.d4_run={x:13.1,z:18.9,r:.95,get fn(){return runStep}};
+function runStep(){if(!chase)return;chase=false;G.spd=1;finish()}
 G.tick.push(dt=>{if(!chase)return;const FIG=G.FIG,t=performance.now()/1000;
+  if(RT<ROUTE.length-1&&Math.hypot(P.x-ROUTE[RT][0],P.z-ROUTE[RT][1])<1.3)RT++;
   const dx=P.x-FIG.position.x,dz=P.z-FIG.position.z,d=Math.hypot(dx,dz);
   const want=d>2.6?(d>9?4.6:3.7):0;
   if(want){FIG.position.x+=dx/d*want*dt;FIG.position.z+=dz/d*want*dt}
@@ -567,7 +588,8 @@ function mkSoot(){if(SOOT){SOOT.visible=true;return}const T=THREE;SOOT=new T.Gro
     const up=cast([f[0],1.2,f[2]],[0,1,0]);if(up&&up.d<4){const m=new T.Mesh(new T.PlaneGeometry(3.2,3.2),mat(st));m.position.copy(up.p);m.position.y-=.03;m.rotation.x=Math.PI/2;SOOT.add(m)}
     const fl=new T.Mesh(new T.PlaneGeometry(2.6,2.6),mat(ft));fl.rotation.x=-Math.PI/2;fl.position.set(f[0],.02,f[2]);SOOT.add(fl)})}
 let FL2=null,fogD0=null,fogC0=null;
-G.tick.push(()=>{if(G.state==='d4_find'){try{(G.DOORS||[]).forEach(d=>{if(Math.abs(d.g.rotation.y-d.open)>.05)d.g.rotation.y=d.open})}catch(_){}}});
+G.tick.push(()=>{if(G.state==='d4_find'){try{(G.DOORS||[]).forEach(d=>{if(Math.abs(d.g.rotation.y-d.open)>.05)d.g.rotation.y=d.open})}catch(_){}}
+  else if(G.state==='d4_crowbar'||G.state==='d4_pry'){try{(G.DOORS||[]).forEach(d=>{const df=d.open-d.g.rotation.y;if(Math.abs(df)>.02)d.g.rotation.y+=df*.12})}catch(_){}}});   /* the back doors swing open for the trip to the bins (they used to look shut while you walked through) */
 let strobeDark=false;
 G.tick.push(()=>{if(!FL2)return;const on=!strobeDark&&!inFootage&&(G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk'||G.state==='d4_look'||G.state==='d4_crowbar'||G.state==='d4_pry'),t=performance.now()/1000;
   FL2.forEach((l,i)=>{l.intensity=on?24+Math.sin(t*11+i*2)*5+Math.sin(t*27+i)*3:0;
