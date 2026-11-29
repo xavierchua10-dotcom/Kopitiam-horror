@@ -39,10 +39,11 @@ async function start(){
   EYE.y=1.6;CINE.noclip=false;await cineOut();
   G.state='d5_go';objT('Go to the kopitiam');G.busy=false}
 
-/* everyone in the shop keeps their eyes on you, gently, the whole day */
-G.tick.push(dt=>{if(!CL||!/^d5_(go|serve)/.test(G.state))return;const f=Math.min(1,dt*2.2);
-  for(const g of CL.concat([CA])){if(!g.visible)continue;const dx=P.x-g.position.x,dz=P.z-g.position.z;if(Math.hypot(dx,dz)>9)continue;
-    let d=Math.atan2(dx,dz)-Math.PI-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*f}});
+/* everyone in the shop keeps their eyes on you: only the HEAD turns, the body stays in its seat */
+G.tick.push(dt=>{if(!CL||!/^d5_(go|serve)/.test(G.state))return;const f=Math.min(1,dt*3);
+  for(const g of CL.concat([CA])){const h=g.userData&&g.userData.head;if(!h||!g.visible)continue;const dx=P.x-g.position.x,dz=P.z-g.position.z;
+    let t=0;if(Math.hypot(dx,dz)<=9){t=Math.atan2(dx,dz)-Math.PI-g.rotation.y;t=Math.atan2(Math.sin(t),Math.cos(t));t=Math.max(-1.15,Math.min(1.15,t))}
+    h.rotation.y+=(t-h.rotation.y)*f}});
 
 /* ---------- the shop: calm ---------- */
 WPS.d5_go={x:2.8,z:3.05,r:.6,go:1,fn:greet};
@@ -51,7 +52,6 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await pace(2.95,3.05);
   await camTo(P.x,P.z,yawTo(-2.5,-.5),-.02,1100);
   await say('The shop is clean. Sunlight on the floor. Everyone is here.',3200);
-  CL.forEach(c=>turnTo(c,900));
   await say('Everyone turns to you and smiles. They know exactly who you are.',3200);
   await camTo(P.x,P.z,yawTo(CA.position.x,CA.position.z),.02,1000);
   await say(sp('ATUK','Ah, cucu. Good morning. Shutter open already, you see?'),3000);
@@ -105,7 +105,6 @@ function cupMesh(k,p){const [col,h]=CUP[k.cup],T=THREE;const m=new T.Mesh(new T.
   const [ic,sz]=ITM[k.it];const g=k.it==='watch'||k.it==='glass'?new T.CylinderGeometry(sz[0],sz[0],sz[1],10):new T.BoxGeometry(...sz);
   const it=new T.Mesh(g,new T.MeshBasicMaterial({color:ic}));it.position.set(p[0]+.22,.8+sz[1]/2,p[1]+.05);it.rotation.y=.5;scene.add(it);cups.push(it)}
 async function serveRun(){if(G.busy||CINE.on)return;G.busy=true;const k=LAST[ci],c=CL[k.c];A.click();await cineIn();
-  turnTo(c,600);
   await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),-.02,900);
   await camTo(k.m[0],k.m[1],yawTo(c.position.x,c.position.z),k.pit,500);
   const L=k.L,tm=t=>Math.max(2600,Math.min(5400,t.length*62)),say2=i=>say(sp(L[i][0],L[i][1]),tm(L[i][1]));
@@ -162,11 +161,29 @@ async function atukLast(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await say(sp('YOU','...Thank you for staying, Atuk.'),2800);
   await say(sp('ATUK','Always, cucu. Always.'),3000);
   await tween(k=>{fadeP(CA,1-k)},3200);CA.visible=false;
+  /* the shop is empty. a bright light fills the open shutter; you walk into it and wake up */
+  await csleep(1800);
+  await say('The shop is empty now. Quiet. Warm.',3000);
+  await camTo(P.x,P.z,yawTo(.1,6.5),.05,1500);
+  const T=THREE,gc=document.createElement('canvas');gc.width=gc.height=128;{const x=gc.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,248,225,.7)');gr.addColorStop(1,'rgba(255,240,210,0)');x.fillStyle=gr;x.fillRect(0,0,128,128)}
+  const gt=new T.CanvasTexture(gc),gs=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,depthWrite:false,depthTest:false,fog:false,blending:T.AdditiveBlending,opacity:0}));
+  gs.position.set(.1,1.5,6.4);gs.scale.set(.8,.8,1);gs.renderOrder=999;scene.add(gs);
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:59;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#fffdf4 0%,rgba(255,250,235,.85) 35%,rgba(255,248,230,0) 78%)';ov.innerHTML='<div style="position:absolute;inset:0;background:#fffdf4;opacity:0"></div>';document.body.appendChild(ov);
+  A.tone(396,528,3.2,.06,'sine');songTo(.3,3000);
+  await tween(k=>{gs.material.opacity=k;gs.scale.set(.8+1.6*k,.8+2.2*k,1)},2600);
+  await say('There is a light at the door. Soft, like the very first morning.',3400);
+  await say(sp('YOU','...Okay.'),1800);
+  /* you walk into it */
+  const x0=P.x,z0=P.z;
+  await tween(k=>{const e=k*k*(3-2*k);P.x=x0+(.1-x0)*e;P.z=z0+(5.6-z0)*e;EYE.y=1.6+Math.sin(performance.now()/120)*.03*(1-k);
+    gs.scale.set(2.4+9*e,3+12*e,1);ov.style.opacity=Math.min(1,k*1.25);ov.firstChild.style.opacity=Math.max(0,(k-.6)/.4)},5200);
+  A.tone(900,900,.14,.1,'sine');
   /* white */
   A.tone(900,900,.14,.1,'sine');
   const w=document.createElement('div');w.id='hosp';w.style.cssText='position:fixed;inset:0;z-index:60;background:#f4f7f9;opacity:0;transition:opacity 3s;pointer-events:none';
   w.innerHTML='<svg viewBox="0 0 844 390" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%"><rect x="60" y="60" width="240" height="140" rx="14" fill="#0e1614" stroke="#3c4246" stroke-width="6"/><polyline id="ecg" fill="none" stroke="#5aff96" stroke-width="3" points="76,130 140,130 146,92 150,156 156,120 220,130 284,130"/><text x="78" y="86" fill="#5aff96" font-family="monospace" font-size="16" font-weight="bold">HR 72</text><rect x="0" y="300" width="844" height="90" fill="#d6e0e6"/><rect x="340" y="262" width="280" height="68" rx="30" fill="#eceff4"/><rect x="430" y="225" width="130" height="63" rx="26" fill="#deb896"/><rect x="552" y="232" width="48" height="12" rx="6" fill="#deb896"/><rect x="554" y="246" width="48" height="12" rx="6" fill="#deb896"/><rect x="556" y="260" width="48" height="12" rx="6" fill="#deb896"/></svg>';
   document.body.appendChild(w);requestAnimationFrame(()=>w.style.opacity=1);
+  scene.remove(gs);setTimeout(()=>ov.remove(),3400);
   let on=true;(async()=>{while(on){A.tone(900,900,.14,.1,'sine');await sleep(1100)}})();
   await sleep(3400);
   await say(sp('NURSE','Can you hear me?'),2600);
