@@ -274,3 +274,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 100 (202611291125): reverted render-scale cap (back to 1.5) and auto-quality threshold; kept shadow throttle + Day 4 light cuts. Xavier wants full quality.
 - Build 101 (202611291150): red haze through raised shutter — sign glow sprite now hidden while shutter is up.
 - Build 102 (202611291205): shop ceiling — same grimy plaster as upper walls + dark rail trim (single-sided, noSoot, not tap-pickable).
+- Build 103 (202611291215): shop dust motes fewer (80→28) and dimmer.
