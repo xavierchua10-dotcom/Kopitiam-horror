@@ -86,12 +86,16 @@ async function run(i){if(G.busy||CINE.on||i!==ci)return;G.busy=true;A.click();aw
 
 /* ---------- Day 2 closing: right after the mop the power cuts. Alone in the dark, find the torch in the store room, then the fuse box. ---------- */
 const BO=[{x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Find the torch in the store room',fn:()=>blkRun(0)},
- {x:-3.9,z:.5,tx:-4.9,tz:.5,obj:'Check the fuse box',fn:()=>blkRun(1)}];
-let bi=0;
+ {x:-3.9,z:.5,tx:-4.9,tz:.5,obj:'Check the fuse box',fn:()=>blkRun(1)},
+ {x:-3.2,z:-5.5,tx:-2.5,tz:-5.5,obj:'Open the door',fn:()=>blkRun(2)}];
+let bi=0,bt=0;
+const SD=()=>G.DOORS.find(d=>Math.abs(d.g.position.x+2.5)<.06&&Math.abs(d.g.position.z+5.0)<.06);
+const sfx=(n,o)=>{try{if(G.SFX&&G.SFX.has(n))G.SFX.play(n,o)}catch(_){}};
+const torchFlick=async pat=>{for(const v of pat){G.torch.intensity=v;await csleep(70+Math.random()*60)}};
 WPS.d2_blk={get x(){return BO[bi].x},get z(){return BO[bi].z},get tx(){return BO[bi].tx},get tz(){return BO[bi].tz},get lab(){return BO[bi].obj},manual:true,r:.6,go:1,get fn(){return BO[bi].fn}};
 const AMBL=()=>scene.children.find(o=>o.isAmbientLight);
 async function blkStart(){
-  bi=0;G.state='d2_blk';
+  bi=0;bt=0;{const d=SD();if(d)d.lock=null}G.state='d2_blk';
   await flicker([.8,.1,.6,0,.25,0],90);G.setLights(false);G.applyLights(0);
   const am=AMBL();if(am)am.intensity=.11;     /* a little outline so the dark is scary, not unplayable */
   A.tone(60,38,.7,.12,'sine');A.nz(.5,200,90,.15,'lowpass');
@@ -106,9 +110,42 @@ async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click()
     handAct('reach',900);await csleep(600);A.clink();await say('A lighter. No gas.',1800);
     await camTo(P.x,P.z,yawFrom(P.x,P.z,-3.2,-6.5),-.35,700);
     handAct('reach',1100);await csleep(700);A.click();
-    G.torch.intensity=9;
+    G.torch.intensity=9;sfx('torch_on',{g:.7});
     await say('There. It still works.',2000);
-    bi=1;objT(BO[1].obj)}
+    /* the store room door slams shut behind you and will not open */
+    const d=SD();
+    if(d){d.lock=()=>true;
+      await camTo(P.x,P.z,yawFrom(P.x,P.z,-2.5,-5.5),-.1,500);
+      await csleep(500);
+      const r0=d.g.rotation.y;await tween(k=>{d.g.rotation.y=r0+(d.closed-r0)*k*k},170);
+      sfx('knock_4',{g:1.1});A.tone(60,38,.5,.2,'sine');A.nz(.5,300,120,.25,'lowpass');
+      try{G.AMB.duck(2500)}catch(_){}
+      await torchFlick([0,9,2,9]);
+      await say('...The door shut by itself.',2200)}
+    bi=d?2:1;bt=0;objT(BO[bi].obj)}
+  else if(i===2){
+    const d=SD();bt++;
+    await camTo(P.x,P.z,yawFrom(P.x,P.z,-2.5,-5.5),-.1,500);
+    handAct('reach',1100);await csleep(500);
+    if(bt===1){
+      sfx('jiggle',{g:.8});await csleep(500);await say('Stuck.',1500);
+      try{G.AMB.duck(5000)}catch(_){}
+      sfx('injured',{g:.4,rate:.82,wet:.6,lp:2600});await csleep(1800);
+      await say('...Someone is crying out there.',2400);
+      sfx('injured',{g:.5,rate:.78,wet:.6,lp:2400});await csleep(1500)}
+    else if(bt===2){
+      sfx('jiggle',{g:.9});await csleep(400);
+      try{G.AMB.duck(4000)}catch(_){}
+      sfx('monster_growl_1',{g:.9,wet:.5,lp:3200});
+      await torchFlick([0,6,0,9,3,9]);
+      await say('...Something is right behind the door.',2600)}
+    else{
+      A.click();await csleep(1400);
+      sfx('door_squeak',{g:.9});
+      if(d){const r0=d.g.rotation.y;await tween(k=>{d.g.rotation.y=r0+(d.open-r0)*k},1300);d.lock=null}
+      await torchFlick([0,9,1,9]);
+      await say('Open. The shop is quiet again.',2200);
+      bi=1;bt=0;objT(BO[1].obj)}}
   else{
     await camTo(P.x,P.z,yawFrom(P.x,P.z,-4.9,.5),-.05,700);
     handAct('reach',1300);await csleep(600);A.click();A.nz(.4,300,600,.1,'bandpass',4);

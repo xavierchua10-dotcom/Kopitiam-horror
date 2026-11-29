@@ -306,3 +306,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 132 (202611300050): NPC idle life — slow breathing + weight-shift sway for everyone standing or sitting (additive, skipped while walking); the chatting pair outside nod.
 - Build 133 (202611300060): morning crowd moved off the 'Go to the kopitiam' waypoint so nobody blocks the marker; chatting pair now right of the door, Mei Ling right of the chalkboard.
 - Build 134 (202611300070): Day 2 closing blackout — after the mop the power cuts (faint outlines only), find the torch in the store room (two duds, then the torch), then the fuse box; lights flicker back and something scrapes; chores continue with the cups.
+- Build 135 (202611300080): Day 2 blackout — after taking the torch the store room door slams shut and sticks; two tries bring crying then a growl behind the door, the third opens it by itself (never a soft-lock), then back to the fuse box.
