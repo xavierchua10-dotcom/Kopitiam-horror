@@ -268,3 +268,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 094 (202611290752): Day 3 toilet crying now uses sobbing-breath recordings (injured + breath_fast with room echo) instead of the synth tone; falls back to the tone if samples are missing.
 - Build 095 (202611290804): removed zombie and monster growl from the random unseen sounds (Days 3-4); they did not fit the story. Moans, breathing, scream, yell, drones stay.
 - Build 096 (202611290824): shop wall clock is now a real clock face with moving hands. Day 1 it follows the shop time; from Day 2 to Day 4 it is stuck at 5:48 (the minute of the crash), a clue that pays off on Day 3 (Ah Seng's watch) and Day 4.
+- Build 097 (202611291018): hands no longer get stains, dust or soot drawn over them (hand materials are now drawn last). Seen when lifting the shutter: the interior wall stains and dust showed through the sleeves.

@@ -1019,7 +1019,7 @@ prompt.addEventListener('click',e=>{e.stopPropagation();if(cur&&!busy)go(cur)});
 
 /* first-person hands (only while interacting) */
 const hands=new THREE.Group();camera.add(hands);hands.visible=false;
-const HMt=c=>{const m=NM(c);m.depthTest=false;return m};const skinH=HMt(0xc9a27e),sleeveH=HMt(0x4a5a72),clothH=HMt(0xe9e4d2),cupH=HMt(0xeeeeee),cupT=HMt(0x3a1d10);
+const HMt=c=>{const m=NM(c);m.depthTest=false;m.transparent=true;return m};  /* transparent = drawn in the last pass, so stains, dust and decals can never show over the hands */const skinH=HMt(0xc9a27e),sleeveH=HMt(0x4a5a72),clothH=HMt(0xe9e4d2),cupH=HMt(0xeeeeee),cupT=HMt(0x3a1d10);
 function mkArm(){const g=new THREE.Group();hands.add(g);const up=new THREE.Group();g.add(up);
   for(const [geo,m,z] of [[new THREE.CylinderGeometry(.075,.09,.46,8),sleeveH,-.23],[new THREE.CylinderGeometry(.048,.062,.24,8),skinH,-.58]]){const me=new THREE.Mesh(geo,m);me.rotation.x=Math.PI/2;me.position.z=z;me.renderOrder=40;up.add(me)}
   const hd=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),skinH);hd.scale.set(1,.7,1.35);hd.position.z=-.72;hd.renderOrder=40;up.add(hd);
@@ -1311,7 +1311,7 @@ let FXM='auto';try{const v=localStorage.lo_fx;if(v==='full'||v==='off')FXM=v}cat
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611290824';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291018';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
