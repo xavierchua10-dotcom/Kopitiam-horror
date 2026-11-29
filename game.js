@@ -355,7 +355,7 @@ fl(3,15,15,23,chk('#6b5a44','#5e4e3a',24,16));const HCEIL=new THREE.MeshBasicMat
  const sea=(x,w,h)=>{x.fillStyle='#8fb0b8';x.fillRect(0,0,w,h);x.fillStyle='#d9c9a0';x.fillRect(0,h*.65,w,h);x.fillStyle='#4a7a8a';x.fillRect(0,h*.5,w,h*.15);x.fillStyle='#f0e4b8';x.fillRect(w*.7,6,6,6)};
  const cal=(x,w,h)=>{x.fillStyle='#e8dfc6';x.fillRect(0,0,w,h);x.fillStyle='#a02a20';x.fillRect(0,0,w,Math.round(h*.25));x.fillStyle='#555';for(let i=0;i<4;i++)for(let j=0;j<5;j++)x.fillRect(4+j*7,h*.38+i*6,4,3)};
  frame(8.5,1.65,15.04,0,.7,.5,fam);frame(9.5,1.6,15.04,0,.5,.65,sea);frame(12.2,1.65,15.04,0,.6,.45,fam);frame(13.6,1.55,15.04,0,.3,.42,cal);
- frame(5.6,1.6,22.96,Math.PI,.7,.5,fam);frame(12.5,1.6,22.96,Math.PI,.6,.45,sea);
+ frame(12.5,1.6,22.96,Math.PI,.6,.45,sea);   /* the family frame that sat behind the altar is gone */
  bx(.09,.13,.02,0xd9d2bf,7.0,1.25,15.03);
  bx(.18,.04,.9,0x6b4a30,3.1,1.5,16.2);bx(.14,.14,.14,0x9a5a3a,3.1,1.6,16.0);bx(.18,.16,.18,0x3f7a45,3.1,1.74,16.0);
  const rug=mkT(32,40,(x,w,h)=>{x.fillStyle='#7a2f2a';x.fillRect(0,0,w,h);x.fillStyle='#b9893e';x.fillRect(2,2,w-4,2);x.fillRect(2,h-4,w-4,2);x.fillRect(2,2,2,h-4);x.fillRect(w-4,2,2,h-4);x.fillStyle='#d9c08a';x.fillRect(8,10,w-16,h-20);x.fillStyle='#7a2f2a';x.fillRect(10,12,w-20,h-24);x.fillStyle='#b9893e';x.fillRect(13,16,w-26,h-32)});
@@ -598,6 +598,22 @@ async function photoAct(){if(busy||CINE.on)return;busy=true;const po=ITS.find(i=
   await camTo(x0,z0,y0,0,700);busy=false;await cineOut()}
 /* manual chores: stand in the ring, then tap the button (nothing starts by itself) */
 const MAN=it('man',[0,1.1,0],()=>{const w=WPS[state];return (w&&w.lab)||OBJB},()=>{const w=WPS[state];return !!(w&&w.manual&&!busy&&!CINE.on&&Math.hypot(P.x-w.x,P.z-w.z)<w.r+.55)},()=>{const w=WPS[state];if(w&&w.fn)w.fn()},[]);
+/* the morning table: Mama's breakfast and a note, on Days 2 and 3 (gone on Day 4) */
+const TFOOD=new THREE.Group();TFOOD.visible=false;scene.add(TFOOD);
+{const pl=new THREE.Mesh(new THREE.CylinderGeometry(.17,.15,.025,18),M(0xf1ece0));pl.position.set(11.1,.795,21.25);TFOOD.add(pl);
+ const t1=new THREE.Mesh(new THREE.BoxGeometry(.16,.03,.1),M(0xc98a3c));t1.position.set(11.07,.825,21.25);t1.rotation.y=.2;TFOOD.add(t1);
+ const t2=new THREE.Mesh(new THREE.BoxGeometry(.15,.02,.09),M(0xd8a35a));t2.position.set(11.1,.848,21.27);t2.rotation.y=-.15;TFOOD.add(t2);
+ const cp=new THREE.Mesh(new THREE.CylinderGeometry(.045,.037,.08,12),M(0xe8e4da));cp.position.set(11.38,.83,21.2);TFOOD.add(cp);
+ const cv=document.createElement('canvas');cv.width=128;cv.height=160;const cx=cv.getContext('2d');cx.fillStyle='#f4efe0';cx.fillRect(0,0,128,160);cx.fillStyle='#3a3530';cx.font='bold 15px serif';['Eat first.','Mama & Papa','went out early.','Always busy','lately.'].forEach((t,i)=>cx.fillText(t,12,34+i*24));
+ const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const nt=new THREE.Mesh(new THREE.PlaneGeometry(.2,.25),new THREE.MeshBasicMaterial({map:tx}));nt.position.set(10.75,.783,21.35);nt.rotation.set(-Math.PI/2,0,.25);TFOOD.add(nt);}
+const tableOn=()=>/^d[23]_go$/.test(state);
+let tnoteSeen={};
+async function tnoteAct(){if(busy||CINE.on)return;busy=true;const d=state[1];tnoteSeen[d]=1;const x0=P.x,z0=P.z,y0=P.yaw;await cineIn();A.click();
+  await camTo(11.1,19.9,yawFrom(11.1,19.9,10.9,21.3),-.5,800);
+  if(d==='2')await say('A note by the plate: "Eat first. Mama and Papa went out early. Always busy lately."',4200);
+  else{await say('The toast is cold. The note is the same.',2800);await say('She never says where they went.',2600)}
+  await camTo(x0,z0,y0,0,700);busy=false;await cineOut()}
+it('tnote',[10.9,.85,21.3],'Read the note',()=>tableOn()&&!busy&&!CINE.on&&Math.hypot(P.x-11.1,P.z-21.3)<2.6,tnoteAct,[]);
 it('photo',[4.55,1.2,22.45],'Look at the photo',()=>!busy&&!CINE.on&&P.x>3&&P.x<15.5&&P.z>15,photoAct,PHOTO);
 const hatchIt=ITS[3];
 const DOORBLK=[5.5,6.7,14.85,15.2];
@@ -1414,7 +1430,7 @@ try{const T=THREE,cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611292230';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611292300';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
@@ -1540,6 +1556,7 @@ if(DEV){const ov=document.createElement('div');ov.id='chap';ov.className='card';
 $('again').addEventListener('click',()=>location.reload());
 if('serviceWorker' in navigator){const rg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});document.readyState==='complete'?rg():addEventListener('load',rg)}
 requestAnimationFrame(t=>{last=t;frame(t)});
+G.tick.push(()=>{const on=tableOn();if(TFOOD.visible!==on)TFOOD.visible=on});
 window.__lo={rnd:renderer,chapter,G,day5:()=>G.day5&&G.day5(),day4:()=>G.day4&&G.day4(),day2:()=>G.day2&&G.day2(),day3:()=>G.day3&&G.day3(),hand:()=>[hV,hMode],D:()=>D,setState:v=>{state=v},setTime,shut:()=>shutter.position.y,board:drawBoard,crowd:showCrowd,land:isLand,st:()=>({state,busy,scareDone,x:P.x,z:P.z,yaw:P.yaw,lights:lightsOn,cur:cur&&cur.id}),goto:(x,z)=>{P.tx=x;P.tz=z},tp:(x,z,y)=>{P.x=x;P.z=z;P.yaw=y||0;P.tx=null},look:(y,p)=>{P.yaw=y;P.pitch=p||0},act:id=>{const o=ITS.find(i=>i.id===id);o.act()},begin};
 /* shop ceiling: same grimy plaster as the upper walls + a thin dark rail (single-sided, so top-down shots still see in) */
 {const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#8d8672';x.fillRect(0,0,32,32);
