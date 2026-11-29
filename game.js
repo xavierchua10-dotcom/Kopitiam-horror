@@ -234,7 +234,7 @@ function drawBoard(day){const c=boardCv.getContext('2d'),w=256,h=336;c.clearRect
   c.font='bold 44px "Noto Sans CJK SC","Noto Sans SC","PingFang SC","Microsoft YaHei","Heiti SC",sans-serif';c.fillText('\u963f\u516c\u8336\u9910\u9986',w/2,110);
   c.font='bold 23px monospace';c.fillText('ATUK KOPITIAM',w/2,148);c.fillRect(48,168,160,2);
   c.font='bold 18px monospace';c.fillText('Kopi  Teh  Roti Bakar',w/2,206);
-  if(day<4){c.font='bold 19px monospace';c.fillText(day<2?'7am - 5pm':'6pm - 1am',w/2,244)}
+  if(day<4){c.font='bold 19px monospace';c.fillText(day<2?'7am - 5pm':'8pm - 2am',w/2,244)}
   if(day<2){c.beginPath();c.arc(w/2-8,278,12,0,Math.PI);c.lineWidth=2;c.strokeStyle='#f3ead0';c.stroke();c.fillRect(w/2+4,268,8,2)}
   c.globalAlpha=1;boardTex.needsUpdate=true}
 drawBoard(1);
@@ -369,9 +369,12 @@ const doorMesh=window.__doorG.children[0];
 /* the dining table sits in the kitchen corner, beside the fridge */
 box(1.6,.06,.95,M(0x7a5a38),11.1,.75,21.3);for(const dx of[-.7,.7])for(const dz of[-.4,.4])box(.07,.72,.07,M(0x4a3420),11.1+dx,.36,21.3+dz);AABB.push([10.3,11.9,20.8,21.8]);
 for(const [cx,cz] of[[10.55,22.150000000000002],[11.65,22.150000000000002],[10.55,20.45],[11.65,20.45]]){box(.42,.05,.42,M(0xb0453a),cx,.45,cz);box(.42,.5,.05,M(0xb0453a),cx,.72,cz+(cz>21.3?.2:-.2));for(const dx of[-.17,.17])for(const dz of[-.17,.17])box(.04,.43,.04,M(0x3a2a18),cx+dx,.22,cz+dz)}
-{const ck=ctex(32,32,c=>{c.fillStyle='#f3efe2';c.beginPath();c.arc(16,16,15,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=1.5;c.stroke();c.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;c.fillRect(16+Math.sin(a)*12.5-.8,16-Math.cos(a)*12.5-.8,1.6,1.6)}c.lineWidth=2;c.beginPath();c.moveTo(16,16);c.lineTo(16,6);c.stroke();c.lineWidth=2.6;c.beginPath();c.moveTo(16,16);c.lineTo(22,16);c.stroke();c.strokeStyle='#c4352a';c.lineWidth=1;c.beginPath();c.moveTo(16,16);c.lineTo(10,21);c.stroke()});
+{const ck=ctex(32,32,c=>{c.fillStyle='#f3efe2';c.beginPath();c.arc(16,16,15,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=1.5;c.stroke();c.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;c.fillRect(16+Math.sin(a)*12.5-.8,16-Math.cos(a)*12.5-.8,1.6,1.6)}});
 
- /* big wall clock above sofa */const wc=new THREE.Mesh(new THREE.CircleGeometry(.32,20),new THREE.MeshBasicMaterial({map:ck}));wc.position.set(3.04,2.05,18.5);wc.rotation.y=Math.PI/2;scene.add(wc)}
+ /* big wall clock above sofa */const wc=new THREE.Mesh(new THREE.CircleGeometry(.32,20),new THREE.MeshBasicMaterial({map:ck}));wc.position.set(3.04,2.05,18.5);wc.rotation.y=Math.PI/2;scene.add(wc);
+ /* the living-room clock keeps real time (the shop clock stays stopped at 5:48) */
+ {const gp=new THREE.Group();gp.position.set(3.05,2.05,18.5);gp.rotation.y=Math.PI/2;gp.name='lrClock';scene.add(gp);
+  const hh=new THREE.Group(),mh=new THREE.Group();gp.add(hh,mh);box(.034,.14,.008,B(0x111111),0,.065,.006,hh);box(.02,.22,.008,B(0x111111),0,.105,.007,mh);box(.05,.05,.01,B(0x111111),0,0,.006,gp);gp.userData={hh,mh}}}
 /* TV cupboard on the west wall (where the photo table used to be) */
 box(.5,.7,1.4,M(0x5a3a28),3.3,.35,18.5);box(.56,.05,1.5,M(0x6b4a30),3.3,.72,18.5);box(.04,.5,.04,M(0x3a2a18),3.3,.77,18.5);
 box(.1,.56,.98,M(0x111114),3.42,1.04,18.5);{const sc=new THREE.Mesh(new THREE.BoxGeometry(.02,.48,.88),new THREE.MeshBasicMaterial({color:0x232b2e}));sc.position.set(3.475,1.04,18.5);scene.add(sc)}
@@ -1330,12 +1333,14 @@ let FXM=QM==='high'?'full':QM==='low'?'off':'auto';
  const MATS={trim:TRIM,dark:DARK,win:WIN,int:INT};
  for(const k in L){if(!L[k].length)continue;const m=new THREE.Mesh(merge(L[k]),MATS[k]);m.userData.noSoot=true;m.name='thick_'+k;scene.add(m)}}
 /* ---- shop wall clock: shows the shop time on Day 1; from Day 2 on it is stuck at 5:48 (the minute of the crash) ---- */
-{const gp=scene.getObjectByName('shopClock'),el=document.getElementById('clk');let lastTxt='';
+{const gp=scene.getObjectByName('shopClock'),lr=scene.getObjectByName('lrClock'),el=document.getElementById('clk');let lastTxt='',lastLr='';
+ G.tick.push(()=>{if(!lr)return;const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(!m)return;const H=+m[1]%12,Mn=+m[2],k=H+':'+Mn;if(k===lastLr)return;lastLr=k;
+   lr.userData.hh.rotation.z=-(H+Mn/60)*Math.PI/6;lr.userData.mh.rotation.z=-Mn*Math.PI/30});
  G.tick.push(()=>{if(!gp)return;const d=(/^d([1-5])_/.exec(state)||[])[1]|0;let H=5,Mn=48;
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611291620';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611291650';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));

@@ -132,7 +132,7 @@ function goreDetails(){if(goreDone)return;goreDone=true;
 /* ---------- opening: same alarm, with smoke ---------- */
 async function start(){
   G.busy=true;G.state='d3_intro';objT('');
-  setTime('day');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');
+  setTime('day');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');drawClock(7,30);
   shutter.position.y=3.6;shutBlock(false);drawBoard(3);day1Props(true);tvSet('off');FIG.visible=false;details();
   showCrowd(true);D.crowd=true;CROWD.forEach((c,i)=>{c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.y=HOME[i][2];pose(c,0,'sit')});
   atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;pose(atuk,0,'stand');FEET.visible=false;
@@ -147,7 +147,7 @@ async function start(){
   handAct('knock',900);await sleep(480);A.click();stopAlarm();await sleep(500);
   await say(sp('YOU','...A dream. There was fire. Everyone was...'),2800);
   await say(sp('YOU','Just a dream.'),1500);
-  setClock('6:55 AM');drawClock(5,55);await say(sp('YOU','5:55.'),1300);
+  setClock('6:55 AM');drawClock(7,55);await say(sp('YOU','7:55.'),1300);
   await say('A faint smell of smoke.',2200);
   await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);
   EYE.y=1.6;CINE.noclip=false;await cineOut();

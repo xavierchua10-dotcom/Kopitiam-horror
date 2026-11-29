@@ -42,7 +42,7 @@ const card=async(h,sm,ms=2400)=>{const dc=$('dcard');dc.innerHTML=h+'<small>'+sm
 /* ---------- opening: same alarm, same minute ---------- */
 async function start(){
   G.busy=true;G.state='d2_intro';objT('');
-  setTime('day');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');crack.visible=false;MIR.on(false);
+  setTime('day');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');drawClock(7,30);crack.visible=false;MIR.on(false);
   shutter.position.y=3.6;shutBlock(false);drawBoard(2);day1Props(true);
   showCrowd(true);D.crowd=true;CROWD.forEach((c,i)=>{c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.y=HOME[i][2];pose(c,0,'sit')});
   atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;pose(atuk,0,'stand');FEET.visible=false;
@@ -55,7 +55,7 @@ async function start(){
   G.setBlur(false);await lids(1,800);
   await camTo(14.5,17.0,0,-.02,1000);
   handAct('knock',900);await sleep(480);A.click();stopAlarm();await sleep(500);
-  setClock('6:55 AM');drawClock(5,55);await say(sp('YOU','5:55.'),1400);
+  setClock('6:55 AM');drawClock(7,55);await say(sp('YOU','7:55.'),1400);
   await say(sp('YOU','Eight o\'clock, Atuk said. It is already dark outside.'),2600);
   await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);
   EYE.y=1.6;CINE.noclip=false;await cineOut();

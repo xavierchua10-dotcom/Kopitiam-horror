@@ -101,7 +101,7 @@ let beep=false,atukMats=[];
 async function beepLoop(){beep=true;while(beep){A.tone(900,900,.14,.1,'sine');await sleep(1250)}}
 async function start(){
   G.busy=true;G.state='d4_intro';objT('');
-  setTime('dusk');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');
+  setTime('dusk');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');drawClock(7,30);
   shutter.position.y=3.6;shutBlock(false);drawBoard(5);day1Props(true);G.tvSet('off');G.FIG.visible=false;
   G.details();G.gore();buildRed();RED.visible=true;
   showCrowd(true);D.crowd=true;CROWD.forEach((c,i)=>{c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.y=HOME[i][2];pose(c,0,'sit')});
@@ -116,7 +116,7 @@ async function start(){
   await lids(.25,600);await sleep(300);await lids(0,260);await sleep(400);G.setBlur(false);await lids(1,1000);
   await camTo(14.5,17.0,0,-.02,1000);
   await say('The alarm is slow now. Steady. Like a machine.',2800);
-  beep=false;setClock('6:55 AM');drawClock(5,55);
+  beep=false;setClock('6:55 AM');drawClock(7,55);
   await say(sp('YOU','...This is not a dream.'),2400);
   await say('Dust on everything. The air tastes of smoke.',2600);
   await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);
