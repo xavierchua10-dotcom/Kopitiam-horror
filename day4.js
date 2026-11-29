@@ -103,11 +103,11 @@ async function start(){
   G.busy=true;G.state='d4_intro';objT('');
   setTime('dusk');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');drawClock(7,30);
   shutter.position.y=3.6;shutBlock(false);drawBoard(5);day1Props(true);G.tvSet('off');G.FIG.visible=false;
-  G.details();G.gore();buildRed();RED.visible=true;
+  G.details();buildRed();RED.visible=false;   /* the shop starts normal; it breaks in front of you in greet() */
   showCrowd(true);D.crowd=true;CROWD.forEach((c,i)=>{c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.y=HOME[i][2];pose(c,0,'sit')});
   atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;pose(atuk,0,'stand');FEET.visible=false;
   atukMats=[];atuk.traverse(o=>{if(o.isMesh&&o.material&&(!o.material.map||o.material.map.userData.cloth)){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.72;atukMats.push(o.material)}});
-  G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.08) 0%,rgba(140,30,22,.5) 100%)';G.haze.style.opacity=1;
+  G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.04) 0%,rgba(140,30,22,.22) 100%)';G.haze.style.opacity=1;
   window.__doorG.rotation.y=0;CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;lids(0,0);G.setBlur(true);
   $('fade').style.transition='opacity 1s';$('fade').style.opacity=1;
   await G.dayCard(4,G.tm('6:30 AM'),2800);
@@ -125,9 +125,24 @@ async function start(){
 
 /* ================= the shop ================= */
 WPS.d4_go={x:2.8,z:3.05,r:.6,go:1,fn:greet};
+/* the shop breaks in front of you: the beeping (the hospital monitor) speeds up into one long tone, the lights flicker, the red marks and the fire come in, then the wounds */
+async function breakShop(){
+  for(let i=0;i<7;i++){A.tone(900,900,.12,.1,'sine');await csleep(Math.max(170,640-i*75))}
+  A.tone(900,900,2.2,.09,'sine');
+  await flicker([.5,0,.7,0,.2],90);
+  RED.visible=true;G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.08) 0%,rgba(140,30,22,.5) 100%)';applyLights(.5);bulbSet(.5);
+  A.tone(60,45,1.4,.14,'sine');
+  await flicker([0,.3,0,.15,0,.4],110);
+  G.gore();G.goreVis&&G.goreVis(true);applyLights(1);bulbSet(1);
+  await csleep(1100);
+  beep=true;(async()=>{for(let i=0;i<3&&beep;i++){A.tone(900,900,.14,.07,'sine');await sleep(1250)}beep=false})();
+  await csleep(1200)}
 async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await pace(2.95,3.05);
   await camTo(P.x,P.z,yawTo(-3,-1),-.02,1100);
+  await say('Everyone sits where they always sit.',2200);
+  await say(sp('YOU','...Why is it beeping?'),2200);
+  await breakShop();
   await say('The shop is wrecked. Red marks on every wall.',2800);
   await say('Nobody looks up. Nobody ever looks up.',2400);
   await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,1000);
