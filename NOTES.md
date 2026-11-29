@@ -292,3 +292,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 118 (202611292000): Day 2 opening built slowly — customers repeat yesterday's words, cold cup with a skin, faint static then everyone goes silent and turns to the radio, whispered 'lori hilang kawalan', Atuk walks over slowly and switches it off (no shouting), customers resume as if nothing happened.
 - Build 119 (202611292030): Day 2 radio scene — camera pulls back when Atuk reaches the radio so his whole figure shows instead of blending into the table.
 - Build 120 (202611292100): Day 2 radio — Atuk no longer walks up to the radio; it cuts out by itself, he says 'Matikan, cucu' from his table, then you turn and see him.
+- Build 121 (202611292130): real truck sound (sfx/truck_pass.mp3, from the user's freesound clip, trimmed to the pass-by) replaces the synth engine in the pre-blackout lorry scene; timed so it is loudest as it passes the shop. Synth engine stays as fallback.

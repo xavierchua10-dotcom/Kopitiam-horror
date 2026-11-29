@@ -915,7 +915,9 @@ async function d1Lorry(){
   L.rotation.set(0,0,0);L.position.set(26,0,10.8);L.visible=true;L.userData.tl.forEach(m=>m.material.color.setHex(0x4a0e08));
   A.tone(196,190,.55,.2,'sawtooth');A.tone(247,240,.55,.15,'square');
   setTimeout(()=>{A.tone(196,190,.5,.2,'sawtooth');A.tone(247,240,.5,.15,'square')},750);
-  A.nz(8,120,55,.2,'lowpass',.8);A.tone(66,46,7,.08,'sawtooth');
+  /* the real recorded lorry: starts 3 s in so its loudest moment lands as it passes the shop */
+  try{if(G.SFX&&G.SFX.has('truck_pass'))G.SFX.play('truck_pass',{g:.9,off:3,wet:.15});else A.nz(8,120,55,.2,'lowpass',.8)}catch(_){A.nz(8,120,55,.2,'lowpass',.8)}
+  A.tone(66,46,7,.05,'sawtooth');
   const run=(async()=>{await tween(k=>{L.position.x=26-30*k},3800);
     L.userData.tl.forEach(m=>m.material.color.setHex(0xff2a1a));try{G.SFX&&G.SFX.play('screech_drag',{g:.18,lp:2600,rate:1.5})}catch(_){}
     await tween(k=>{L.position.x=-4-32*k;const t=Math.max(0,(k-.72)/.28);L.rotation.y=t*.9;L.position.z=10.8+t*3},14000);
@@ -1412,7 +1414,7 @@ try{const T=THREE,cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611292100';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611292130';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
