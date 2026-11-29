@@ -208,7 +208,7 @@ function cl(x0,x1,z0,z1,mat,y=3){const m=new THREE.Mesh(new THREE.PlaneGeometry(
 const chk=(a,b,rx,ry)=>M(0xffffff,{map:ctex(16,16,c=>{c.fillStyle=a;c.fillRect(0,0,16,16);c.fillStyle=b;c.fillRect(0,0,8,8);c.fillRect(8,8,8,8)},rx,ry)});
 fl(-26,26,4,6.5,chk('#d9b48a','#b86f50',52,5));            /* five-foot way */
 cl(-26,26,4,6.6,M(0x23252e));
-for(const x of[-25,-15,-5,5,15,25]){box(.35,3,.35,M(0x5d5a52),x,1.5,6.4);AABB.push([x-.4,x+.4,6,6.8])}
+for(const x of[-25,-15,-5,5,15,25]){box(.3,2.7,.3,M(0xe3d8bd),x,1.5,6.4);box(.46,.25,.46,M(0xb4a584),x,.125,6.4);box(.44,.14,.44,M(0xb4a584),x,2.78,6.4);box(.5,.08,.5,M(0x8f2f22),x,2.9,6.4);AABB.push([x-.4,x+.4,6,6.8])}
 fl(-60,60,6.5,13,SMOOTH?M(0xffffff,{map:ctex(32,32,c=>{c.fillStyle='#4d5059';c.fillRect(0,0,32,32);for(let i=0;i<40;i++){c.fillStyle='rgba(0,0,0,'+(.04+Math.random()*.08)+')';c.fillRect(Math.random()*32,Math.random()*32,2+Math.random()*5,1+Math.random()*3)}c.strokeStyle='rgba(20,20,24,.5)';c.lineWidth=.3;c.beginPath();c.moveTo(4,0);c.lineTo(9,14);c.lineTo(6,32);c.stroke()},40,5)}):M(0x4b4e57));if(SMOOTH){box(120,.16,.22,M(0xb7b4a8),0,.08,6.55);box(120,.16,.22,M(0xb7b4a8),0,.08,12.95)}
 fl(-60,60,9.6,9.9,M(0xffffff,{map:ctex(32,2,c=>{c.fillStyle='#1c1d21';c.fillRect(0,0,32,2);c.fillStyle='#b9b6a4';c.fillRect(0,0,16,2)},60,1),transparent:false}),.01);
 fl(-60,60,13,14.6,chk('#c9c3b4','#a7a090',100,2));
@@ -253,11 +253,19 @@ function plant(x,z){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.
   for(const [dx,dy,dz] of[[.12,.95,.2],[-.2,.8,.15],[.22,.7,-.1]]){const f=new THREE.Mesh(new THREE.SphereGeometry(.07,5,4),B(0xff6f91));f.position.set(x+dx,dy,z+dz);scene.add(f)}}
 for(const x of[-23,-17.5,-12.5,12.5,17.5,23])plant(x,5.6);
 function bike(x,z,col,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
-  box(.22,.22,.9,M(col),0,.55,0,g);box(.26,.1,.4,M(0x222222),0,.72,-.1,g);box(.5,.04,.04,M(0x333333),0,.95,.38,g);box(.12,.35,.12,M(0xcfd3d8),0,.78,.34,g);
-  for(const zz of[-.45,.45]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.1,10),M(0x1a1a1a));w.rotation.z=Math.PI/2;w.position.set(0,.27,zz);g.add(w)}}
+  const dk=M(0x24262b);
+  box(.2,.16,.6,dk,0,.34,.02,g);                                   /* floor board / frame */
+  box(.3,.5,.22,M(col),0,.55,.34,g);                               /* front cowl */
+  box(.26,.1,.46,M(0x1a1a1a),0,.74,-.12,g);                        /* seat */
+  box(.3,.2,.34,M(col),0,.5,-.3,g);                                /* rear body */
+  box(.5,.035,.035,dk,0,.96,.36,g);                                /* handlebar */
+  const hl=new THREE.Mesh(new THREE.SphereGeometry(.07,7,5),B(0xfff2c0));hl.position.set(0,.8,.47);g.add(hl);
+  box(.07,.05,.04,B(0xd02020),0,.58,-.5,g);                        /* tail light */
+  for(const zz of[-.42,.46]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.06,14),M(0x1a1a1a));w.rotation.z=Math.PI/2;w.position.set(0,.25,zz);g.add(w);
+    const h=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.075,8),M(0xb8bcc2));h.rotation.z=Math.PI/2;h.position.set(0,.25,zz);g.add(h)}}
 bike(-14,7.6,0xd9382a,1.45);bike(-13.2,8.1,0x2a6fd0,1.6);bike(-3.5,7.5,0xf0b020,1.5);bike(12.5,7.6,0x2fae8a,1.55);bike(18,8,0xb23f64,1.4);
 function tree(x,z){const t=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,2.4,6),M(0x6b4a2e));t.position.set(x,1.2,z);scene.add(t);
-  for(const [dx,dy,dz,r,c] of[[0,3.2,0,1.2,0x3f9a4a],[.7,2.8,.3,.9,0x4fae58],[-.7,2.9,-.2,.95,0x378a43]]){const l=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),M(c));l.position.set(x+dx,dy,z+dz);scene.add(l)}}
+  for(const [dx,dy,dz,r,c] of[[0,3.3,0,1.05,0x3f9a4a],[.75,2.85,.3,.8,0x4fae58],[-.75,2.9,-.2,.85,0x378a43],[.1,3.85,.1,.7,0x57b862],[-.3,2.6,.7,.6,0x2f7a3a],[.45,3.55,-.5,.6,0x46a552]]){const l=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),M(c));l.position.set(x+dx,dy,z+dz);scene.add(l)}}
 for(const x of[-26,-14,-1,14,26])tree(x,x===14?12.9:13.9);
 const SKYT={};let DOME;
 {const mk=(stops,cl)=>{const t=ctex(256,128,c=>{const g=c.createLinearGradient(0,0,0,128);stops.forEach(([o,col])=>g.addColorStop(o,col));c.fillStyle=g;c.fillRect(0,0,256,128);c.fillStyle=cl;
@@ -270,10 +278,11 @@ const SKYT={};let DOME;
  const NAMES=['BAKERI','KEDAI KASUT','CAFE 24','SALON','KEDAI BUKU','LAUNDRI','MINIMART','KLINIK'];
  const upTex=col=>M(0xffffff,{map:ctex(40,24,c=>{c.fillStyle=col;c.fillRect(0,0,40,24);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(0,20,40,4);c.fillStyle='#fff';c.fillRect(0,0,40,2);
    for(const wx of[5,27]){c.fillStyle='#fff';c.fillRect(wx-1,5,10,14);c.fillStyle='#2b3947';c.fillRect(wx,6,8,12);c.fillStyle='rgba(255,255,255,.25)';for(let y=7;y<18;y+=3)c.fillRect(wx,y,8,1);c.fillStyle='#fff';c.fillRect(wx+3,6,1,12)}})});
+ const AC_TEX=ctex(56,36,c=>{c.fillStyle='#dfe3e8';c.fillRect(0,0,56,36);c.strokeStyle='#8d949c';c.lineWidth=1;c.strokeRect(1,1,54,34);c.fillStyle='#2a2e34';c.beginPath();c.arc(20,18,13,0,7);c.fill();c.strokeStyle='#6b727a';c.lineWidth=1;c.beginPath();c.arc(20,18,13,0,7);c.stroke();c.fillStyle='#9aa1a9';for(let a=0;a<4;a++){c.beginPath();c.moveTo(20,18);c.arc(20,18,11,a*1.57,a*1.57+.9);c.fill()}c.fillStyle='#c4c9cf';c.beginPath();c.arc(20,18,2.5,0,7);c.fill();c.fillStyle='#8d949c';for(let y=6;y<32;y+=4)c.fillRect(38,y,14,2)});
  const ext=[];for(let cx=-65;cx<=65;cx+=10){const i=Math.round((cx+65)/10),col=COLS[i%COLS.length];
    if(Math.abs(cx)>25){ext.push(cx);facade(cx,10,col);const sh=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.4),shutTex());sh.position.set(cx,1.2,4.04);scene.add(sh);sign(NAMES[i%NAMES.length],cx,'#1d4f86','#ffffff')}
    const f=new THREE.Mesh(new THREE.PlaneGeometry(10,3.7),upTex(cx===0?'#f1deb0':col));f.position.set(cx,4.85,6.56);scene.add(f);
-   box(10,.5,.4,M(0xffffff),cx,6.8,6.55);box(.7,.45,.5,M(0xc9ced4),cx-2.75,3.75,6.8);
+   box(10,.5,.4,M(0xffffff),cx,6.8,6.55);{const am=M(0xe4e8ec),fm=M(0xffffff,{map:AC_TEX}),u=new THREE.Mesh(new THREE.BoxGeometry(.7,.45,.5),[am,am,am,am,fm,am]);u.position.set(cx-2.75,3.75,6.8);scene.add(u);box(.05,.55,.05,M(0x8a8f96),cx-2.55,3.4,6.62)}
    box(2,.04,.04,M(0x555555),cx+2.75,5.55,6.9);[0xe84a5f,0x2a9d8f,0xf4d35e].forEach((cc,k)=>box(.4,.55,.02,B(cc),cx+2.2+k*.5,5.25,6.9));
    if(i%2===0){const t=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,1.1,8),M(0x3a7bbf));t.position.set(cx+3,7.5,5.6);scene.add(t);box(.1,.5,.1,M(0x444444),cx+3,6.95,5.6)}}
  fl(26,66,4,6.5,chk('#d9b48a','#b86f50',40,5));fl(-66,-26,4,6.5,chk('#d9b48a','#b86f50',40,5));cl(26,66,4,6.6,M(0x23252e));cl(-66,-26,4,6.6,M(0x23252e));
@@ -1363,7 +1372,7 @@ try{const T=THREE,Mt=c=>new T.MeshLambertMaterial({color:c}),ad=(geo,m,x,y,z)=>{
   ad(new T.BoxGeometry(9.6,.1,.7),Mt(0xa4472c),cx,7.02,6.62)}
  const vs=(txt,x,y,col)=>{ad(new T.PlaneGeometry(.5,1.5),new T.MeshLambertMaterial({side:T.DoubleSide,map:ctex(64,256,g=>{g.fillStyle=col;g.fillRect(0,0,64,256);g.strokeStyle='#e0b84a';g.lineWidth=3;g.strokeRect(3,3,58,250);g.fillStyle='#f4e08a';g.font='900 40px "Noto Serif CJK SC","Noto Sans CJK SC","Microsoft YaHei",serif';g.textAlign='center';g.textBaseline='middle';[...txt].forEach((c,i)=>g.fillText(c,32,34+i*50))})}),x,y,6.2);
   ad(new T.BoxGeometry(.04,.05,.5),Mt(0x222222),x,y+.78,6.35)};
- vs('阿叔茶室',-2.9,2.2,'#a81c16');vs('药房',-9.6,2.2,'#1f7a58');vs('金行',4.6,2.2,'#a81c16');
+ vs('阿叔茶室',-2.9,2.2,'#a81c16');vs('药房',-6.9,2.2,'#1f7a58');vs('金行',4.6,2.2,'#a81c16');
 }catch(e){console.warn('shophouse row',e)}
 /* ---- full-force pass: glossy house floor, soft light shafts in the shop, auto-lite safety if the phone struggles ---- */
 {
@@ -1477,7 +1486,7 @@ try{const T=THREE,Mt=c=>new T.MeshLambertMaterial({color:c}),ad=(geo,m,x,y,z)=>{
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611300020';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611300030';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
