@@ -395,11 +395,11 @@ function mkSoot(){if(SOOT){SOOT.visible=true;return}const T=THREE;SOOT=new T.Gro
     const fl=new T.Mesh(new T.PlaneGeometry(2.6,2.6),mat(ft));fl.rotation.x=-Math.PI/2;fl.position.set(f[0],.02,f[2]);SOOT.add(fl)})}
 let FL2=null,fogD0=null,fogC0=null;
 G.tick.push(()=>{if(!FL2)return;const on=G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk',t=performance.now()/1000;
-  FL2.forEach((l,i)=>{l.intensity=on?12+Math.sin(t*11+i*2)*3+Math.sin(t*27+i)*2:0})});
+  FL2.forEach((l,i)=>{l.intensity=on?24+Math.sin(t*11+i*2)*5+Math.sin(t*27+i)*3:0})});
 async function startFind(){G.busy=true;await cineIn();
   mkSmoke();SM.forEach(s=>s.visible=true);
   FIRE.forEach(f=>f.visible=false);SPOT.forEach((p,i)=>{const f=FIRE[i];f.position.set(p[0],p[1]+.6,p[2]);f.visible=true});
-  if(!FL2){FL2=SPOT.map(p=>{const l=new THREE.PointLight(0xff6a1c,0,8,1.6);l.position.set(p[0],p[1]+.7,p[2]+.6);scene.add(l);return l})}
+  if(!FL2){const l=new THREE.PointLight(0xff6a1c,0,11,1.5);l.position.set(0,1.6,-.8);scene.add(l);FL2=[l]}
   if(fogD0===null){fogD0=scene.fog.density;fogC0=scene.fog.color.getHex()}
   G.haze.style.background='radial-gradient(ellipse at 50% 58%,rgba(255,120,50,.08) 0%,rgba(46,22,14,.74) 100%)';
   applyLights(.1);scene.fog.density=fogD0*1.1;scene.fog.color.set(0x140b08);   /* dark brown air, orange only near the flames */
