@@ -158,11 +158,11 @@ async function centreRun(){
   await say(sp('YOU','...Who is that?'),1800);
   /* the truth, one person at a time. the wrong chant (a temple chant that is off: sinking, doubled, out of step) starts with the change */
   let chant=null;try{if(G.SFX&&G.SFX.has('chant_wrong'))chant=G.SFX.loop('chant_wrong',{g:.55,fade:3})}catch(_){}
-  RED.children.forEach(o=>o.visible=false);RED.visible=true;
+  RED.children.forEach(o=>o.visible=false);RED.visible=true;let lv=.75;
   for(const [i,w] of [[1,'left'],[0,'back'],[3,'right'],[2,'front'],[4,'ceil']]){const cc=CROWD[i];
     await camTo(-.2,-.2,yawFrom(-.2,-.2,cc.position.x,cc.position.z),-.08,900);
     const fl=flicker([0,.5,0,.3],90);await csleep(120);turnTo(cc,1);limp(cc);G.gore([i]);bg=Math.max(260,bg*.72);   /* the change is hidden inside the flicker */
-    await fl;applyLights(.7);
+    await fl;applyLights(lv);lv=Math.max(.25,lv-.12);
     if(w==='ceil')await camTo(-.2,-.2,yawFrom(-.2,-.2,-1.7,1.1),.8,900);
     const wm=WORDS[w];if(wm){wm.visible=true;wm.material.opacity=0;await tween(k=>{wm.material.opacity=k},1000)}
     A.tone(70,45,.4,.16,'sine');await csleep(500)}
@@ -172,7 +172,13 @@ async function centreRun(){
   RED.children.forEach(o=>{o.visible=true;if(o.material&&o.material.map)o.material.opacity=1});G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(170,60,40,.08) 0%,rgba(140,30,22,.5) 100%)';
   A.tone(60,45,1.4,.14,'sine');
   await flicker([0,.3,0,.2,0,.4],110);
-  G.gore(['floor']);G.goreVis&&G.goreVis(true);applyLights(1);bulbSet(1);
+  G.gore(['floor']);G.goreVis&&G.goreVis(true);
+  /* the shop stays dark: only the flames light it, in brown smoky air (same as the search that follows) */
+  mkSmoke();SM.forEach(s=>s.visible=true);mkFire();FIRE.forEach(f=>f.visible=false);SPOT.forEach((p,k)=>{const f=FIRE[k];f.position.set(p[0],p[1]+.6,p[2]);f.visible=true});
+  if(!FL2){const l=new THREE.PointLight(0xff6a1c,0,11,1.5);l.position.set(0,1.6,-.8);scene.add(l);FL2=[l]}
+  if(fogD0===null){fogD0=scene.fog.density;fogC0=scene.fog.color.getHex()}
+  scene.fog.density=fogD0*1.1;scene.fog.color.set(0x140b08);G.haze.style.background='radial-gradient(ellipse at 50% 58%,rgba(255,120,50,.08) 0%,rgba(46,22,14,.74) 100%)';
+  mkSoot();applyLights(.1);bulbSet(.1);
   await csleep(1600);
   beep=true;bg=1250;(async()=>{for(let k=0;k<3&&beep;k++){A.tone(900,900,.14,.07,'sine');await sleep(1250)}beep=false})();
   await camTo(-.2,-.2,yawFrom(-.2,-.2,atuk.position.x,atuk.position.z),.02,1000);
@@ -440,7 +446,7 @@ function mkSoot(){if(SOOT){SOOT.visible=true;return}const T=THREE;SOOT=new T.Gro
 let FL2=null,fogD0=null,fogC0=null;
 G.tick.push(()=>{if(G.state==='d4_find'){try{(G.DOORS||[]).forEach(d=>{if(Math.abs(d.g.rotation.y-d.open)>.05)d.g.rotation.y=d.open})}catch(_){}}});
 let strobeDark=false;
-G.tick.push(()=>{if(!FL2)return;const on=!strobeDark&&(G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk'),t=performance.now()/1000;
+G.tick.push(()=>{if(!FL2)return;const on=!strobeDark&&(G.state==='d4_find'||G.state==='d4_driver'||G.state==='d4_atuk'||G.state==='d4_look'),t=performance.now()/1000;
   FL2.forEach((l,i)=>{l.intensity=on?24+Math.sin(t*11+i*2)*5+Math.sin(t*27+i)*3:0;
     /* the one fire light follows you into the store room and the back lane so the people there can be seen */
     const tx=P.x>5.2&&P.z<-3?7.2:P.x<-2.6&&P.z<-4.6?-3.2:0,ty=tx?1.8:1.6,tz=tx>0?-6.6:tx<0?-5.2:-.8,k=.06;
