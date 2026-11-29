@@ -272,3 +272,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 098 (202611291040): Day 4 lag — shop shadow pass off in Day 4, 3 fire lights merged into 1 (8 lights → 5, ~24% faster in headless test).
 - Build 099 (202611291110): general lag — shadows refresh every 3rd frame, render scale cap 1.5→1.25, auto-quality drops resolution sooner (<27fps instead of <23fps).
 - Build 100 (202611291125): reverted render-scale cap (back to 1.5) and auto-quality threshold; kept shadow throttle + Day 4 light cuts. Xavier wants full quality.
+- Build 101 (202611291150): red haze through raised shutter — sign glow sprite now hidden while shutter is up.
