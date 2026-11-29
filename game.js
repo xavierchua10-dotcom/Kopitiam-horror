@@ -370,6 +370,21 @@ fl(3,15,15,23,chk('#6b5a44','#5e4e3a',24,16));const HCEIL=new THREE.MeshBasicMat
 
 {const g=new THREE.Group();g.position.set(5.5,0,15);g.rotation.y=-1.25;scene.add(g);box(1.2,2.1,.06,M(0x5a3a28),.6,1.05,0,g);g.traverse(n=>{});window.__doorG=g}
 const doorMesh=window.__doorG.children[0];
+/* Chinese touches: red couplets beside the front door and the altar, a fu diamond on the door, red lanterns hung outside under the porch */
+{const FONT='900 %spx "Noto Serif CJK SC","Noto Sans CJK SC","Microsoft YaHei","PingFang SC",serif';
+ const tx=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+ const couplet=(txt,x,y,z)=>{const t=tx(64,256,(g,w,h)=>{g.fillStyle='#b01a14';g.fillRect(0,0,w,h);g.strokeStyle='#e0b84a';g.lineWidth=3;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#f0cc62';g.font=FONT.replace('%s',34);g.textAlign='center';g.textBaseline='middle';[...txt].forEach((c,i)=>g.fillText(c,w/2,26+i*34))});
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(.22,.9),new THREE.MeshLambertMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=Math.PI;m.userData.noSoot=1;scene.add(m)};
+ couplet('天增岁月人增寿',5.1,1.55,14.94);couplet('春满乾坤福满门',7.1,1.55,14.94);
+ couplet('祖德流芳远',5.22,1.58,22.93);couplet('子孙绳武长',7.0,1.58,22.93);
+ const fu=new THREE.Mesh(new THREE.PlaneGeometry(.26,.26),new THREE.MeshBasicMaterial({map:tx(64,64,(g,w,h)=>{g.translate(32,32);g.rotate(Math.PI/4);g.fillStyle='#c01a14';g.fillRect(-22,-22,44,44);g.rotate(-Math.PI/4);g.fillStyle='#f0cc62';g.font=FONT.replace('%s',34);g.textAlign='center';g.textBaseline='middle';g.fillText('福',0,2)}),transparent:true}));
+ fu.position.set(.6,1.3,-.04);fu.rotation.y=Math.PI;fu.userData.noSoot=1;window.__doorG.add(fu);
+ const lantern=(x,y,z,r)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+   const body=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshBasicMaterial({color:0xd01e14}));body.scale.set(1,.82,1);g.add(body);
+   for(const yy of[1,-1]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.45,r*.45,.05,10),new THREE.MeshBasicMaterial({color:0xe0b84a}));cap.position.y=yy*r*.8;g.add(cap)}
+   const tas=new THREE.Mesh(new THREE.CylinderGeometry(.012,.02,.2,6),new THREE.MeshBasicMaterial({color:0xe0b84a}));tas.position.y=-r*.8-.12;g.add(tas);
+   const str=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.35,4),new THREE.MeshBasicMaterial({color:0x222222}));str.position.y=r*.8+.2;g.add(str)};
+ lantern(4.75,2.7,14.2,.2);lantern(7.45,2.7,14.2,.2)}
 /* sofa faces the TV; the aisle from the front door to the altar stays clear */
 {const SC=0x6a5a7a,SD=0x5a4a6a;box(.8,.42,1.8,M(SC),4.6,.21,18.5);box(.2,.58,1.8,M(SC),5.1,.71,18.5);box(.8,.18,.2,M(SD),4.6,.5,17.7);box(.8,.18,.2,M(SD),4.6,.5,19.3);box(.6,.12,.62,M(0x7a6a8a),4.55,.48,18.15);box(.6,.12,.62,M(0x7a6a8a),4.55,.48,18.85);AABB.push([4.0,5.2,17.6,19.4])}
 /* dining table + chairs + clock */
@@ -467,8 +482,8 @@ const BALC=[];
  box(3.2,.14,1.3,M(0x8f3d20),6.1,2.85,14.45);for(const px of[4.6,7.6])box(.18,2.8,.18,M(0xffffff),px,1.4,13.9);AABB.push([4.45,4.75,13.75,14.05],[7.45,7.75,13.75,14.05]);
  /* low gate wall + plants + number plate */
  for(const px of[3.4,8.8,10.6,12.4,14.2]){const pt=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.4,8),M(0xb85a3a));pt.position.set(px,.2,14.6);scene.add(pt);for(const [dx,dy,r] of[[0,.75,.36],[.16,.6,.26]]){const l=new THREE.Mesh(new THREE.SphereGeometry(r,7,5),M(0x3da34f));l.position.set(px+dx,dy,14.6);scene.add(l)}}
- const plate=new THREE.Mesh(new THREE.PlaneGeometry(.5,.3),B(0xffffff));plate.position.set(7.35,1.7,14.93);plate.rotation.y=Math.PI;scene.add(plate);
- const pt2=new THREE.Mesh(new THREE.PlaneGeometry(.46,.26),new THREE.MeshBasicMaterial({map:ctex(46,26,c=>{c.fillStyle='#f5f5f0';c.fillRect(0,0,46,26);c.fillStyle='#8f3d20';c.font='bold 18px monospace';c.textAlign='center';c.fillText('No.7',23,19)})}));pt2.position.set(7.35,1.7,14.92);pt2.rotation.y=Math.PI;scene.add(pt2);
+ const plate=new THREE.Mesh(new THREE.PlaneGeometry(.5,.3),B(0xffffff));plate.position.set(6.1,2.38,14.93);plate.rotation.y=Math.PI;scene.add(plate);
+ const pt2=new THREE.Mesh(new THREE.PlaneGeometry(.46,.26),new THREE.MeshBasicMaterial({map:ctex(46,26,c=>{c.fillStyle='#f5f5f0';c.fillRect(0,0,46,26);c.fillStyle='#8f3d20';c.font='bold 18px monospace';c.textAlign='center';c.fillText('No.7',23,19)})}));pt2.position.set(6.1,2.38,14.92);pt2.rotation.y=Math.PI;scene.add(pt2);
  /* lit upstairs window (warm) */
  const lw=new THREE.Mesh(new THREE.PlaneGeometry(.8,.65),B(0xf2d48a));lw.position.set(9,4.55,14.93);lw.rotation.y=Math.PI;scene.add(lw)}
 /* ---- waypoint: walk-to marker ---- */
@@ -1437,7 +1452,7 @@ try{const T=THREE,cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width
    if(d<2||d>4){const m=/(\d+):(\d+)\s*(AM|PM)?/i.exec(el?el.textContent:'');if(m){H=+m[1]%12;Mn=+m[2]}else return}
    const k=d+'|'+H+':'+Mn;if(k===lastTxt)return;lastTxt=k;
    gp.userData.hh.rotation.z=-((H%12)+Mn/60)*Math.PI/6;gp.userData.mh.rotation.z=-Mn*Math.PI/30})}
-const V=new URL(import.meta.url).search,BUILD='202611292330';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
+const V=new URL(import.meta.url).search,BUILD='202611292350';{const b=document.getElementById('bld');if(b)b.textContent='build '+BUILD}
 import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not loaded',e));
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
