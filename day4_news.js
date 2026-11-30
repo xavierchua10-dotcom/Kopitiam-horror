@@ -75,7 +75,7 @@ async function footage(){
   A.static(0);cc.style.transition='opacity .1s';cc.style.opacity=0;$('ccsig').style.display='none';fl.style.opacity=0;
   cv.style.filter='';FAKE.all.forEach(g=>g.visible=false);LOR.visible=false;FAKE.fl.intensity=0;FIRE.forEach(f=>f.visible=false);
   G.camera.fov=fov0;G.camera.updateProjectionMatrix();
-  P.x=P0.x;P.z=P0.z;P.yaw=P0.yaw;P.pitch=P0.pitch;EYE.y=ey0;G.camera.rotation.z=rz0;wordsOn.forEach(m=>m.visible=true);{const ix=G.tick.indexOf(hideTick);if(ix>=0)G.tick.splice(ix,1);if(tor)tor.intensity=tI;hidG.forEach(([o,v])=>{o.visible=v})}
+  P.x=P0.x;P.z=P0.z;P.yaw=P0.yaw;P.pitch=P0.pitch;EYE.y=ey0;CINE.noclip=false;G.camera.rotation.z=rz0;wordsOn.forEach(m=>m.visible=true);{const ix=G.tick.indexOf(hideTick);if(ix>=0)G.tick.splice(ix,1);if(tor)tor.intensity=tI;hidG.forEach(([o,v])=>{o.visible=v})}
   CROWD.forEach(c=>c.visible=true);atuk.visible=true;RED.visible=true;G.goreVis&&G.goreVis(true);setWreck(true);setTime('dusk');G.haze.style.opacity=1;darkAtmos();
   cc.style.transition='opacity .5s'}
 
