@@ -118,7 +118,7 @@ function stealthStart(){
   window.__noAmb=true;G.torch.intensity=0;
   if(!hl){hl=new G.THREE.PointLight(0x9fb4d8,2.6,9,2);hl.position.set(-.6,1.8,-.8);G.scene.add(hl)}
   F.position.set(3.4,0,-3.2);F.visible=true;SS.wp=0;
-  bi=3;bt=0;objT('Stay out of its sight');}
+  bi=1;bt=0;objT('Check the fuse box');}
 function stealthEnd(){if(!SS||!SS.on)return;SS.on=false;SS.hiding=false;const F=G.FIG;F.visible=false;F.rotation.order='XYZ';window.__noAmb=false;
   if(hl){G.scene.remove(hl);hl=null}hideBtn.style.display=outBtn.style.display='none';EYE.y=1.6;G.torch.intensity=9}
 async function caught(){
@@ -130,14 +130,13 @@ async function caught(){
   for(let i=0;i<10;i++){P.yaw+=(Math.random()-.5)*.2;await csleep(40)}
   await flicker([.5,0,.7,0],70);
   F.rotation.set(0,0,0);F.position.set(3.4,0,-3.2);EYE.y=1.6;SS.eyeT=1.6;P.x=-2.8;P.z=-5.5;P.tx=null;P.yaw=yawFrom(-2.8,-5.5,-2.5,-5.5);P.pitch=0;
-  SS.cur=0;bi=3;SS.seen=0;SS.chk=0;SS.chkT=8+Math.random()*5;SS.wp=0;SS.pause=0;
+  SS.cur=0;bi=1;SS.seen=0;SS.chk=0;SS.chkT=8+Math.random()*5;SS.wp=0;SS.pause=0;
   await say(SS.catches>=3?'...It cannot see me now. Go.':'...It saw me. Quietly this time.',2400);
   SS.busyC=false;G.busy=false}
 G.tick.push(dt=>{
   if(!SS||!SS.on){if(hideBtn.style.display!=='none')hideBtn.style.display=outBtn.style.display='none';return}
   const F=G.FIG;if(!F.visible)F.visible=true;
-  /* checkpoints: reaching a table moves the marker on; after the third it points at the fuse box */
-  if(SS.cur<3&&dist(P.x,P.z,HTB[SS.cur][0],HTB[SS.cur][1])<1.3){SS.cur++;if(SS.cur>=3){bi=1;bt=0;objT(BO[1].obj)}}
+  /* the fuse box is always open to you; hiding under a table is only there to keep you safe */
   /* under the table: pinned there, eye low, free to look around */
   const tgt=SS.hiding?.42:1.6;EYE.y+=(tgt-EYE.y)*Math.min(1,dt*9);
   if(SS.hiding){const h=HTB[SS.at];P.x=h[0]+.1;P.z=h[1];P.tx=null}
