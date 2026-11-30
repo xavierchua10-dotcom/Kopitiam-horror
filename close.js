@@ -100,8 +100,8 @@ async function blkStart(){
   await flicker([.8,.1,.6,0,.25,0],90);G.setLights(false);G.applyLights(0);
   const am=AMBL();if(am)am.intensity=.11;     /* a little outline so the dark is scary, not unplayable */
   A.tone(60,38,.7,.12,'sine');A.nz(.5,200,90,.15,'lowpass');
-  await say('...The power just went.',1800);await say(sp('YOU','What happened...? Atuk?'),2200);await csleep(600);await say('Nobody answers. Only the fridge, humming.',2400);
-  await say(sp('YOU','The torch. Atuk keeps one in the store room.'),2600);
+  await say('...The power just went.',2000);await say(sp('YOU','What happened...?'),1800);
+  await say('Atuk keeps a torch in the store room.',2400);
   objT(BO[0].obj)}
 /* Day 2 blackout, free-roam hide and seek. The black figure lurks around the shop and only goes by SIGHT. Hop between the three tables to the fuse box.
    Under a table you are hidden and can look around (Go out button). In the open it sees you if you are in front of it and close. Caught: it lunges, you restart at the store room door
@@ -228,9 +228,9 @@ async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click()
     handAct('reach',1300);await csleep(600);A.click();A.nz(.4,300,600,.1,'bandpass',4);
     await say('The breaker tripped. Flip it back.',2000);
     G.torch.intensity=0;const am=AMBL();
-    await flicker([.4,0,.9,0,0,.7,1,.2,1],85);G.setLights(true);G.applyLights(1);await say(sp('YOU','Lights... thank god.'),1800);
+    await flicker([.4,0,.9,0,0,.7,1,.2,1],85);G.setLights(true);G.applyLights(1);
     await csleep(500);A.scrape();
-    await say('Something scraped behind me.',1800);await say(sp('YOU','...Just the pipes. Just the pipes.'),2600);
+    await say('Something scraped behind me. Just the pipes.',2400);
     G.state='d2_close';objT(CL[ci].obj)}
   await camTo(P.x,P.z,P.yaw,0,500);G.busy=false;await cineOut()}
 
