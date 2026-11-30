@@ -36,7 +36,7 @@ const closeSet=()=>SET.classList.remove('on');
 SET.addEventListener('click',e=>{if(e.target===SET)closeSet()});SET.querySelector('.sx').addEventListener('click',closeSet);
 $('how').addEventListener('click',()=>$('howtxt').classList.toggle('on'));
 $('qq').addEventListener('click',()=>setTimeout(nowTxt,0));
-const gearOn=v=>GEAR.classList.toggle('on',v);gearOn(!ZS.SCQ);
+const gearOn=v=>GEAR.classList.toggle('on',v);gearOn(false);   /* the gear lives on the landscape title only */
 const LT=$('ltitle');let theme=null,ltAt=0,ltBusy=false,thT=0;
 function themeTo(v,ms,done){clearInterval(thT);if(!theme)return;const v0=theme.volume,t0=performance.now();thT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{theme.volume=Math.max(0,Math.min(1,v0+(v-v0)*k))}catch(_){}if(k>=1){clearInterval(thT);if(done)done()}},60)}
 function showLT(){gearOn(true);goFull();$('title').style.display='none';LT.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{LT.style.opacity=1}));ltAt=performance.now();
