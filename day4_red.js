@@ -64,6 +64,30 @@ function buildRed(){if(built)return;built=true;
   for(const [x,z,r] of [[-1.2,1.6,.35],[1.6,-.8,.3],[2.4,2.2,.3],[-3.9,-1.5,.3],[.5,-2.8,.4]]){const a=new THREE.Mesh(new THREE.SphereGeometry(r,8,5),ashM);a.scale.y=.22;a.position.set(x,.03,z);RED.add(a)}
   for(const [x,z,ry,l] of [[.9,.9,.6,1.2],[-.2,2.6,-.4,.9],[1.9,-2.3,1.2,1.1],[-2.3,3.1,.2,.8],[3.1,1,-.9,.7]]){const p=new THREE.Mesh(new THREE.BoxGeometry(l,.05,.12),plank);p.position.set(x,.04,z);p.rotation.y=ry;p.rotation.z=.04;RED.add(p)}
   for(let i=0;i<46;i++){const t=new THREE.Mesh(new THREE.ConeGeometry(.04+Math.random()*.05,.09,3),shard);t.position.set(-3+Math.random()*6,.03,-2.5+Math.random()*5.5);t.rotation.set(Math.PI/2*Math.random()+1.2,Math.random()*6,Math.random());RED.add(t)}
+  /* amulets (yellow paper, red writing) stuck on every wall and drifting on the floor, plus extra blood on walls and floor */
+  {let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+   const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+   const talis=[];for(let k=0;k<5;k++)talis.push(mk(64,176,(x,W,H)=>{
+     x.fillStyle='#cdb877';x.fillRect(0,0,W,H);for(let i=0;i<260;i++){x.fillStyle=`rgba(${90+R()*40|0},${70+R()*30|0},30,${.05+R()*.12})`;x.fillRect(R()*W,R()*H,2+R()*6,1+R()*3)}
+     x.strokeStyle='#a31616';x.lineWidth=2.4;x.strokeRect(4,4,W-8,H-8);x.lineWidth=1.2;x.strokeRect(8,8,W-16,H-16);
+     x.lineCap='round';x.strokeStyle='#8f0f0f';x.lineWidth=4;
+     for(let r=0;r<5;r++){const y=24+r*22;x.beginPath();x.moveTo(W/2-12+R()*6,y);x.quadraticCurveTo(W/2+R()*18-6,y+9,W/2+10-R()*6,y+R()*6);x.stroke();x.beginPath();x.moveTo(W/2+R()*8-4,y-8);x.lineTo(W/2+R()*8-4,y+12);x.stroke()}
+     x.fillStyle='#a31616';x.fillRect(W/2-9,H-30,18,18);x.fillStyle='#cdb877';x.fillRect(W/2-5,H-26,10,3);x.fillRect(W/2-5,H-19,10,3);
+     for(let i=0;i<3;i++){x.fillStyle='rgba(110,8,8,'+(.3+R()*.4)+')';x.beginPath();x.arc(R()*W,R()*H,3+R()*9,0,7);x.fill()}
+     if(k%2)x.clearRect(0,H-14-R()*20,W,40)}));
+   const blood=[];for(let k=0;k<4;k++)blood.push(mk(256,256,(x,W,H)=>{x.fillStyle='rgba(95,6,6,.92)';
+     const cx=128,cy=90+R()*30;for(let i=0;i<9;i++){x.beginPath();x.ellipse(cx+(R()-.5)*70,cy+(R()-.5)*50,16+R()*34,12+R()*24,R()*3,0,7);x.fill()}
+     for(let i=0;i<6;i++){const dx=cx+(R()-.5)*100,L=50+R()*110,w=4+R()*7;x.fillRect(dx-w/2,cy,w,L);x.beginPath();x.arc(dx,cy+L,w*.9,0,7);x.fill()}
+     for(let i=0;i<30;i++){x.beginPath();x.arc(R()*W,R()*H*.7,1+R()*4,0,7);x.fill()}
+     x.fillStyle='rgba(130,12,12,.55)';for(let i=0;i<4;i++){x.beginPath();x.arc(cx+(R()-.5)*50,cy+(R()-.5)*40,10+R()*14,0,7);x.fill()}}));
+   const pm=m=>new THREE.MeshLambertMaterial({map:m,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:m,emissiveIntensity:.32});
+   const pad=(m,w,h,x,y,z,ry,rx,rz)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),pm(m));p.position.set(x,y,z);p.rotation.set(rx||0,ry||0,rz||0);RED.add(p)};
+   const E=.012,H=Math.PI/2;
+   for(let i=0;i<78;i++){const t=talis[i%5],s=1.15+R()*.6,w=.15*s,h=.41*s,y=.55+R()*2.1,rz=(R()-.5)*.7,sd3=i%3;
+     if(sd3===0)pad(t,w,h,-4.985+E,y,-3.6+R()*7.6,H,0,rz);else if(sd3===1)pad(t,w,h,4.985-E,y,-3.6+R()*7.6,-H,0,rz);else pad(t,w,h,-4.6+R()*9.2,y,-3.985+E,0,0,rz)}
+   for(let i=0;i<60;i++){const s=.8+R()*.5;pad(talis[i%5],.19*s,.52*s,-4.5+R()*9,.018+i*.0002,-3.5+R()*7.4,0,-H,R()*6.28)}
+   for(let i=0;i<14;i++){const b=blood[i%4],s=.8+R()*1.1,sd3=i%3;if(sd3===0)pad(b,s,s,-4.99+E*2,1.2+R()*1.1,-3.4+R()*6.8,H);else if(sd3===1)pad(b,s,s,4.99-E*2,1.2+R()*1.1,-3.4+R()*6.8,-H);else pad(b,s,s,-4.2+R()*8.4,1.3+R()*1,-3.99+E*2,0)}
+   for(let i=0;i<22;i++){const b=blood[i%4],s=.6+R()*1.3;pad(b,s,s,-4.4+R()*8.8,.03,-3.6+R()*7.4,0,-H,R()*6.28)}}
   /* toppled stools, bent fan, a dead hanging tube */
   wrecked=[];const rec=(o,f)=>{const r=o.rotation.clone(),p=o.position.clone();f(o);wrecked.push([o,r,p,o.rotation.clone(),o.position.clone()])};
   [0,2,5,6].forEach((i,k)=>{const st=G.stools[i];if(st)rec(st,o=>{o.rotation.z=1.45;o.rotation.y=k*1.3;o.position.y=.17})});
