@@ -81,13 +81,16 @@ function buildRed(){if(built)return;built=true;
      for(let i=0;i<30;i++){x.beginPath();x.arc(R()*W,R()*H*.7,1+R()*4,0,7);x.fill()}
      x.fillStyle='rgba(130,12,12,.55)';for(let i=0;i<4;i++){x.beginPath();x.arc(cx+(R()-.5)*50,cy+(R()-.5)*40,10+R()*14,0,7);x.fill()}}));
    const pm=m=>new THREE.MeshLambertMaterial({map:m,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:m,emissiveIntensity:.32});
-   const pad=(m,w,h,x,y,z,ry,rx,rz)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),pm(m));p.position.set(x,y,z);p.rotation.set(rx||0,ry||0,rz||0);RED.add(p)};
+   /* one instanced mesh per picture: 9 draw calls in all, not one per amulet (phone lag) */
+   const groups=new Map(),unit=new THREE.PlaneGeometry(1,1),dm=new THREE.Object3D();
+   const pad=(m,w,h,x,y,z,ry,rx,rz)=>{let g=groups.get(m);if(!g)groups.set(m,g=[]);dm.position.set(x,y,z);dm.rotation.set(rx||0,ry||0,rz||0);dm.scale.set(w,h,1);dm.updateMatrix();g.push(dm.matrix.clone())};
    const E=.012,H=Math.PI/2;
-   for(let i=0;i<78;i++){const t=talis[i%5],s=1.15+R()*.6,w=.15*s,h=.41*s,y=.55+R()*2.1,rz=(R()-.5)*.7,sd3=i%3;
+   for(let i=0;i<34;i++){const t=talis[i%5],s=1.15+R()*.6,w=.15*s,h=.41*s,y=.55+R()*2.1,rz=(R()-.5)*.7,sd3=i%3;
      if(sd3===0)pad(t,w,h,-4.985+E,y,-3.6+R()*7.6,H,0,rz);else if(sd3===1)pad(t,w,h,4.985-E,y,-3.6+R()*7.6,-H,0,rz);else pad(t,w,h,-4.6+R()*9.2,y,-3.985+E,0,0,rz)}
-   for(let i=0;i<60;i++){const s=.8+R()*.5;pad(talis[i%5],.19*s,.52*s,-4.5+R()*9,.018+i*.0002,-3.5+R()*7.4,0,-H,R()*6.28)}
-   for(let i=0;i<14;i++){const b=blood[i%4],s=.8+R()*1.1,sd3=i%3;if(sd3===0)pad(b,s,s,-4.99+E*2,1.2+R()*1.1,-3.4+R()*6.8,H);else if(sd3===1)pad(b,s,s,4.99-E*2,1.2+R()*1.1,-3.4+R()*6.8,-H);else pad(b,s,s,-4.2+R()*8.4,1.3+R()*1,-3.99+E*2,0)}
-   for(let i=0;i<22;i++){const b=blood[i%4],s=.6+R()*1.3;pad(b,s,s,-4.4+R()*8.8,.03,-3.6+R()*7.4,0,-H,R()*6.28)}}
+   for(let i=0;i<12;i++){const s=.8+R()*.5;pad(talis[i%5],.19*s,.52*s,-4.5+R()*9,.018+i*.0002,-3.5+R()*7.4,0,-H,R()*6.28)}
+   for(let i=0;i<8;i++){const b=blood[i%4],s=.8+R()*1.1,sd3=i%3;if(sd3===0)pad(b,s,s,-4.99+E*2,1.2+R()*1.1,-3.4+R()*6.8,H);else if(sd3===1)pad(b,s,s,4.99-E*2,1.2+R()*1.1,-3.4+R()*6.8,-H);else pad(b,s,s,-4.2+R()*8.4,1.3+R()*1,-3.99+E*2,0)}
+   for(let i=0;i<12;i++){const b=blood[i%4],s=.6+R()*1.3;pad(b,s,s,-4.4+R()*8.8,.03,-3.6+R()*7.4,0,-H,R()*6.28)}
+   for(const [m,mats] of groups){const im=new THREE.InstancedMesh(unit,pm(m),mats.length);mats.forEach((mt,i)=>im.setMatrixAt(i,mt));im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;RED.add(im)}}
   /* toppled stools, bent fan, a dead hanging tube */
   wrecked=[];const rec=(o,f)=>{const r=o.rotation.clone(),p=o.position.clone();f(o);wrecked.push([o,r,p,o.rotation.clone(),o.position.clone()])};
   [0,2,5,6].forEach((i,k)=>{const st=G.stools[i];if(st)rec(st,o=>{o.rotation.z=1.45;o.rotation.y=k*1.3;o.position.y=.17})});

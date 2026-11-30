@@ -368,3 +368,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 194 (202611300670): side rooms at night — one small warm pocket of light, near-black corners, shop tubes barely reach in (kitchen, store room, lane, bathroom corridor; Day 2-4 nights). Revert this build if it is too dark.
 - Build 195 (202611300680): objective marker toned down — floor ring thinner/dimmer, yellow triangle smaller/softer (world.js wpTick). Revert if too hard to see.
 - Build 196 (202611300690): Day 4 — red cast removed (lights, fog, smoke pulled toward grey, red screen glow off, Day 5 gets originals back); more blood on walls/floor; paper amulets stuck on every wall and scattered on the floor (day4.js tick, day4_red.js buildRed). Revert if too busy.
+- Build 197 (202611300700): Day 4 amulets/blood cut to about 40% and drawn as 9 instanced meshes (was ~170 separate meshes) — less busy, less lag.
