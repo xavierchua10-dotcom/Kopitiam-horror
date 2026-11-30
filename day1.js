@@ -1,0 +1,321 @@
+/* day1.js — part of the game (installed by game.js, shares one object S with the other parts) */
+export default function install(ZS){
+const {THREE,$,sleep,cv,isLand,scene,M,B,ctex,box,shutter,AABB,bulbSet,tapOff,led,torch,pose,CROWD,atuk,NAMEOF,HOME,QI,QUEUE,QPOS,QROUTE,showCrowd,CCLED,drawBoard,WPS,wpTick,A,setTime,applyLights,flicker,lightsOnNow,lightsOffNow,P,objT,say,it,MAN,DOORBLK,NIGHT,D,setClock,CINE,csleep,cineIn,cineOut,camTo,yawFrom,cineAtuk,sp,shutBlock,tween}=ZS;
+/* props */
+const stT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.translate(64,64);
+  const blob=(cx,cy,rx,ry,n,seed)=>{const p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=1+Math.sin(i*2.3+seed)*.16+Math.cos(i*1.3+seed*2)*.1;p.push([cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r])}
+    x.beginPath();for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(i===0)x.moveTo(mx,my);else x.quadraticCurveTo(a[0],a[1],mx,my)}x.closePath()};
+  x.shadowColor='rgba(40,22,8,.55)';x.shadowBlur=7;
+  blob(-4,2,33,22,13,1);x.fillStyle='rgba(74,44,18,.46)';x.fill();
+  x.shadowBlur=0;blob(-5,2,28,18,13,1);const gr=x.createRadialGradient(-5,2,3,-5,2,30);gr.addColorStop(0,'rgba(54,30,10,.62)');gr.addColorStop(1,'rgba(74,44,18,.22)');x.fillStyle=gr;x.fill();
+  blob(-5,2,28,18,13,1);x.strokeStyle='rgba(38,20,6,.55)';x.lineWidth=1.6;x.stroke();
+  x.fillStyle='rgba(60,34,12,.5)';for(const [dx,dy,r] of[[34,-6,3.2],[40,6,2],[26,18,2.6],[-38,-14,2.4],[-30,22,1.6],[14,-27,2.2],[44,-1,1.2]]){x.beginPath();x.arc(dx,dy,r,0,7);x.fill()}
+  x.strokeStyle='rgba(60,34,12,.4)';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(26,6);x.quadraticCurveTo(36,2,42,6);x.stroke();
+  x.beginPath();x.arc(-6,-4,13,.2,4.8);x.strokeStyle='rgba(30,16,4,.28)';x.lineWidth=1.2;x.stroke();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})();
+const stain=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:stT,transparent:true,opacity:.85,depthWrite:false}));stain.rotation.x=-Math.PI/2;stain.rotation.z=.35;stain.position.set(2.8,.786,-1.8);scene.add(stain);
+const cupsD=[[-3.2,-1.7],[-2.75,-1.95],[-3.0,-1.55]].map(([x,z])=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.09,6),M(0xe4e0d2));m.position.set(x,.83,z);scene.add(m);return m});
+const jar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.2,7),M(0xcfe0e8,{transparent:true,opacity:.42}));jar.position.set(4.2,1.15,.3);scene.add(jar);
+const jarTop=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.02,7),M(0x555a60));jarTop.position.set(4.2,1.26,.3);scene.add(jarTop);
+const noteM=new THREE.Mesh(new THREE.PlaneGeometry(.34,.46),M(0xffffff,{map:ctex(34,46,c=>{c.fillStyle='#e8dfb8';c.fillRect(0,0,34,46);c.fillStyle='#3a3020';for(let y=6;y<44;y+=6)c.fillRect(4,y,26-((y*7)%9),1);c.fillRect(4,3,18,2)}),side:THREE.DoubleSide}));noteM.position.set(-4.96,1.5,-2.2);noteM.rotation.y=Math.PI/2;scene.add(noteM);
+const SUG=(()=>{const g=new THREE.CylinderGeometry(.078,.078,.18,7);g.translate(0,.09,0);const m=new THREE.Mesh(g,M(0xf4efe0));m.position.set(4.2,1.05,.3);m.scale.y=.2;scene.add(m);return m})();
+function day1Props(on){if(on){SUG.scale.y=.2;jarTop.position.set(4.2,1.26,.3);stain.material.opacity=.85}SUG.visible=on;stain.visible=on;cupsD.forEach(m=>m.visible=on);jar.visible=on;jarTop.visible=on;noteM.visible=on}
+day1Props(!NIGHT);
+const refreshObj=()=>objT(CH[Math.min(ci,CH.length-1)].obj);
+const CLK=['7:20 AM','8:05 AM','9:10 AM','10:05 AM'];
+/* ---- chores = automatic close-up mini playthroughs ---- */
+const CH=[
+ {k:'sugar',x:3.1,z:.3,tx:4.2,tz:.3,obj:'Refill the sugar',fn:()=>runChore(0)},
+ {k:'wipe',x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',fn:()=>runChore(1)},
+ {k:'cups',x:-2.0,z:-1.8,tx:-3,tz:-1.8,obj:'Clear the cups',fn:()=>runChore(2)},
+ {k:'kopi',x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Make the kopi',fn:()=>runChore(3)},
+ {k:'serve',x:-2.45,z:1.75,tx:-3,tz:.95,obj:'Serve the kopi',fn:()=>runChore(4)}];
+let ci=0;
+/* more drinks: every customer orders something different, you make it, then walk it over */
+const SERVED=[];
+function drinkCup(col){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.09,8,1,true),M(0xe4e0d2,{side:THREE.DoubleSide}));c.position.y=.045;g.add(c);
+  const l=new THREE.Mesh(new THREE.CylinderGeometry(.054,.046,.075,8),M(col));l.position.y=.044;g.add(l);g.scale.setScalar(1.4);scene.add(g);return g}
+const DRINKS=[
+ {k:'xmak',who:'MAK CIK',col:0xc08a52,name:'teh tarik',mk:'Teh tarik. Pull it high until the foam sits right.',sx:-3,sz:-2.6,px:-2.05,pz:-2.3,cz:-1.8,cx:-3,line:'Adik, teh tarik. Tarik tinggi macam Atuk. Dah makan belum? Hari ni Mak Cik nak balik awal... rasa tak sedap hati.'},
+ {k:'xseng',who:'AH SENG',col:0x7a5030,name:'kopi susu',mk:'Kopi susu. One spoon of condensed milk, stir slowly.',sx:-3,sz:-1.0,px:-2.05,pz:-1.2,cz:-1.8,cx:-3,line:'Boy, kopi susu. One spoon only. You remember or not? Last time you put two, I still never complain.'},
+ {k:'xhas',who:'PAK HASSAN',col:0x2a1608,name:'kopi-O kosong',mk:'Kopi-O kosong. Black, no sugar. Easy.',sx:-1.7,sz:-.5,px:-1.0,pz:-.5,cz:.3,cx:-1.7,line:'Cucu Atuk! Kopi-O kosong. Your Atuk says you can brew it with your eyes closed now. ...That lorry outside again. Brakes sound funny.'},
+ {k:'xmei',who:'MEI LING',col:0x6a4630,name:'Milo ais',mk:'Milo ais. Scoop, stir, ice, a little extra Milo on top.',sx:-1.7,sz:1.1,px:-1.0,pz:1.1,cz:.3,cx:-1.7,line:'You look tired, boy. Not sleeping ah? Eat first, then work. Your mama will scold me if you faint.'},
+ {k:'xraj',who:'RAJ',col:0x2a1a10,name:'kopi-O kurang manis',mk:'Kopi-O kurang manis. Black, a little less sugar.',sx:-3,sz:.4,px:-2.05,pz:.5,cz:1.62,cx:-3,line:'Bro, the usual. Kopi-O kurang manis. Eh, the fan you fixed for me last week, still running good.'}];
+async function mkDrink(d){
+  await camTo(-.95,-5.7,yawFrom(-.95,-5.7,-1.4,-6.4),-.5,1100);
+  KLIQ.material.color.setHex(d.col);KST.material.color.setHex(d.col);KC.position.set(-1.4,.95,-6.36);KC.scale.setScalar(1.4);KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
+  ZS.handAct('reach',3000);A.nz(2.8,700,400,.07,'bandpass');kStream(true,1.1,1.04);
+  await tween(k=>{KLIQ.scale.y=.01+.99*k;kStream(true,1.1,.96+.0875*k)},2500);
+  kStream(false);A.click();await csleep(250);await say(d.mk,2600);
+  KC.visible=false;ZS.handAct('serve',600000)}
+async function svDrink(d){
+  await camTo(d.px,d.pz,yawFrom(d.px,d.pz,d.sx,d.sz),-.1,1000);
+  const cup=drinkCup(d.col);cup.position.set(d.sx+(d.cx-d.sx)*.45,.78,d.sz+(d.cz-d.sz)*.45);cup.visible=false;SERVED.push(cup);
+  ZS.handAct('serve',1);A.tone(2400,1800,.06,.05);await csleep(350);cup.visible=true;await csleep(450);
+  await say(sp(d.who,d.line),Math.max(3000,Math.min(6500,d.line.length*70)))}
+DRINKS.forEach(d=>{const i=CH.length;CH.push({k:d.k+'m',x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Make '+d.name,fn:()=>runChore(i),run:()=>mkDrink(d)});const j=CH.length;CH.push({k:d.k+'s',x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+d.who.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase()),fn:()=>runChore(j),run:()=>svDrink(d)})});
+const KBAG=new THREE.Group();KBAG.visible=false;scene.add(KBAG);box(.15,.22,.08,M(0x5a3a22),0,0,0,KBAG);box(.155,.07,.085,M(0xc8a050),0,.02,0,KBAG);
+async function chStock(){
+  await camTo(-3.45,-5.55,yawFrom(-3.45,-5.55,-3.75,-6.6),-.12,1100);
+  KBAG.visible=true;KBAG.rotation.set(0,0,0);KBAG.position.set(-3.75,1.05,-6.5);await csleep(300);
+  ZS.handAct('reach',2200);A.click();await tween(k=>{KBAG.position.set(-3.75+.19*k,1.05+.33*k,-6.5+.3*k)},700);
+  await say('The last bag of kopi powder.',1900);
+  await say('Taped to the sack, in Atuk\'s writing: "Driver always tired. Give him free kopi."',3800);
+  KBAG.visible=false}
+async function chRefill(){
+  await camTo(-.95,-5.7,yawFrom(-.95,-5.7,-1.4,-6.4),-.35,1100);
+  GRAN.forEach(g=>g.material.color.setHex(0x2a1608));
+  KBAG.visible=true;KBAG.rotation.set(0,0,0);await tween(k=>{KBAG.position.set(-1.1-.3*k,1.2+.3*k,-6.0-.4*k)},500);
+  ZS.handAct('reach',3000);A.nz(2.3,2600,1800,.05,'highpass');
+  const t0=performance.now();let gi=0;
+  await tween(k=>{KBAG.rotation.z=1.0*Math.min(1,k*4);KBAG.position.y=1.5+Math.sin(k*20)*.01;
+    if((performance.now()-t0)/70>gi){const g=GRAN[gi%GRAN.length];g.visible=true;g.userData.t=performance.now();g.userData.x=-1.4+(Math.random()-.5)*.03;gi++}
+    for(const g of GRAN)if(g.visible){const a=(performance.now()-g.userData.t)/260;if(a>=1)g.visible=false;else g.position.set(g.userData.x,1.45-.3*a*a,-6.4)}},2300);
+  GRAN.forEach(g=>{g.visible=false;g.material.color.setHex(0xffffff)});KBAG.visible=false;A.click();
+  await say('Full again. The machine never runs dry, somehow.',2600)}
+{const i=CH.length;CH.push({k:'xstk',x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get kopi powder from the store room',fn:()=>runChore(i),run:chStock});const j=CH.length;CH.push({k:'xrf',x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Refill the kopi machine',fn:()=>runChore(j),run:chRefill})}
+WPS.d1_chores={get x(){return CH[ci].x},get z(){return CH[ci].z},get tx(){return CH[ci].tx},get tz(){return CH[ci].tz},get lab(){return CH[ci].obj},manual:true,r:.6,go:1,get fn(){return CH[ci].fn}};
+const BAG=new THREE.Group();BAG.visible=false;scene.add(BAG);box(.14,.2,.07,M(0xe0d2a8),0,0,0,BAG);box(.15,.05,.075,M(0xb8452e),0,.06,0,BAG);
+const GRAN=[];for(let i=0;i<18;i++){const g=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.012),B(0xffffff));g.visible=false;scene.add(g);GRAN.push(g)}
+const KC=new THREE.Group();KC.position.set(-1.4,.95,-6.36);KC.scale.setScalar(1.4);KC.visible=false;scene.add(KC);
+const KLIQ=(()=>{const g=new THREE.CylinderGeometry(.052,.044,.085,8);g.translate(0,.0425,0);const m=new THREE.Mesh(g,M(0x4a2a14));m.position.y=.003;m.scale.y=.01;KC.add(m);return m})();
+{const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.09,8),M(0xe4e0d2,{transparent:true,opacity:.9}));c.position.y=.045;KC.add(c)}
+box(.035,.035,.1,M(0xb9bec4),-1.4,1.12,-6.42);
+const KST=new THREE.Mesh(new THREE.BoxGeometry(.022,1,.022),B(0x3a2010));KST.visible=false;scene.add(KST);
+function kStream(on,top=1.1,bot=1.0){KST.visible=on;if(on){KST.scale.y=Math.max(.01,top-bot);KST.position.set(-1.4,(top+bot)/2,-6.37)}}
+async function chSugar(){
+  await camTo(3.45,.3,yawFrom(3.45,.3,4.2,.3),-.5,1000);
+  A.click();await tween(k=>{jarTop.position.set(4.2+.28*k,1.26-.2*k,.3+.15*k)},350);
+  BAG.visible=true;await tween(k=>{BAG.position.set(4.12,1.75-.3*k,.3);BAG.rotation.z=1.0*k},650);
+  ZS.handAct('reach',3000);A.nz(2.3,2600,1800,.05,'highpass');
+  const t0=performance.now();let gi=0;
+  await tween(k=>{SUG.scale.y=.2+.8*k;BAG.position.y=1.45+Math.sin(k*20)*.01;
+    if((performance.now()-t0)/70>gi){const g=GRAN[gi%GRAN.length];g.visible=true;g.userData.t=performance.now();g.userData.x=4.2+(Math.random()-.5)*.03;gi++}
+    for(const g of GRAN)if(g.visible){const a=(performance.now()-g.userData.t)/260;if(a>=1){g.visible=false}else g.position.set(g.userData.x,1.4-.2*a*a-.0*a,.3)}},2300);
+  GRAN.forEach(g=>g.visible=false);
+  await tween(k=>{BAG.position.y=1.45+.3*k;BAG.rotation.z=1.0*(1-k)},450);BAG.visible=false;
+  await tween(k=>{jarTop.position.set(4.48-.28*k,1.06+.2*k,.45-.15*k)},350);A.click();
+  await say('The jar was nearly empty. It never runs out, somehow.',2400)}
+async function chWipe(){
+  await Promise.all([camTo(2.8,-1.3,0,-.95,1100),tween(k=>{ZS.EYE.y=1.6-.38*k},1100)]);
+  ZS.handAct('wipe',3800);const t0=performance.now();let nx=0;
+  await tween(k=>{stain.material.opacity=.85*Math.max(0,1-k*1.15);P.yaw=Math.sin(k*20)*.06;if((performance.now()-t0)/430>nx){nx++;A.nz(.3,900,500,.1)}},3500);
+  stain.visible=false;P.yaw=0;await tween(k=>{ZS.EYE.y=1.22+.38*k},500);ZS.EYE.y=1.6;
+  await say('Wipe, wipe. Somebody always spills the teh.',2400)}
+async function chCups(){
+  await camTo(-2.05,-1.8,yawFrom(-2.05,-1.8,-3,-1.8),-.5,1000);
+  for(const m of cupsD){const p0=m.position.clone();ZS.handAct('reach',800);await tween(k=>{m.position.set(p0.x+(-2.25-p0.x)*k,p0.y+.4*k,p0.z+(-1.8-p0.z)*k);m.scale.setScalar(1+.6*k)},520);A.clink();m.visible=false;m.position.copy(p0);m.scale.setScalar(1);await csleep(260)}
+  await say('Three cups. Always the same table.',2400)}
+async function chKopi(){
+  await camTo(-.95,-5.7,yawFrom(-.95,-5.7,-1.4,-6.4),-.5,1100);
+  KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
+  ZS.handAct('reach',3200);A.nz(2.8,700,400,.07,'bandpass');kStream(true,1.1,1.04);
+  await tween(k=>{KLIQ.scale.y=.01+.99*k;kStream(true,1.1,.96+.0875*k)},2800);
+  kStream(false);A.click();await csleep(300);
+  await say('Pour, pull, pour. Kopi-O, less sugar.',2400);
+  KC.visible=false;ZS.handAct('serve',600000)}
+async function chServe(){
+  await camTo(-2.45,1.75,yawFrom(-2.45,1.75,-3,.95),-.3,1000);
+  KC.position.set(-3.0,.78,.95);KC.visible=true;ZS.handAct('serve',1);A.tone(2400,1800,.06,.05);await csleep(500);
+  await camTo(-2.45,1.75,yawFrom(-2.45,1.75,-3,.4),.05,700);
+  await say('"Kopi-O kurang manis, ya?" He nods without looking up.',2800)}
+async function runChore(i){if(ZS.busy||CINE.on||i!==ci)return;ZS.busy=true;A.click();await cineIn();
+  await (CH[i].run||[chSugar,chWipe,chCups,chKopi,chServe][i])();
+  const key=CH[i].k;D[key]=1;if(key!=='kopi'&&key[0]!=='x'){D.n++;setClock(CLK[D.n-1])}if(key==='xrajs')setClock('10:40 AM');if(i===CH.length-1)setClock('11:30 AM');
+  ci++;if(ci>=CH.length){ZS.state='d1_report';objT('Tell Atuk')}else objT(CH[ci].obj);
+  await camTo(P.x,P.z,P.yaw,0,500);ZS.busy=false;await cineOut()}
+it('bath',[-8.25,1.4,2.5],'Check the light',()=>false,bathAct,[]);
+it('note',[-4.9,1.5,-2.2],'Read the note',()=>ZS.state==='d1_lock',noteAct,[noteM]);
+it('atuk',[3.9,1.2,3.5],'Talk to Atuk',()=>false,cineAtuk,[atuk]);
+async function bathAct(){ZS.busy=true;A.click();flicker([.5,1,.35,1],80);await say('Click. The light holds.',1800);A.nz(1.4,3000,2000,.08,'highpass');await say("The tap is running. You didn't turn it on.",2800);A.click();await say('You turn it off.',1800);ZS.state='d1_back';setClock('11:50 AM');objT('Tell Atuk');ZS.busy=false}
+async function noteAct(){ZS.busy=true;A.click();await say("Taped to the wall. Atuk's handwriting.",2300);await say('1. Shutter down by 6.',1900);await say('2. Nobody comes in after dark.',2100);await say('3. Open only when Atuk knocks. Three times.',2700);await say('4. Kopi for everyone. Even the ones you do not see.',3000);ZS.busy=false}
+async function queueIn(){QUEUE.forEach(q=>pose(q,0,'stand'));let left=QUEUE.length;for(let i=0;i<QUEUE.length;i++){(async()=>{const q=QUEUE[i],h=HOME[QI[i]];await sleep(i*1000);let cx=q.position.x,cz=q.position.z;const path=[[-.9+i*.05,4.7],[-.6,2.6],...QROUTE[i],[h[0],h[1]]];for(const [tx,tz] of path){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz),x0=cx,z0=cz;if(L<.01)continue;const ry=q.rotation.y,ty=Math.atan2(-dx,-dz),dy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;await tween(k=>{q.position.set(x0+dx*k,0,z0+dz*k);q.rotation.y=ry+dy*Math.min(1,k*5);pose(q,performance.now()/170,'walk')},L/1.8*1000);cx=tx;cz=tz}
+    q.rotation.y=h[2];pose(q,0,'sit');if(--left===0)D.crowd=true})()}}
+async function atukLeave(){D.walking=true;const path=[[1.0,3.6],[.9,5],[5.8,13.2],[6.1,16]];let cx=atuk.position.x,cz=atuk.position.z;
+  for(const [tx,tz] of path){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz);atuk.rotation.y=Math.atan2(-dx,-dz);const x0=cx,z0=cz;await tween(k=>{atuk.position.set(x0+dx*k,0,z0+dz*k);pose(atuk,performance.now()/170,'walk')},L/2.2*1000);cx=tx;cz=tz}
+  atuk.visible=false;pose(atuk,0,'stand');D.walking=false}
+async function atukAct(){ZS.busy=true;A.click();
+  if(ZS.state==='d1_greet'){await say(sp('ATUK','Eh, late ah today. Customers all waiting outside.'),2800);await say(sp('ATUK','Kopi ready. But the tables nobody wipe. Go go.'),2900);ZS.state='d1_chores';setClock('7:10 AM');refreshObj();ZS.busy=false;return}
+  if(ZS.state==='d1_report'){SERVED.forEach(c=>c.visible=false);await say(sp('ATUK','Okay lah, not bad. Sit, eat roti bakar first.'),2800);await say(sp('ATUK','Eh, bathroom light kelip-kelip again. Go see.'),2800);ZS.state='d1_bath';setClock('11:40 AM');objT('Check the bathroom light');ZS.busy=false;return}
+  if(ZS.state==='d1_back'){await say(sp('ATUK','Fixed? Good boy.'),2200);await say(sp('ATUK','Now sit. Let Atuk look at the customers a while.'),2800);await toEvening();return}
+  if(ZS.state==='d1_rule'){await d1Evening();return}}
+async function toEvening(){ZS.busy=true;await say('The day goes by. Kopi, toast, the same faces.',2200);
+  $('fade').style.transition='opacity 1.4s';$('fade').style.opacity=1;await sleep(1600);
+  showCrowd(true);atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;
+  setTime('dusk');setClock('5:40 PM');P.x=.6;P.z=2.3;P.yaw=-2.14;P.pitch=0;P.tx=null;
+  const dc=$('dcard');dc.innerHTML='EVENING<small>5:40 PM</small>';dc.style.opacity=1;await sleep(1800);dc.style.opacity=0;
+  $('fade').style.opacity=0;ZS.state='d1_rule';objT('Talk to Atuk');ZS.busy=false}
+/* ---- Day 1 evening: the hints, the blackout (the crash, unseen), the fuse box, the customers leave ---- */
+/* ---- Day 1, just before the blackout: a lorry rumbles past, Pak Hassan steps out to look, it turns away down the road ---- */
+let LORRY=null;
+function lorryMesh(){if(LORRY)return LORRY;const T=THREE,L=new T.Group(),lm=c=>new T.MeshLambertMaterial({color:c}),bm=c=>new T.MeshBasicMaterial({color:c,fog:false});
+  const add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);L.add(o);return o};
+  add(new T.BoxGeometry(6,2.6,2.4),lm(0xb8b4aa),1.2,2.0,0);add(new T.BoxGeometry(6.02,.3,2.42),lm(0x9a2a24),1.2,1.1,0);
+  add(new T.BoxGeometry(2,2.1,2.3),lm(0xc8321e),-2.8,1.85,0);add(new T.BoxGeometry(.05,.9,1.8),lm(0x1a2230),-3.8,2.3,0);add(new T.BoxGeometry(8,.35,2),lm(0x222226),0,.65,0);
+  const wg=new T.CylinderGeometry(.55,.55,.35,10),wmat=lm(0x111113);
+  for(const x of[-3,.2,2.6])for(const z of[-1.15,1.15]){const w=add(wg,wmat,x,.55,z);w.rotation.x=Math.PI/2}
+  L.userData.tl=[];
+  for(const z of[-.8,.8]){add(new T.SphereGeometry(.16,6,5),bm(0xfff3c0),-3.85,1.2,z);L.userData.tl.push(add(new T.SphereGeometry(.15,6,5),bm(0x4a0e08),4.25,1.1,z))}
+  L.visible=false;scene.add(L);LORRY=L;return L}
+async function d1Lorry(){
+  const p0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch},L=lorryMesh(),C=CROWD,PH=C[3],hm=HOME[3];
+  const walkTo=async(q,pts)=>{let cx=q.position.x,cz=q.position.z;for(const [tx,tz] of pts){const dx=tx-cx,dz=tz-cz,D=Math.hypot(dx,dz);if(D<.01)continue;const x0=cx,z0=cz,ry=q.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
+    await tween(k=>{q.position.set(x0+dx*k,0,z0+dz*k);q.rotation.y=ry+dyy*Math.min(1,k*5);pose(q,performance.now()/220,'walk')},D/1.25*1000);cx=tx;cz=tz}pose(q,0,'stand')};
+  /* a horn cuts Atuk off mid-sentence; the lorry thunders past */
+  L.rotation.set(0,0,0);L.position.set(26,0,10.8);L.visible=true;L.userData.tl.forEach(m=>m.material.color.setHex(0x4a0e08));
+  A.tone(196,190,.55,.2,'sawtooth');A.tone(247,240,.55,.15,'square');
+  setTimeout(()=>{A.tone(196,190,.5,.2,'sawtooth');A.tone(247,240,.5,.15,'square')},750);
+  /* the real recorded lorry: starts 3 s in so its loudest moment lands as it passes the shop */
+  try{if(ZS.G.SFX&&ZS.G.SFX.has('truck_pass'))ZS.G.SFX.play('truck_pass',{g:.9,off:3,wet:.15});else A.nz(8,120,55,.2,'lowpass',.8)}catch(_){A.nz(8,120,55,.2,'lowpass',.8)}
+  A.tone(66,46,7,.05,'sawtooth');
+  const run=(async()=>{await tween(k=>{L.position.x=26-30*k},3800);
+    L.userData.tl.forEach(m=>m.material.color.setHex(0xff2a1a));try{ZS.G.SFX&&ZS.G.SFX.play('screech_drag',{g:.18,lp:2600,rate:1.5})}catch(_){}
+    await tween(k=>{L.position.x=-4-32*k;const t=Math.max(0,(k-.72)/.28);L.rotation.y=t*.9;L.position.z=10.8+t*3},14000);
+    L.visible=false})();
+  C.forEach(c=>{if(c!==PH)c.rotation.y=yawFrom(c.position.x,c.position.z,2,9.5)});PH.rotation.y=yawFrom(PH.position.x,PH.position.z,2,9.5);
+  /* you turn round, then step back toward the front to peek out */
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,1.5,9.5),.0,700);
+  await camTo(1.0,3.4,yawFrom(1.0,3.4,-1.5,9.8),.0,1300);
+  await say(sp('AH SENG','Aiyo, that lorry drive so fast.'),2200,C[0]);
+  await say(sp('MEI LING',"Later crash into somebody's shop, how?"),2400,C[4]);
+  /* behind you, Pak Hassan gets up and walks out, the way the customers do at closing */
+  await camTo(1.0,3.4,yawFrom(1.0,3.4,-1.7,-.5),.0,800);
+  const out=walkTo(PH,[[-.7,-.5],[-.6,2.6],[-.9,4.9]]);
+  await csleep(2600);await camTo(1.0,3.4,yawFrom(1.0,3.4,-.7,3.4),.0,500);
+  await out;PH.rotation.y=yawFrom(-.9,4.9,-12,10);
+  await camTo(.9,4.2,yawFrom(.9,4.2,-11,9.6),.04,1000);
+  await say(sp('PAK HASSAN',"Brakes sound funny again... eh, he is turning away already."),3400,PH);
+  await run;
+  await say(sp('RAJ','Phew. For one second I thought it will really crash in.'),3000,C[2]);
+  /* he walks back to his seat while you turn back to Atuk */
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,-1.7,-.5),.0,700);
+  await walkTo(PH,[[-.6,2.6],[-.7,-.5],[hm[0],hm[1]]]);PH.position.set(hm[0],0,hm[1]);PH.rotation.y=hm[2];pose(PH,0,'sit');
+  C.forEach((c,i)=>{c.rotation.y=HOME[i][2]});
+  await camTo(p0.x,p0.z,p0.yaw,p0.pitch,900)}
+async function d1Evening(){
+  await say(sp('ATUK','Still full house, hah. Nobody want go home today.'),2800);
+  await say(sp('YOU','It is nearly six, Atuk. Should I tell them we are closing?'),3000);
+  await say(sp('ATUK','Let them sit. Customers are customers.'),2400);
+  await say(sp('ATUK','See? The kopi still hot. Since mor--'),1700);
+  await d1Lorry();
+  await say(sp('ATUK','...Since morning, never cold.'),2400);
+  await say(sp('YOU','Atuk... what did we do before we opened today?'),2800);
+  await say(sp('ATUK','Hm? ...Cucu. Atuk want to tell you one thing. Whatever happen later, you must not--'),3600);
+  A.tone(190,184,1.1,.04,'sawtooth');await sleep(900);A.tone(190,184,1.6,.05,'sawtooth');await sleep(1000);
+  await d1Blackout()}
+async function d1Blackout(){
+  lightsOffNow();torch.intensity=12;
+  A.rumble();A.tone(46,36,1.8,.32,'sine');try{ZS.G.SFX&&ZS.G.SFX.play&&ZS.G.SFX.play('drone_doom',{g:.5})}catch(_){}
+  CROWD.forEach((c,i)=>{const n=CROWD[(i+1)%CROWD.length];c.rotation.y=Math.atan2(-(n.position.x-c.position.x),-(n.position.z-c.position.z))});
+  await sleep(900);
+  {const y0=P.yaw,ty=yawFrom(P.x,P.z,-2.4,-.5),dy=((ty-y0+Math.PI*3)%(Math.PI*2))-Math.PI;await tween(k=>{P.yaw=y0+dy*(k*k*(3-2*k))},1100)}
+  await say(sp('YOU','Damn... what happened?'),2000);
+  await sleep(600);
+  await say('The whole shop is dark. Nobody screams.',2600);
+  await say('They are all staring at each other.',2600);
+  await say(sp('YOU','Atuk...?'),1500);
+  {const y0=P.yaw,p0=P.pitch,ty=yawFrom(P.x,P.z,-4.9,.5),dy=((ty-y0+Math.PI*3)%(Math.PI*2))-Math.PI;tween(k=>{const e=k*k*(3-2*k);P.yaw=y0+dy*e;P.pitch=p0+(.06-p0)*e},1300)}
+  await say(sp('ATUK','Power cut, cucu. Go check the fuse box. Same place.'),3200);
+  ZS.state='d1_fuse';setClock('5:48 PM');objT('Check the fuse box');ZS.busy=false}
+async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn();
+  torch.intensity=9;
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,-4.9,.5),.04,700);
+  await camTo(-4.15,.5,yawFrom(-4.15,.5,-4.9,.5),-.1,1500);A.click();
+  await say('The breaker is warm to the touch.',2000);ZS.handAct('reach',900);await csleep(500);A.click();
+  try{led.material=led.material.clone();led.material.color.setHex(0x3cff5a)}catch(_){}await csleep(350);
+  torch.intensity=0;await lightsOnNow();setClock('5:55 PM');
+  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,-2.3,-.3),.02,1200);
+  await say('The lights are back.',1600);
+  await crowdWake();
+  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,atuk.position.x,atuk.position.z),.02,900);
+  await say(sp('ATUK','Okay. Shop tutup now. Tonight, if anybody knock our door...'),3200);
+  await say(sp('ATUK',"Don't open. Don't care who. Don't care what they say."),3200);
+  await say(sp('ATUK','Only three knock. Same like this morning. That one is us. Faham?'),3400);
+  await say(sp('YOU','Faham, Atuk.'),1800);
+  await say(sp('ATUK','Good. Atuk balik dulu. Before you lock: mop the floor, clear the cups, rubbish go out the back.'),3800);
+  if(ZS.G.closeInit){ZS.state='d1_close';ZS.G.closeInit()}else{ZS.state='d1_lock';objT('Lock up');setClock('6:00 PM')}
+  ZS.busy=false;atukLeave();await cineOut()}
+async function crowdWake(){
+  await sleep(1500);
+  const LINES={'AH SENG':'Eh... dah pukul berapa?','MAK CIK':'Dah lewat... anak saya tunggu.','RAJ':'Bos... kopi saya belum habis.','PAK HASSAN':'Muka surat tujuh... belum sempat.','MEI LING':'Saya kena balik. Hari jadi anak saya.'};
+  const walks=[];
+  const walk=async(q,i)=>{const path=[...QROUTE[i].slice().reverse(),[-.6,2.6],[-.9+i*.05,4.7],[-1.1,8.5]];let cx=q.position.x,cz=q.position.z;
+    for(const [tx,tz] of path){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz);if(L<.01)continue;const x0=cx,z0=cz,ry=q.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
+      await tween(k=>{q.position.set(x0+dx*k,0,z0+dz*k);q.rotation.y=ry+dyy*Math.min(1,k*5);pose(q,performance.now()/220,'walk')},L/1.25*1000);cx=tx;cz=tz}
+    q.visible=false;pose(q,0,'stand')};
+  for(let i=0;i<QUEUE.length;i++){const q=QUEUE[i];pose(q,0,'stand');const ln=LINES[NAMEOF.get(q)];if(ln)await say(ln,2300,q);walks.push(walk(q,i));await sleep(500)}
+  atuk.visible=true;await say(sp('ATUK>ALL','Hati-hati balik, ya.'),2300);
+  await sleep(700)}
+async function d1Knock(){ZS.busy=true;ZS.state='d1_knock';await cineIn();
+  await camTo(.3,4.6,0,.04,1800);
+  ZS.handAct('knock',2300);for(let i=0;i<3;i++){A.knock();await sleep(650)}
+  await say(sp('ATUK','Siapa tu?'),1700);await say(sp('YOU',"Atuk, it's me."),1800);
+  const q=QUEUE[0],qy=q.rotation.y,qx=q.position.x,qz=q.position.z;await tween(k=>{q.rotation.y=qy+((Math.atan2(-(.3-qx),-(4.6-qz))-qy+Math.PI*3)%(Math.PI*2)-Math.PI)*k},350);
+  await camTo(-.3,4.7,Math.atan2(-(qx+.3),-(qz-4.7)),.05,850);
+  await say('"Boss, belum buka lagi ke?"',2300,q);q.rotation.y=qy;
+  await camTo(.3,4.6,0,.04,850);
+  await say(sp('ATUK','Three knock. Always three knock. That means is us.'),3000);await say(sp('ATUK',"Anybody else knock, don't open. Okay, I open now. Customers waiting."),3400);
+  ZS.handAct('lift',1900);A.scrape();shutBlock(false);atuk.visible=true;await tween(k=>{shutter.position.y=1.2+2.4*k},1900);
+  await camTo(P.x,P.z,0,.03,500);
+  ZS.state='d1_greet';setClock('7:02 AM');objT('Go inside');queueIn();await say('Warm air. Toast. The queue shuffles in behind you.',2600);
+  await cineOut();ZS.busy=false}
+/* ---- wake-up opening: alarm, blinking, snooze, grab the clock ---- */
+box(.5,.5,.4,M(0x5a3a28),14.4,.25,15.85);AABB.push([14.15,14.65,15.65,16.05]);
+const ckc=document.createElement('canvas');ckc.width=ckc.height=128;const ckx=ckc.getContext('2d'),ckT=new THREE.CanvasTexture(ckc);ckT.colorSpace=THREE.SRGBColorSpace;
+function drawClock(h,m){const c=ckx;c.clearRect(0,0,128,128);c.fillStyle='#f3efe2';c.beginPath();c.arc(64,64,62,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=4;c.stroke();c.fillStyle='#222';
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;c.fillRect(64+Math.sin(a)*52-3,64-Math.cos(a)*52-3,6,6)}
+  const hand=(a,l,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(64,64);c.lineTo(64+Math.sin(a)*l,64-Math.cos(a)*l);c.stroke()};
+  hand((h%12+m/60)*Math.PI/6,30,7,'#222');hand(m*Math.PI/30,46,4.5,'#222');hand(Math.PI*.9,40,2,'#c4352a');c.fillStyle='#222';c.beginPath();c.arc(64,64,5,0,7);c.fill();ckT.needsUpdate=true}
+drawClock(6,30);
+const ALK=new THREE.Group();ALK.position.set(14.4,.6,15.85);scene.add(ALK);
+{const bd=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.07,16),M(0xc23b2e));bd.rotation.x=Math.PI/2;ALK.add(bd);
+ const fc=new THREE.Mesh(new THREE.CircleGeometry(.082,20),new THREE.MeshBasicMaterial({map:ckT}));fc.position.z=.037;ALK.add(fc);
+ for(const dx of[-.06,.06]){const bl=new THREE.Mesh(new THREE.SphereGeometry(.036,8,6),M(0xd8d8d8));bl.position.set(dx,.098,0);bl.scale.y=.7;ALK.add(bl)}
+ for(const dx of[-.06,.06]){const ft=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.04,5),M(0x333333));ft.position.set(dx,-.1,0);ALK.add(ft)}}
+let alarmTI=0,rattleTI=0;
+function startAlarm(){stopAlarm();let k=0;const ring=()=>{for(let i=0;i<4;i++)setTimeout(()=>{A.tone(2300,2300,.07,.14,'square')},i*160)};ring();alarmTI=setInterval(ring,1100);
+  rattleTI=setInterval(()=>{k++;ALK.rotation.z=Math.sin(k*2.4)*.07;ALK.position.y=.6+(k%2?.004:0)},33)}
+function stopAlarm(){clearInterval(alarmTI);clearInterval(rattleTI);alarmTI=rattleTI=0;ALK.rotation.z=0;ALK.position.y=.6}
+const lidT=$('lidT'),lidB=$('lidB');
+async function lids(open,ms){const h=(1-open)*50;for(const l of[lidT,lidB]){l.style.transition='height '+ms+'ms ease';l.style.height=h+'%';l.classList.toggle('soft',open>0&&open<1)}await sleep(ms)}
+async function wakeUp(){
+  CINE.noclip=true;ZS.EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;
+  lids(0,0);cv.style.filter='blur(8px)';await cineIn();
+  $('fade').style.transition='opacity 1.2s';$('fade').style.opacity=0;startAlarm();await sleep(1800);
+  await lids(.16,520);await sleep(260);await lids(0,240);await sleep(380);await lids(.5,620);await sleep(160);await lids(0,200);await sleep(300);
+  cv.style.transition='filter 1.4s';cv.style.filter='blur(0px)';await lids(1,900);
+  await say(sp('YOU','Mmm... what is that noise...'),2000);
+  await camTo(14.5,17.0,0,-.02,1100);
+  await say(sp('YOU','Five more minutes...'),1600);
+  ZS.handAct('knock',900);await sleep(480);A.click();stopAlarm();ALK.position.z=15.82;await sleep(300);ALK.position.z=15.85;await sleep(700);
+  await lids(0,650);setClock('6:55 AM');drawClock(6,55);await sleep(1600);
+  await lids(.3,500);await lids(0,160);await lids(1,700);
+  ZS.handAct('reach',2300);const p0=ALK.position.clone();await tween(k=>{ALK.position.set(p0.x+(14.5-p0.x)*k,p0.y+(.62-p0.y)*k,p0.z+(16.45-p0.z)*k);ALK.scale.setScalar(1+.4*k)},800);
+  await say(sp('YOU','6:55?!'),1500);await say(sp('YOU',"Atuk opens at seven... I'm late!"),2400);
+  await tween(k=>{ALK.position.set(14.5+(p0.x-14.5)*k,.62+(p0.y-.62)*k,16.45+(p0.z-16.45)*k);ALK.scale.setScalar(1.4-.4*k)},500);
+  await Promise.all([tween(k=>{ZS.EYE.y=.62+(1.6-.62)*k},1300),camTo(13.1,18.2,Math.PI,0,1300)]);
+  ZS.EYE.y=1.6;CINE.noclip=false;await cineOut();cv.style.transition='';cv.style.filter=''}
+async function beginDay1(){
+  setTime('day');ZS.lightsOn=true;applyLights(1);objT('');bulbSet(1);tapOff();ci=0;KC.visible=false;setClock('6:30 AM');
+  shutter.position.y=1.2;shutBlock(true);showCrowd(false);D.crowd=false;QUEUE.forEach((q,i)=>{q.visible=true;q.position.set(QPOS[i][0],0,QPOS[i][1]);q.rotation.y=QPOS[i][2];pose(q,0,'stand')});drawBoard(1);day1Props(true);
+  P.x=13;P.z=17.4;P.yaw=Math.PI/2;P.pitch=0;P.tx=null;
+  window.__doorG.rotation.y=0;if(AABB.indexOf(DOORBLK)<0)AABB.push(DOORBLK);
+  ZS.state='d1_intro';await ZS.dayCard(1,'6:30 AM',2800);
+  if(/[?&]skipwake/.test(location.search)){setClock('6:55 AM');$('fade').style.transition='opacity 1.6s';$('fade').style.opacity=0;P.x=13.1;P.z=18.2;P.yaw=Math.PI}else await wakeUp();
+  ZS.state='d1_go';objT('Go to the kopitiam');$('hint').textContent=isLand()?'Left thumb: move · Right thumb: look':'Tap the floor to walk · drag to look';$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),8000);
+  setTimeout(()=>{if(ZS.state==='d1_go')say("Atuk's bed is empty. He always opens the shop early.",3200)},1500)}
+const CHAT=[["Petrol naik lagi, you tau?","Semalam punya bola, tak tengok ke?"],["Roti bakar sini memang best.","Dulu satu roti bakar, lima puluh sen je."],["Panas betul hari ni.","Kopi sini sama macam dulu-dulu."],["Adik, rajin betul. Seorang je jaga ke?","Kopi sini sama macam dulu."],["Boss, cepat sikit boleh? Nak pergi kerja.","Eh, gula habis ke?"]];
+const CHATST=['d1_greet','d1_chores','d1_report','d1_bath','d1_back'];
+let chatT=4,ambT=1;
+function revealCrowd(){if(D.crowd)return;D.crowd=true;CROWD.forEach(c=>c.visible=true)}
+function d1tick(dt){
+  for(const f of ZS.G.tick)f(dt);ZS.doorTick();
+  CCLED.visible=Math.sin(performance.now()/420)>-.2;
+  if(ZS.state==='d1_bath'&&!CINE.on){const t=performance.now()/1000;bulbSet(Math.sin(t*23)+Math.sin(t*37)>1.3?.15:.85)}
+  {const w=WPS[ZS.state];if(w&&w.manual)MAN.pos.set(w.tx,1.1,w.tz);else if(w&&w.fn&&!ZS.busy&&!CINE.on&&Math.hypot(P.x-w.x,P.z-w.z)<w.r)w.fn()}
+  wpTick();
+  if(CHATST.includes(ZS.state)){chatT-=dt;
+    if(chatT<0&&!ZS.busy&&!$('sub').classList.contains('on')){let bi=-1,bd2=2.6;CROWD.forEach((c,i)=>{const d=Math.hypot(c.position.x-P.x,c.position.z-P.z);if(d<bd2){bd2=d;bi=i}});if(bi>=0){chatT=8+Math.random()*6;say('"'+CHAT[bi][Math.random()*2|0]+'"',2600,CROWD[bi])}}
+    ambT-=dt;if(ambT<0){ambT=1+Math.random()*1.8;const v=P.z<4?1:.25;A.nz(.4,300+Math.random()*300,600+Math.random()*400,.03*v,'bandpass',1.2);if(Math.random()<.4)A.tone(2400,1800,.06,.025*v)}}}
+Object.assign(ZS,{stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
+}

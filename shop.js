@@ -1,0 +1,96 @@
+/* shop.js — part of the game (installed by game.js, shares one object S with the other parts) */
+export default function install(ZS){
+const {THREE,scene,camera,M,B,ctex,box,wall}=ZS;
+/* ---------- room: x -5..5, z -4..4, height 3 ---------- */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(10,8),M(0xffffff,{map:ctex(16,16,c=>{c.fillStyle='#5b5b61';c.fillRect(0,0,16,16);c.fillStyle='#3b3b41';c.fillRect(0,0,8,8);c.fillRect(8,8,8,8)},10,8)}));
+floor.rotation.x=-Math.PI/2;scene.add(floor);
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(10,8),M(0x2a2d3a));ceil.rotation.x=Math.PI/2;ceil.position.y=3;scene.add(ceil);
+wall(6,3,-5,1.5,-1,Math.PI/2);wall(1,3,-5,1.5,3.5,Math.PI/2);wall(1,.6,-5,2.7,2.5,Math.PI/2);wall(8,3,5,1.5,0,-Math.PI/2);
+wall(3.8,3,-3.1,1.5,-4,0);wall(2.1,3,2.25,1.5,-4,0);wall(.7,3,4.65,1.5,-4,0);wall(1,.6,3.8,2.7,-4,0);wall(2.4,1,0,.5,-4,0);wall(2.4,1,0,2.5,-4,0);
+wall(3,3,-3.5,1.5,4,Math.PI);wall(3,3,3.5,1.5,4,Math.PI);wall(4,.6,0,2.7,4,Math.PI);
+const ledge=box(2.6,.06,.5,M(0x5a4a30),0,1.0,-3.8);
+const shutter=new THREE.Mesh(new THREE.PlaneGeometry(4,2.4),M(0xffffff,{map:ctex(8,16,c=>{c.fillStyle='#6a6e74';c.fillRect(0,0,8,16);c.fillStyle='#4b4f55';for(let y=0;y<16;y+=3)c.fillRect(0,y,8,1)},1,6),side:THREE.DoubleSide}));
+shutter.position.set(0,3.6,3.96);shutter.rotation.y=Math.PI;scene.add(shutter);
+/* menu board + clock */
+const menu=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.1),M(0xffffff,{map:ctex(64,80,c=>{c.fillStyle='#1a1a15';c.fillRect(0,0,64,80);c.fillStyle='#e8c35a';c.font='bold 9px monospace';c.fillText('KOPI  2.20',6,16);c.fillText('TEH   2.00',6,30);c.fillText('MILO  2.80',6,44);c.fillText('ROTI BAKAR',6,58);c.fillText('3.50',6,70)})}));menu.position.set(2.0,1.9,-3.97);scene.add(menu);
+const clock=new THREE.Mesh(new THREE.CircleGeometry(.24,20),new THREE.MeshBasicMaterial({map:ctex(64,64,c=>{c.fillStyle='#f3efe2';c.beginPath();c.arc(32,32,30,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=3;c.stroke();c.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;c.fillRect(32+Math.sin(a)*24-1.4,32-Math.cos(a)*24-1.4,2.8,2.8)}})}));clock.position.set(-3.2,2.3,-3.96);scene.add(clock);
+{const gp=new THREE.Group();gp.position.set(-3.2,2.3,-3.95);gp.name='shopClock';scene.add(gp);
+ const hh=new THREE.Group(),mh=new THREE.Group();gp.add(hh,mh);box(.028,.11,.008,B(0x111111),0,.05,0,hh);box(.016,.17,.008,B(0x111111),0,.08,0,mh);box(.04,.04,.01,B(0x111111),0,0,0,gp);
+ gp.userData={hh,mh}}
+/* tables + stools */
+const TABLES=[[-3,-1.8],[-3,1.2],[2.8,-1.8],[-1.7,0.3]],AABB=[];
+const stools=[];
+const tm=M(0x6b5a3a),lm=M(0x3a301f),sm=M(0x8a2f2f);
+for(const [x,z] of TABLES){box(1.2,.06,.8,tm,x,.75,z);for(const dx of[-.52,.52])for(const dz of[-.32,.32])box(.06,.75,.06,lm,x+dx,.37,z+dz);
+  for(const dz of[-.8,.8]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.2,.17,.45,6),sm);s.position.set(x,.23,z+dz);scene.add(s);stools.push(s)}
+  AABB.push([x-.65,x+.65,z-.45,z+.45])}
+const seat=stools[5]; /* table 3, south stool: z -1.0 */
+box(1.0,1.0,3.0,M(0x4a3d27),4.2,.5,.5);box(1.04,.06,3.04,M(0x7a6745),4.2,1.02,.5);AABB.push([3.65,4.75,-1.05,2.05]);
+/* ---------- kitchen, hall, bathroom ---------- */
+function flo(x0,x1,z0,z1,ca,cb){const t=ctex(16,16,c=>{c.fillStyle=ca;c.fillRect(0,0,16,16);c.fillStyle=cb;c.fillRect(0,0,8,8);c.fillRect(8,8,8,8)},(x1-x0)*2,(z1-z0)*2);const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),M(0xffffff,{map:t}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,0,(z0+z1)/2);scene.add(m);
+  const c=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),M(0x2a2d3a));c.rotation.x=Math.PI/2;c.position.set((x0+x1)/2,3,(z0+z1)/2);scene.add(c)}
+const steel=M(0x9aa0a6),dsteel=M(0x6b7075);
+/* kitchen: x -2.5..5, z -7..-4 */
+flo(-2.5,5,-7,-4,'#8a928c','#6d7570');wall(7.5,3,1.25,1.5,-7,0);wall(3,3,-2.5,1.5,-5.5,Math.PI/2);wall(3,3,5,1.5,-5.5,-Math.PI/2);
+box(4.4,.9,.6,dsteel,-.2,.45,-6.65);box(4.5,.05,.65,steel,-.2,.92,-6.65);
+{const u=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.55,6),M(0xb9bec4));u.position.set(-1.4,1.22,-6.65);scene.add(u);const k=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.2,6),M(0x7a7f85));k.position.set(.3,1.05,-6.65);scene.add(k)}
+box(1.2,.9,.6,M(0x3a3d42),3.2,.45,-6.65);for(const x of[2.9,3.5]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.02,8),M(0x111214));b.position.set(x,.92,-6.65);scene.add(b)}
+box(.9,.9,.6,dsteel,4.5,.45,-6.65);box(.7,.04,.4,M(0x0e1113),4.5,.93,-6.65);box(.04,.3,.04,steel,4.5,1.08,-6.9);
+box(1.4,.06,.7,steel,.8,.9,-5.1);for(const dx of[-.62,.62])for(const dz of[-.28,.28])box(.05,.9,.05,dsteel,.8+dx,.45,-5.1+dz);
+box(1.6,.05,.3,M(0x5a4a30),-1.2,1.9,-6.85);box(1.6,.05,.3,M(0x5a4a30),-1.2,2.35,-6.85);
+AABB.push([-2.4,2.0,-7,-6.3],[2.6,3.8,-7,-6.3],[4.05,4.95,-7,-6.3],[.05,1.55,-5.5,-4.7]);
+/* hall: x -7..-5, z 2..3 */
+flo(-7,-5,2,3,'#6a6a70','#55555b');wall(2,3,-6,1.5,2,0);wall(2,3,-6,1.5,3,Math.PI);
+/* bathroom: x -9.5..-7, z 1..4 */
+flo(-9.5,-7,1,4,'#cfd8dc','#aeb8bd');wall(3,3,-9.5,1.5,2.5,Math.PI/2);wall(2.5,3,-8.25,1.5,1,0);wall(2.5,3,-8.25,1.5,3.97,Math.PI);wall(1,3,-7,1.5,1.5,-Math.PI/2);wall(1,3,-7,1.5,3.5,-Math.PI/2);wall(1,.6,-7,2.7,2.5,-Math.PI/2);
+const por=M(0xdfe4e6);
+box(.4,.4,.55,por,-9.1,.2,1.35);box(.4,.55,.2,por,-9.1,.68,1.1);
+box(.5,.15,.4,por,-7.7,.85,1.25);box(.15,.8,.15,por,-7.7,.4,1.25);
+box(.68,.88,.02,M(0x444a4f),-7.7,1.65,1.02);{const mr=new THREE.Mesh(new THREE.PlaneGeometry(.6,.8),B(0x182126));mr.position.set(-7.7,1.65,1.035);scene.add(mr)}
+box(.05,1.9,1.1,M(0x8a9aa2),-8.5,.95,1.55);
+AABB.push([-9.45,-8.75,1,1.7],[-8.55,-8.45,1,2.1],[-8.0,-7.4,1,1.5]);
+const bulbM=B(0xfff0c0,{fog:false}),BULB=new THREE.Group();BULB.position.set(-8.25,2.98,2.5);scene.add(BULB);
+{box(.012,.62,.012,M(0x222222),0,-.31,0,BULB);const bb=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),bulbM);bb.position.y=-.68;BULB.add(bb);box(.2,.02,.2,M(0x888888),0,-.005,0,BULB)}
+const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,240,190,.95)');g.addColorStop(.35,'rgba(255,230,160,.35)');g.addColorStop(1,'rgba(255,230,160,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));sp.scale.set(1.1,1.1,1);sp.position.y=-.68;BULB.add(sp);return sp})();
+function bulbSet(f){GLOW.material.opacity=f;bulbM.color.setRGB(1*f+.06*(1-f),.94*f+.06*(1-f),.75*f+.06*(1-f))}
+const tapM=M(0xb8c0c4);box(.04,.04,.16,tapM,-7.7,1.2,1.14);box(.05,.28,.05,tapM,-7.7,1.065,1.08);box(.12,.025,.025,tapM,-7.7,1.24,1.08);
+const STREAM=new THREE.Mesh(new THREE.BoxGeometry(.03,.26,.03),B(0xa8dcf0,{transparent:true,opacity:.75,fog:false}));STREAM.position.set(-7.7,1.06,1.21);STREAM.visible=false;scene.add(STREAM);
+let tapTI=0,tapN=null;
+/* running water: a steady soft band of sound plus little drips, not hissing bursts */
+function tapSnd(on){if(!ZS.ac||!ZS.A.nb)return;
+  if(on&&!tapN){
+    if(ZS.G.SFX&&ZS.G.SFX.has('loop_rain'))tapN=ZS.G.SFX.loop('loop_rain',{g:.55,lp:2800,hp:350,rate:1.1,fade:.3});
+    else{const s=ZS.ac.createBufferSource();s.buffer=ZS.A.nb;s.loop=true;const hp=ZS.ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=600;const lp=ZS.ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;const g=ZS.ac.createGain();g.gain.value=0;s.connect(hp);hp.connect(lp);lp.connect(g);g.connect(ZS.master);s.start();g.gain.setTargetAtTime(.04,ZS.ac.currentTime,.2);tapN={stop(){g.gain.setTargetAtTime(0,ZS.ac.currentTime,.1);setTimeout(()=>{try{s.stop()}catch(e){}},600)}}}}
+  else if(!on&&tapN){const n=tapN;tapN=null;n.stop(.25)}}
+function tapOn(){tapOff();tapSnd(true);tapTI=setInterval(()=>{if(ZS.G.SFX&&ZS.G.SFX.has('tap_drip')&&Math.random()<.06)ZS.G.SFX.play('tap_drip',{g:.5,wet:.3});else if(Math.random()<.5)ZS.A.tone(1500+Math.random()*1300,900+Math.random()*500,.06,.012,'sine');STREAM.scale.y=.85+Math.random()*.3},300);STREAM.visible=true}
+function tapOff(){clearInterval(tapTI);tapTI=0;tapSnd(false);STREAM.visible=false}
+
+const radio=new THREE.Group();radio.position.set(4.15,1.05,-.2);scene.add(radio);
+box(.3,.2,.5,M(0x6b4a2b),0,.1,0,radio);box(.02,.14,.28,M(0x111111),-.16,.1,0,radio);box(.02,.04,.1,B(0xe8b44a),-.16,.17,.2,radio);box(.02,.3,.02,M(0x999999),.1,.3,-.2,radio);
+const register=box(.4,.28,.34,M(0x3b3f45),4.2,1.19,1.3);
+/* fuse box */
+const fuse=new THREE.Group();fuse.position.set(-4.9,1.5,.5);scene.add(fuse);
+box(.12,.7,.5,M(0x55595e),0,0,0,fuse);box(.02,.5,.34,M(0x3f4247),.07,0,0,fuse);const led=box(.02,.06,.06,B(0xff3b30),.08,.22,.14,fuse);for(let i=0;i<3;i++){box(.02,.05,.16,M(0x1d1f22),.085,.12-i*.15,-.02,fuse);box(.03,.07,.05,M(0xc9ccd1),.1,.12-i*.15,-.06,fuse)}
+/* fan */
+const fan=new THREE.Group();fan.position.set(0,2.78,-.3);scene.add(fan);
+box(.14,.14,.14,M(0x333640),0,0,0,fan);for(let i=0;i<3;i++){const b=box(1.1,.02,.18,M(0x4a5163),.55,0,0,fan);b.geometry.translate(0,0,0);const g=new THREE.Group();scene.remove(b);g.add(b);g.rotation.y=i*Math.PI*2/3;fan.add(g)}
+/* tubes + lights */
+const tubeMat=[B(0xdff3ff),B(0xdff3ff)];
+box(1.4,.05,.14,tubeMat[0],0,2.94,1.4);box(1.4,.05,.14,tubeMat[1],0,2.94,-1.7);
+const L1=new THREE.PointLight(0xcfe8ff,0,16,2);L1.position.set(0,2.6,1.4);scene.add(L1);
+const L2=new THREE.PointLight(0xcfe8ff,0,16,2);L2.position.set(0,2.6,-1.7);scene.add(L2);
+box(1.4,.05,.14,(tubeMat[2]=B(0xdff3ff)),1.25,2.94,-5.5);box(.7,.05,.12,(tubeMat[3]=B(0xdff3ff)),-8.25,2.94,2.5);
+const LZ=new THREE.PointLight(0xdfeee0,0,18,2);LZ.position.set(1.25,2.5,-5.5);scene.add(LZ);
+ZS.ZK=0;ZS.ZKc=0;var POOLS=[];ZS.LAMPK=0;
+const amb=new THREE.AmbientLight(0x6070a0,.02);scene.add(amb);
+const torch=new THREE.SpotLight(0xfff4d6,0,14,.45,.55,1.4);torch.position.set(.15,-.1,0);camera.add(torch);torch.target.position.set(0,0,-5);camera.add(torch.target);
+const dawn=new THREE.PointLight(0x7f9bff,0,10,2);dawn.position.set(0,1.6,4.6);scene.add(dawn);
+/* things revealed later */
+const cup=new THREE.Mesh(new THREE.CylinderGeometry(.07,.055,.11,7),M(0xd9d4c3));cup.position.set(0,1.09,-3.85);cup.visible=false;scene.add(cup);
+const slip=box(.1,.005,.07,M(0xf1e9c8),.12,1.04,-3.78);slip.visible=false;
+const fig=new THREE.Group();fig.position.set(2.8,0,-1.0);scene.add(fig);
+const figM=M(0xc7c7d2,{emissive:0x15151c});box(.5,.62,.28,figM,0,.82,.02,fig);box(.46,.1,.46,figM,0,.52,-.12,fig);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.17,6,5),figM);head.position.set(0,1.3,.02);fig.add(head);
+box(.14,.5,.14,figM,-.34,.82,-.08,fig);box(.14,.5,.14,figM,.34,.82,-.08,fig);fig.visible=false;
+Object.assign(ZS,{floor,ceil,ledge,shutter,TABLES,AABB,stools,tm,lm,seat,flo,BULB,GLOW,bulbSet,STREAM,tapOn,tapOff,radio,fuse,led,fan,tubeMat,L1,L2,LZ,POOLS,amb,torch,dawn,cup,slip,fig});
+}

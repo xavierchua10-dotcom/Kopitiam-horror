@@ -346,3 +346,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 172: Day 4 transformation: extra Chinese words + palms in the bathroom, kitchen, beside the TV, Atuk's corner and the trash lane.
 - Build 173: kitchen words moved off the store room door onto the plain back wall.
 - Build 174: compressed 3 big audio files (ending song, chant, truck pass); sfx folder 4.1 MB -> 3.5 MB.
+- Build 175: game.js split into 13 parts (core, shop, people, world, fx, story, cine, day1, controls, bridge, look, start, dev); game.js is now only the loader. BUILD lives in game.js. Same behaviour; all 24 dev scenes + Day 5 run matched the old version.
