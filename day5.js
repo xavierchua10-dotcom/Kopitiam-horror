@@ -5,6 +5,13 @@ const {THREE,scene,P,EYE,A,CINE,D,WPS,atuk,CROWD,HOME,FEET,shutter,
   drawBoard,day1Props,shutBlock,M}=G;
 const yawFrom=G.yawFrom;
 
+/* three quiet lines on black before Day 5, so nobody has forgotten what Day 4 told them */
+async function recap(){
+  const o=document.createElement('div');o.style.cssText="position:fixed;inset:0;z-index:95;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-family:Georgia,'Times New Roman',serif;color:#e9e2dc;text-align:center;font-size:clamp(17px,3.2vw,27px);opacity:0;transition:opacity .6s;pointer-events:none";
+  const L=['Four days ago, a lorry hit the kopitiam.','Seven people did not come home.','You did.'].map((t,i)=>{const p=document.createElement('div');p.textContent=t;p.style.cssText='opacity:0;transition:opacity 1.1s'+(i===2?';color:#f0c478':'');o.appendChild(p);return p});
+  document.body.appendChild(o);o.style.opacity=1;
+  await sleep(400);L[0].style.opacity=1;await sleep(1500);L[1].style.opacity=1;await sleep(1500);L[2].style.opacity=1;await sleep(2200);
+  o.style.transition='opacity .9s';o.style.opacity=0;await sleep(950);o.remove()}
 const card=async(h,sm,ms=2400)=>{const dc=$('dcard');dc.innerHTML=h+'<small>'+sm+'</small>';dc.style.opacity=1;await sleep(ms);dc.style.opacity=0};
 const pace=(x,z,sp_=1.7)=>{const x0=P.x,z0=P.z,L=Math.hypot(x-x0,z-z0);if(L<.9)return Promise.resolve();let st=0;
   return tween(k=>{const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;P.x=x0+(x-x0)*e;P.z=z0+(z-z0)*e;st++;EYE.y=1.6+Math.sin(performance.now()/110)*.035*Math.min(1,Math.min(k,1-k)*8);if(st%16===0)A.step()},Math.max(700,L/sp_*1000)).then(()=>{EYE.y=1.6})};
@@ -28,6 +35,7 @@ async function start(){
   CROWD.forEach(c=>c.visible=false);atuk.visible=false;FEET.visible=false;D.crowd=true;cast();
   window.__doorG.rotation.y=0;CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;lids(0,0);
   $('fade').style.transition='opacity 1s';$('fade').style.opacity=1;
+  await recap();
   await G.dayCard(5,'5:48 PM',2800);
   await cineIn();
   $('fade').style.transition='opacity 1.8s';$('fade').style.opacity=0;await sleep(2000);

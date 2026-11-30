@@ -359,3 +359,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 185 (202611300580): two story-fitting dread sounds — far-off crash echo (Day 2) and a customer humming that stops when you look (Day 3).
 - Build 186 (202611300590): sound clean-up — removed robotic/monster/zombie/gore/demon-laugh sounds that did not fit the story; Day 4 chase now uses breathing, moaning and footsteps; Day 3 door scene uses breath + crying instead of a growl.
 - Build 187 (202611300600): shadow figure gets 4 new places (kitchen doorway, street window, bathroom corridor, right behind you); never the same place twice in a row; never in the first minute of a day.
+- Build 188 (202611300610): Day 5 opens with three recap lines on black (the crash, seven dead, 'You did.') before the day card.
