@@ -362,3 +362,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 188 (202611300610): Day 5 opens with three recap lines on black (the crash, seven dead, 'You did.') before the day card.
 - Build 189 (202611300620): talking bubble — subtitle floats over the speaker's head (name tag + line, tail pointing at them); falls back to the bottom box for your own lines, narration and speakers who are off-screen.
 - Build 190 (202611300630): new title theme — deep monk-style prayer chant climbing low to high, turning wrong, cut dead, one whisper and a low bell (wordless, synthesized; swap for a real recording if one is licensed).
+- Build 191 (202611300640): removed the talking bubble (it covered faces in close-ups); back to the bottom subtitle box.
