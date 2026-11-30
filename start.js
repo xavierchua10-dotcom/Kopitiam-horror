@@ -27,6 +27,12 @@ document.documentElement.classList.toggle('sm',ZS.SMOOTH);
 const fxMark=()=>{document.querySelectorAll('#fq button').forEach(x=>x.classList.toggle('on',x.dataset.f===ZS.FXM));const g=document.getElementById('grade'),n=document.getElementById('grain');if(g)g.style.display=ZS.FXM==='off'?'none':'';if(n)n.style.display=ZS.FXM==='off'?'none':''};
 fxMark();qMark();
 document.querySelectorAll('#cq button').forEach(x=>{x.classList.toggle('on',(x.dataset.s==='1')===ZS.SMOOTH);x.addEventListener('click',()=>{if((x.dataset.s==='1')===ZS.SMOOTH)return;try{localStorage.lo_smooth=x.dataset.s}catch(_){}location.reload()})});
-$('begin').addEventListener('click',()=>{if(ZS.SCQ)ZS.playScene(ZS.SCQ);else begin()});
+/* the landscape title: the first tap turns the phone sideways and shows this screen with the title theme; the next tap starts the game */
+const LT=$('ltitle');let theme=null,ltAt=0,ltBusy=false,thT=0;
+function themeTo(v,ms,done){clearInterval(thT);if(!theme)return;const v0=theme.volume,t0=performance.now();thT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{theme.volume=Math.max(0,Math.min(1,v0+(v-v0)*k))}catch(_){}if(k>=1){clearInterval(thT);if(done)done()}},60)}
+function showLT(){goFull();$('title').style.display='none';LT.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{LT.style.opacity=1}));ltAt=performance.now();
+  try{theme=new Audio('./sfx/title_theme.mp3');theme.loop=true;theme.volume=0;const p=theme.play();if(p&&p.catch)p.catch(()=>{});themeTo(.55,3500)}catch(_){theme=null}}
+LT.addEventListener('click',()=>{if(ltBusy||performance.now()-ltAt<900)return;ltBusy=true;themeTo(0,1400,()=>{try{theme.pause()}catch(_){}theme=null});LT.style.opacity=0;setTimeout(()=>{LT.style.display='none'},800);begin()});
+$('begin').addEventListener('click',()=>{if(ZS.SCQ)ZS.playScene(ZS.SCQ);else if(/[?&](day[2-5]|skiptitle)/.test(location.search))begin();else showLT()});
 Object.assign(ZS,{goFull,begin});
 }
