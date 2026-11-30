@@ -87,7 +87,8 @@ async function run(i){if(G.busy||CINE.on||i!==ci)return;G.busy=true;A.click();aw
 /* ---------- Day 2 closing: right after the mop the power cuts. Alone in the dark, find the torch in the store room, then the fuse box. ---------- */
 const BO=[{x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Find the torch in the store room',fn:()=>blkRun(0)},
  {x:-3.9,z:.5,tx:-4.9,tz:.5,obj:'Check the fuse box',fn:()=>blkRun(1)},
- {x:-3.2,z:-5.5,tx:-2.5,tz:-5.5,obj:'Open the door',fn:()=>blkRun(2)}];
+ {x:-3.2,z:-5.5,tx:-2.5,tz:-5.5,obj:'Open the door',fn:()=>blkRun(2)},
+ {x:-2.1,z:-1.8,tx:-3,tz:-1.8,obj:'Something is in the shop. Hide under the table',fn:()=>blkRun(3)}];
 let bi=0,bt=0;
 const SD=()=>G.DOORS.find(d=>Math.abs(d.g.position.x+2.5)<.06&&Math.abs(d.g.position.z+5.0)<.06);
 const sfx=(n,o)=>{try{if(G.SFX&&G.SFX.has(n))G.SFX.play(n,o)}catch(_){}};
@@ -102,6 +103,46 @@ async function blkStart(){
   await say('...The power just went.',2000);
   await say('Atuk keeps a torch in the store room.',2400);
   objT(BO[0].obj)}
+/* the black figure walks the dark shop: hide under the table with the torch off. Stay still and it passes; touch the screen while it is close and it finds you (then you try again; the third time it always passes). */
+let hbt=0;
+async function hide(){
+  hbt++;const F=G.FIG;F.rotation.order='YXZ';G.torch.intensity=0;const hl=new G.THREE.PointLight(0x9fb4d8,3.2,8,2);hl.position.set(-1.0,1.7,-1.8);G.scene.add(hl);   /* a cold glimmer from the street, just enough to see its legs (removed again afterwards) */
+  await Promise.all([camTo(-2.9,-1.8,-Math.PI/2,.03,900),tween(k=>{EYE.y=1.6-1.18*k},900)]);
+  await say('Hold still. Do not touch the screen.',2600);
+  let caught=false,near=false;const dn=()=>{if(near)caught=true};
+  document.addEventListener('pointerdown',dn,true);document.addEventListener('keydown',dn,true);
+  const imm=hbt>=3;let st=0;
+  const walk=async(x0,z0,x1,z1,ms)=>{const ry=yawFrom(x0,z0,x1,z1);F.rotation.set(0,ry,0);const t0=performance.now();
+    await tween(k=>{F.position.set(x0+(x1-x0)*k,Math.abs(Math.sin(k*ms/260))*.02,z0+(z1-z0)*k);const n=((performance.now()-t0)/640)|0;if(n!==st){st=n;A.step()}},ms)};
+  try{
+    F.visible=true;F.position.set(3.4,0,-3.2);A.tone(55,40,1.2,.1,'sine');
+    await walk(3.4,-3.2,-1.5,-1.65,5200);
+    near=true;
+    await walk(-1.5,-1.65,-2.15,-1.78,1600);
+    F.rotation.set(0,Math.PI/2,0);                 /* it stops and faces your table */
+    A.nz(.2,600,200,.06,'lowpass');
+    for(let t=0;t<2800&&!(caught&&!imm);t+=100)await csleep(100);
+    if(caught&&!imm){
+      /* it bends down and looks under the table */
+      F.rotation.set(0,Math.PI/2,0);
+      await tween(k=>{F.rotation.x=-1.1*k;F.position.set(-2.15-.12*k,0,-1.78)},380);
+      sfx('breath_fast',{g:.9,wet:.5,lp:3200});try{A.sting()}catch(_){}
+      for(let i=0;i<10;i++){P.yaw=-Math.PI/2+(Math.random()-.5)*.14;await csleep(40)}
+      await flicker([.5,0,.7,0],70);
+      F.visible=false;F.rotation.set(0,0,0);EYE.y=1.6;P.x=-2.8;P.z=-5.5;P.yaw=yawFrom(-2.8,-5.5,-2.5,-5.5);
+      await say('...It saw me. Quietly this time.',2400);
+      return}
+    /* it loses interest and walks away */
+    F.rotation.set(0,yawFrom(-2.15,-1.78,-2.4,-3.7),0);
+    near=false;
+    await walk(-2.15,-1.78,-2.4,-3.7,3600);
+    F.visible=false;
+  }finally{G.scene.remove(hl);document.removeEventListener('pointerdown',dn,true);document.removeEventListener('keydown',dn,true);F.rotation.order='XYZ'}
+  await say('...It is gone.',1800);
+  await Promise.all([tween(k=>{EYE.y=.42+1.18*k},900),camTo(-2.2,-1.8,yawFrom(-2.2,-1.8,-4.9,.5),0,900)]);
+  G.torch.intensity=9;sfx('torch_on',{g:.7});
+  bi=1;bt=0;objT(BO[1].obj)}
+G.d2hide=hide;
 async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click();await cineIn();
   if(i===0){
     await camTo(P.x,P.z,yawFrom(P.x,P.z,-3.75,-6.6),-.2,800);
@@ -144,8 +185,9 @@ async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click()
       sfx('door_squeak',{g:.9});
       if(d){const r0=d.g.rotation.y;await tween(k=>{d.g.rotation.y=r0+(d.open-r0)*k},1300);d.lock=null}
       await torchFlick([0,9,1,9]);
-      await say('Open. The shop is quiet again.',2200);
-      bi=1;bt=0;objT(BO[1].obj)}}
+      await say('Open... Something is moving in the shop.',2400);
+      bi=3;bt=0;objT(BO[3].obj)}}
+  else if(i===3){await hide()}
   else{
     await camTo(P.x,P.z,yawFrom(P.x,P.z,-4.9,.5),-.05,700);
     handAct('reach',1300);await csleep(600);A.click();A.nz(.4,300,600,.1,'bandpass',4);
