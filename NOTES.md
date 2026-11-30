@@ -353,3 +353,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 179: settings gear on the title screens; one Quality choice (Auto / High / Low) with a live 'Now: resolution, effects' line and an Add to Home screen hint (How? opens the steps). The Quality buttons moved off the title card into the panel.
 - Build 180: the settings gear is on the landscape title only (not on the first title card).
 - Build 181: dread.js, quiet 'look away, look back' moments on the night shifts: Day 2 (TV switches on, a stool pulled out), Day 3 (a customer turns to watch you, a figure in the street, another stool). They only fire while you look the other way and are never during a cutscene; ?dreadfast shortens the waits for testing.
+- Build 182: removed the street figure from dread.js (the game already has the random shadow figure); Day 3 keeps the customer turning and a stool.
