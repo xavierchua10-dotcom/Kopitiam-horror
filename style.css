@@ -132,3 +132,6 @@ body.cine #sub{bottom:calc(12% + 12px)!important;z-index:8}
 #settings #howtxt{display:none;margin-top:6px;color:#cdbf98}
 #settings #howtxt.on{display:block}
 
+
+/* day cards must sit above the wake-up eyelids and the cinematic bars, or they are invisible */
+#dday{z-index:60}
