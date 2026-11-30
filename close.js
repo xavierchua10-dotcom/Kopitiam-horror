@@ -46,7 +46,7 @@ ZONES.push([4.6,5.6,-5.6,-4.6],[5.6,9.9,-8.9,-3.4]);
 const doorBlock=[4.92,5.18,-5.68,-4.52];AABB.push(doorBlock);
 
 /* ---------- closing-time props ---------- */
-const CUPS2=[[-3.15,.8,1.1],[-2.85,.8,1.3],[-1.6,.8,.35],[2.7,.8,-1.7],[3.0,.8,-1.95]].map(([x,y,z])=>{const m=new T.Mesh(new T.CylinderGeometry(.06,.05,.09,6),M(0xe4e0d2));m.position.set(x,y,z);m.visible=false;scene.add(m);return m});
+const CUPS2=[[-3.15,.8,1.1],[-2.85,.8,1.3],[-.6,.8,-.05],[2.7,.8,-1.7],[3.0,.8,-1.95]].map(([x,y,z])=>{const m=new T.Mesh(new T.CylinderGeometry(.06,.05,.09,6),M(0xe4e0d2));m.position.set(x,y,z);m.visible=false;scene.add(m);return m});
 const SBIN=new T.Group();SBIN.position.set(4.5,0,-2.2);scene.add(SBIN);
 {const b=new T.Mesh(new T.CylinderGeometry(.24,.2,.62,10),M(0x777c82));b.position.y=.31;SBIN.add(b);const r=new T.Mesh(new T.CylinderGeometry(.26,.26,.03,10),M(0x4a4e53));r.position.y=.63;SBIN.add(r)}
 SBIN.visible=false;
@@ -106,7 +106,7 @@ async function blkStart(){
 /* Day 2 blackout, free-roam hide and seek. The black figure lurks around the shop and only goes by SIGHT. Hop between the three tables to the fuse box.
    Under a table you are hidden and can look around (Go out button). In the open it sees you if you are in front of it and close. Caught: it lunges, you restart at the store room door
    (after 2 catches it can no longer see you, so nobody gets stuck). */
-const HTB=[[-3,-1.8],[-1.7,.3],[-3,1.2]],WPT=[[3.2,-2.6],[1.2,-1.2],[-.6,-2.8],[-1.6,-.4],[.6,1.8],[-2,2.6],[3,1.4],[-3.4,-.3],[1.8,-.3]];
+const HTB=[[-3,-1.8],[-.7,-.1],[-3,1.2]],WPT=[[3.2,-2.6],[1.2,-1.2],[-.6,-2.8],[-1.85,-.3],[.6,1.8],[-2,2.6],[3,1.4],[-3.4,-.3],[1.8,-.3]];
 let SS=null,hl=null;
 const mkBtn=(id,txt,bot)=>{const b=document.createElement('button');b.id=id;b.textContent=txt;b.style.cssText='position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:'+bot+'px;min-width:92px;height:44px;border-radius:22px;border:1px solid rgba(242,181,49,.65);background:rgba(16,14,24,.72);color:#fff;font:600 14px system-ui,sans-serif;display:none;z-index:40;padding:0 16px;-webkit-tap-highlight-color:transparent';document.body.appendChild(b);return b};
 const hideBtn=mkBtn('hidebtn','Hide',96),outBtn=mkBtn('outbtn','Go out',96);
@@ -246,7 +246,7 @@ async function mop(){
 
 /* 2. cups — something stands out in the street, watching */
 async function cups(){
-  const stops=[[[-2.2,1.2],[0,1],-3,1.2],[[-1.0,-.1],[2],-1.7,.3],[[2.8,-.8],[3,4],2.8,-1.8]];
+  const stops=[[[-2.2,1.2],[0,1],-3,1.2],[[0.0,-.5],[2],-.7,-.1],[[2.8,-.8],[3,4],2.8,-1.8]];
   for(let s=0;s<stops.length;s++){const [[px,pz],idx,tx,tz]=stops[s];
     await camTo(px,pz,yawFrom(px,pz,tx,tz),-.55,s?800:1000);
     for(const j of idx){const m=CUPS2[j],p0=m.position.clone();handAct('reach',800);

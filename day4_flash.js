@@ -38,7 +38,7 @@ async function warmUp(){
     darkAtmos(.45);
     G.FIG.visible=true;G.tvSet('static');G.tvSet('crash');
     {const R=G.rnd;if(R){R.compile(scene,G.camera);scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(mm=>{if(!mm)return;for(const k in mm){const v=mm[k];if(v&&v.isTexture)try{R.initTexture(v)}catch(_){}}})})}}
-    for(const [x,z,tx,tz] of [[-.2,-.2,-3,.3],[-.2,-.2,3.9,3.5],[2.5,2,-3,-1]]){P.x=x;P.z=z;P.yaw=yawFrom(x,z,tx,tz);P.pitch=0;EYE.y=1.6;G.FIG.position.set(x-Math.sin(P.yaw)*1.8,0,z-Math.cos(P.yaw)*1.8);await csleep(320)}
+    for(const [x,z,tx,tz] of [[.6,-.2,-3,.3],[.6,-.2,3.9,3.5],[2.5,2,-3,-1]]){P.x=x;P.z=z;P.yaw=yawFrom(x,z,tx,tz);P.pitch=0;EYE.y=1.6;G.FIG.position.set(x-Math.sin(P.yaw)*1.8,0,z-Math.cos(P.yaw)*1.8);await csleep(320)}
   }catch(e){}
   RED.visible=false;Object.values(WORDS).forEach(m=>{if(m)m.visible=false});goreHide();G.FIG.visible=false;G.tvSet('off');
   cleanAtmos();S.inFootage=false;
@@ -126,7 +126,7 @@ async function trip(){
   await say('...What was that?',2000)}
 
 async function centreRun(){
-  await camTo(P.x,P.z,yawTo(-.2,-.2),0,800);
+  await camTo(P.x,P.z,yawTo(.6,-.2),0,800);
   await pace(1.0,.8,1.0);   /* a slow walk down the aisle, well short of the customers' tables */
   await trip();   /* you go down in the middle of the shop and stay on the floor for everything that follows, until the news is over */
   let bg=1000;beep=true;(async()=>{while(beep){A.tone(900,900,.12,.09,'sine');await sleep(bg)}})();
@@ -205,14 +205,14 @@ const turnTo=(g,ms)=>{const r0=g.rotation.y,dx=P.x-g.position.x,dz=P.z-g.positio
 const beatT=()=>{let on=true;(async()=>{while(on){A.tone(70,45,.14,.2,'sine');await sleep(260);A.tone(70,45,.12,.14,'sine');await sleep(900)}})();return()=>{on=false}};
 WPS.d4_look={x:-.2,z:-.2,r:.75,go:1,fn:silent};
 async function silent(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
-  await pace(-.2,-.2,1.5);
+  await pace(.6,-.2,1.5);
   const stop=beatT();
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,-3,-1.2),-.12,1100);
+  await camTo(.6,-.2,yawFrom(.6,-.2,-3,-1.2),-.12,1100);
   await say('...What is this?',2600);
   for(const i of [1,0,3,2,4]){const c=CROWD[i];
-    await camTo(-.2,-.2,yawFrom(-.2,-.2,c.position.x,c.position.z),-.1,1000);
+    await camTo(.6,-.2,yawFrom(.6,-.2,c.position.x,c.position.z),-.1,1000);
     turnTo(c,2000);await csleep(1500)}
-  await camTo(-.2,-.2,yawFrom(-.2,-.2,-2.6,-.7),-.1,900);
+  await camTo(.6,-.2,yawFrom(.6,-.2,-2.6,-.7),-.1,900);
   fade(.5);await csleep(2200);stop();
   await S.newsScene()}
 Object.assign(S,{goreHide,start,darkAtmos,cleanAtmos,turnTo});

@@ -38,8 +38,8 @@ function drinkCup(col){const g=new THREE.Group();const c=new THREE.Mesh(new THRE
 const DRINKS=[
  {k:'xmak',who:'MAK CIK',col:0xc08a52,name:'teh tarik',mk:'Teh tarik. Pull it high until the foam sits right.',sx:-3,sz:-2.6,px:-2.05,pz:-2.3,cz:-1.8,cx:-3,line:'Adik, teh tarik. Tarik tinggi macam Atuk. Dah makan belum? Hari ni Mak Cik nak balik awal... rasa tak sedap hati.'},
  {k:'xseng',who:'AH SENG',col:0x7a5030,name:'kopi susu',mk:'Kopi susu. One spoon of condensed milk, stir slowly.',sx:-3,sz:-1.0,px:-2.05,pz:-1.2,cz:-1.8,cx:-3,line:'Boy, kopi susu. One spoon only. You remember or not? Last time you put two, I still never complain.'},
- {k:'xhas',who:'PAK HASSAN',col:0x2a1608,name:'kopi-O kosong',mk:'Kopi-O kosong. Black, no sugar. Easy.',sx:-1.7,sz:-.5,px:-1.0,pz:-.5,cz:.3,cx:-1.7,line:'Cucu Atuk! Kopi-O kosong. Your Atuk says you can brew it with your eyes closed now. ...That lorry outside again. Brakes sound funny.'},
- {k:'xmei',who:'MEI LING',col:0x6a4630,name:'Milo ais',mk:'Milo ais. Scoop, stir, ice, a little extra Milo on top.',sx:-1.7,sz:1.1,px:-1.0,pz:1.1,cz:.3,cx:-1.7,line:'You look tired, boy. Not sleeping ah? Eat first, then work. Your mama will scold me if you faint.'},
+ {k:'xhas',who:'PAK HASSAN',col:0x2a1608,name:'kopi-O kosong',mk:'Kopi-O kosong. Black, no sugar. Easy.',sx:-.7,sz:-.9,px:0.0,pz:-.9,cz:-.1,cx:-.7,line:'Cucu Atuk! Kopi-O kosong. Your Atuk says you can brew it with your eyes closed now. ...That lorry outside again. Brakes sound funny.'},
+ {k:'xmei',who:'MEI LING',col:0x6a4630,name:'Milo ais',mk:'Milo ais. Scoop, stir, ice, a little extra Milo on top.',sx:-.7,sz:.7,px:0.0,pz:.7,cz:-.1,cx:-.7,line:'You look tired, boy. Not sleeping ah? Eat first, then work. Your mama will scold me if you faint.'},
  {k:'xraj',who:'RAJ',col:0x2a1a10,name:'kopi-O kurang manis',mk:'Kopi-O kurang manis. Black, a little less sugar.',sx:-3,sz:.4,px:-2.05,pz:.5,cz:1.62,cx:-3,line:'Bro, the usual. Kopi-O kurang manis. Eh, the fan you fixed for me last week, still running good.'}];
 async function mkDrink(d){
   await camTo(-.95,-5.7,yawFrom(-.95,-5.7,-1.4,-6.4),-.5,1100);
@@ -179,7 +179,7 @@ async function d1Lorry(){
   await say(sp('AH SENG','Aiyo, that lorry drive so fast.'),2200,C[0]);
   await say(sp('MEI LING',"Later crash into somebody's shop, how?"),2400,C[4]);
   /* behind you, Pak Hassan gets up and walks out, the way the customers do at closing */
-  await camTo(1.0,3.4,yawFrom(1.0,3.4,-1.7,-.5),.0,800);
+  await camTo(1.0,3.4,yawFrom(1.0,3.4,-.7,-.9),.0,800);
   const out=walkTo(PH,[[-.7,-.5],[-.6,2.6],[-.9,4.9]]);
   await csleep(2600);await camTo(1.0,3.4,yawFrom(1.0,3.4,-.7,3.4),.0,500);
   await out;PH.rotation.y=yawFrom(-.9,4.9,-12,10);
@@ -188,7 +188,7 @@ async function d1Lorry(){
   await run;
   await say(sp('RAJ','Phew. For one second I thought it will really crash in.'),3000,C[2]);
   /* he walks back to his seat while you turn back to Atuk */
-  await camTo(P.x,P.z,yawFrom(P.x,P.z,-1.7,-.5),.0,700);
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,-.7,-.9),.0,700);
   await walkTo(PH,[[-.6,2.6],[-.7,-.5],[hm[0],hm[1]]]);PH.position.set(hm[0],0,hm[1]);PH.rotation.y=hm[2];pose(PH,0,'sit');
   C.forEach((c,i)=>{c.rotation.y=HOME[i][2]});
   await camTo(p0.x,p0.z,p0.yaw,p0.pitch,900)}

@@ -18,7 +18,7 @@ const clock=new THREE.Mesh(new THREE.CircleGeometry(.24,20),new THREE.MeshBasicM
  const hh=new THREE.Group(),mh=new THREE.Group();gp.add(hh,mh);box(.028,.11,.008,B(0x111111),0,.05,0,hh);box(.016,.17,.008,B(0x111111),0,.08,0,mh);box(.04,.04,.01,B(0x111111),0,0,0,gp);
  gp.userData={hh,mh}}
 /* tables + stools */
-const TABLES=[[-3,-1.8],[-3,1.2],[2.8,-1.8],[-1.7,0.3]],AABB=[];
+const TABLES=[[-3,-1.8],[-3,1.2],[2.8,-1.8],[-.7,-.1]],AABB=[];
 const stools=[];
 const tm=M(0x6b5a3a),lm=M(0x3a301f),sm=M(0x8a2f2f);
 for(const [x,z] of TABLES){box(1.2,.06,.8,tm,x,.75,z);for(const dx of[-.52,.52])for(const dz of[-.32,.32])box(.06,.75,.06,lm,x+dx,.37,z+dz);

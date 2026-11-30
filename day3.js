@@ -71,7 +71,7 @@ function details(){if(detDone)return;detDone=true;
   /* Pak Hassan: the same newspaper page, smudged */
   {const t=ctex(60,80,c=>{c.fillStyle='#d9d2bd';c.fillRect(0,0,60,80);c.fillStyle='#2a2824';c.fillRect(4,5,52,9);c.fillStyle='#555';for(let y=20;y<74;y+=4)c.fillRect(5,y,50,1.5);
      c.fillStyle='#222';c.font='bold 8px sans-serif';c.fillText('7',27,78);c.fillStyle='rgba(30,25,20,.55)';c.beginPath();c.ellipse(30,44,20,14,.3,0,7);c.fill();c.fillStyle='rgba(120,20,16,.5)';c.beginPath();c.ellipse(40,52,9,7,0,0,7);c.fill()}),
-   pm=new THREE.Mesh(new THREE.PlaneGeometry(.36,.48),new THREE.MeshLambertMaterial({map:t}));pm.rotation.x=-Math.PI/2;pm.rotation.z=.12;pm.position.set(-1.7,.785,.0);scene.add(pm);goreFloor.push(pm)}
+   pm=new THREE.Mesh(new THREE.PlaneGeometry(.36,.48),new THREE.MeshLambertMaterial({map:t}));pm.rotation.x=-Math.PI/2;pm.rotation.z=.12;pm.position.set(-.7,.785,-.4);scene.add(pm);goreFloor.push(pm)}
 }
 
 
@@ -122,13 +122,13 @@ function goreDetails(ids){const want=k=>!gDone.has(k)&&(!ids||ids.includes(k))&&
   if(want(3)){const t=mkT(60,80,(g)=>{g.fillStyle='#d9d2bd';g.fillRect(0,0,60,80);g.fillStyle='#2a2824';g.fillRect(4,5,52,9);g.fillStyle='#555';for(let y=20;y<74;y+=4)g.fillRect(5,y,50,1.5);
      g.fillStyle='#222';g.font='bold 8px sans-serif';g.fillText('7',27,78);g.fillStyle='rgba(30,25,20,.6)';g.beginPath();g.ellipse(30,44,22,15,.3,0,7);g.fill();
      blob(g,34,50,13,BL);g.fillStyle='#4a0806';for(const [x,w,y,l] of [[20,5,52,13],[26,5,49,16],[32,5,50,15],[38,5,52,13]]){g.fillRect(x,y,w,l);g.beginPath();g.arc(x+2,y,3,0,7);g.fill()}g.fillStyle='#4a0806';g.beginPath();g.ellipse(30,68,11,7,0,0,7);g.fill();drips(g,34,56,5,10,18,2)}),
-   pm=new THREE.Mesh(new THREE.PlaneGeometry(.36,.48),new THREE.MeshLambertMaterial({map:t}));pm.rotation.x=-Math.PI/2;pm.rotation.z=.12;pm.position.set(-1.7,.785,.0);scene.add(pm);
+   pm=new THREE.Mesh(new THREE.PlaneGeometry(.36,.48),new THREE.MeshLambertMaterial({map:t}));pm.rotation.x=-Math.PI/2;pm.rotation.z=.12;pm.position.set(-.7,.785,-.4);scene.add(pm);
    const u=U(3);shell(u.aR.fo,.071,.06,.24,-.12,1,splat(64,48,6,10,3));capS(u.aR.fo,.078,-.26,splat(48,48,3,9,2));shell(u.body,.249,.224,.56,1.17,.72,splat(96,64,9,15,5));
    FP(u.head,g=>{g.fillStyle='rgba(70,40,90,.75)';g.fillRect(4,10,9,6);g.fillStyle='rgba(40,20,50,.6)';g.fillRect(5,11,7,3);g.fillStyle='#4a0806';g.fillRect(14,15,3,6);g.fillStyle='#a8160e';g.fillRect(14,15,2,5);faceDrip(g,15,20,4,2);g.fillStyle='#4a0806';g.fillRect(14,21,5,2)})}
   /* floor: irregular dark pools with a wet shine, and a drip trail */
   if(!want('floor'))return;
   const poolT=r=>mkT(96,96,(g)=>{blob(g,48,48,r*1.9,['#2a0403','#4a0806','#6e0b09']);for(let i=0;i<5;i++)blob(g,48+rnd(-30,30),48+rnd(-30,30),rnd(6,14),['#3c0605','#5a0908']);g.fillStyle='rgba(255,170,150,.35)';g.fillRect(40,38,16,3)});
-  for(const [x,z,r] of [[-3,-1.0,.5],[-3,.4,.55],[-1.7,-.5,.45],[-1.7,1.1,.5],[-3,-2.6,.4]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),new THREE.MeshLambertMaterial({map:poolT(14),transparent:true,alphaTest:.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));p.rotation.x=-Math.PI/2;p.rotation.z=Math.random()*6;p.position.set(x,.014,z);scene.add(p);goreFloor.push(p)}
+  for(const [x,z,r] of [[-3,-1.0,.5],[-3,.4,.55],[-.7,-.9,.45],[-.7,.7,.5],[-3,-2.6,.4]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),new THREE.MeshLambertMaterial({map:poolT(14),transparent:true,alphaTest:.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));p.rotation.x=-Math.PI/2;p.rotation.z=Math.random()*6;p.position.set(x,.014,z);scene.add(p);goreFloor.push(p)}
 }
 
 /* ---------- opening: same alarm, with smoke ---------- */

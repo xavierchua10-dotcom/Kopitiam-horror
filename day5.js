@@ -21,7 +21,7 @@ const turnTo=(g,ms)=>{const r0=g.rotation.y,dx=P.x-g.position.x,dz=P.z-g.positio
 /* ---- a clean cast: no blood, no fading, just people ---- */
 let CL=null,CA=null,cups=[];
 function cast(){if(CL)return;const pp=G.person;
-  CL=[pp(-3,-1.0,0,0x3b5a7a,0x1a1a1a,0xc9a27e,{sit:1,sleeve:1,f:{smile:1}}),pp(-3,-2.6,Math.PI,0x7a3b3b,0xb9b2c8,0xd8b08a,{sit:1,tudung:1,sarong:0x5a2a2a,f:{wrinkle:1,sides:1,brow:'#777',lash:1,lips:1,mouth:'#9a4a4a'}}),pp(-3,.4,Math.PI,0x4a6a3b,0x111111,0x8a5836,{sit:1,shorts:1,f:{smile:1}}),pp(-1.7,-.5,Math.PI,0x6a5a3b,0x111111,0xc9a27e,{sit:1,f:{wrinkle:1}}),pp(-1.7,1.1,0,0x5a3b6a,0x3a2a1a,0xc9a27e,{sit:1,hairUp:1,long:1,sarong:0x2f2a3d,f:{smile:1,sides:1,lash:1,lips:1,mouth:'#c0485a'}})];
+  CL=[pp(-3,-1.0,0,0x3b5a7a,0x1a1a1a,0xc9a27e,{sit:1,sleeve:1,f:{smile:1}}),pp(-3,-2.6,Math.PI,0x7a3b3b,0xb9b2c8,0xd8b08a,{sit:1,tudung:1,sarong:0x5a2a2a,f:{wrinkle:1,sides:1,brow:'#777',lash:1,lips:1,mouth:'#9a4a4a'}}),pp(-3,.4,Math.PI,0x4a6a3b,0x111111,0x8a5836,{sit:1,shorts:1,f:{smile:1}}),pp(-.7,-.9,Math.PI,0x6a5a3b,0x111111,0xc9a27e,{sit:1,f:{wrinkle:1}}),pp(-.7,.7,0,0x5a3b6a,0x3a2a1a,0xc9a27e,{sit:1,hairUp:1,long:1,sarong:0x2f2a3d,f:{smile:1,sides:1,lash:1,lips:1,mouth:'#c0485a'}})];
   CA=pp(3.9,3.5,1.0,0xf1efe6,0xe6e6e6,0xb89572,{vest:1,bot:0x6b6f76,shoe:0x6a4a2a,f:{glasses:1,wrinkle:1,sides:1,brow:'#d8d8d8',mouth:'#6a3a2a'}});
   CL.forEach((c,i)=>{c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.y=HOME[i][2];pose(c,0,'sit');c.visible=true});pose(CA,0,'stand');CA.visible=true}
 
@@ -93,14 +93,14 @@ const LAST=[
      ['RAJ','"Hey. Tell my mum I had my kopi. Tell her I was happy. Okay, bro?"'],
      ['YOU','I kept your shoe, Raj.'],
      ['RAJ','"Haha, keep it! Walk a bit in my place. ...I am going home now."']]},
- {obj:'Take Pak Hassan\'s order',m:[-.95,-.5],c:3,pit:-.3,clk:'10:10 AM',cup:'kopi',cp:[-1.7,-.05],it:'page7',nm:'PAK HASSAN',
+ {obj:'Take Pak Hassan\'s order',m:[.05,-.9],c:3,pit:-.3,clk:'10:10 AM',cup:'kopi',cp:[-.7,-.45],it:'page7',nm:'PAK HASSAN',
   L:[['PAK HASSAN','"Cucu. Kopi, roti bakar. Kurang butter, you know."'],['YOU','The doctor said less butter, Pak Hassan.'],
      ['PAK HASSAN','"Every morning you sit and listen to an old man talk about a book he never finishes. Who does that?"'],
      ['PAK HASSAN','"I turned page seven, finally. Nothing on it. Funny. All these years I was only afraid of a white page."'],
      ['PAK HASSAN','"You were sitting right beside me the whole time, cucu."'],
      ['YOU','I will read the next one for you.'],
      ['PAK HASSAN','"Read it loud. I will be listening. ...Terima kasih for all my mornings."']]},
- {obj:'Take Mei Ling\'s order',m:[-.9,1.15],c:4,pit:-.3,clk:'11:00 AM',cup:'milo',cp:[-1.7,.65],it:'card',nm:'MEI LING',
+ {obj:'Take Mei Ling\'s order',m:[.1,.75],c:4,pit:-.3,clk:'11:00 AM',cup:'milo',cp:[-.7,.25],it:'card',nm:'MEI LING',
   L:[['MEI LING','"Boy. One milo dinosaur. My daughter always asks if you put the extra milo on top."'],['YOU','Extra, always. She is turning twelve next week.'],
      ['MEI LING','"You are the only one who remembers. Next week. ...It was always next week."'],
      ['YOU','I will tell her happy birthday. I promise. I will find her.'],

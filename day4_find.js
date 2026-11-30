@@ -68,7 +68,7 @@ const cue=()=>{const k=FIND[Math.min(ci2,FIND.length-1)],c=CROWD[k.c];if(G.state
   else if(k.cue==='page'){A.nz(.35,3000,2400,q*.8,'highpass')}
   else if(k.cue==='tap'){A.nz(.6,5000,3000,q,'highpass')}};
 const FIND=[
- {obj:'Someone is reading in the smoke',cue:'page',m:[-.95,-.5],c:3,pos:[-1.7,-.5,Math.PI,'sit'],pit:-.3,it:'page7',name:'PAK HASSAN',lines:['"Cucu... page seven. I finally turned it. You always asked what I was reading."','"Take it. Now you can read the next one for me."']},
+ {obj:'Someone is reading in the smoke',cue:'page',m:[-.05,-.9],c:3,pos:[-.7,-.9,Math.PI,'sit'],pit:-.3,it:'page7',name:'PAK HASSAN',lines:['"Cucu... page seven. I finally turned it. You always asked what I was reading."','"Take it. Now you can read the next one for me."']},
  {obj:'A watch is ticking in the corner',cue:'tick',m:[-4.0,-2.3],c:0,pos:[-4.25,-3.3,0,'stand'],pit:-.3,it:'watch',name:'AH SENG',lines:['"Boy... always so cold. Teh-C peng. You still remember my kopi, ya?"','"My watch. Keep it. It was always tired."']},
  {obj:'Someone is crying in the store room',cue:'cry',m:[-3.3,-5.2],c:4,pos:[-3.75,-6.4,G.yawFrom(-3.75,-6.4,-3.3,-5.2),'stand'],pit:-.1,it:'card',name:'MEI LING',lines:['"Boy, I must go home. Tell my daughter... happy birthday. You always ask about her, thank you."','"Next week. I know it was never next week."']},
  {obj:'Someone is calling from the back lane',cue:'call',m:[7.2,-5.6],c:1,pos:[8.4,-7.5,G.yawFrom(8.4,-7.5,7.2,-5.6),'stand'],pit:-.25,it:'glass',name:'MAK CIK',lines:['"Adik... panas. I ran out the back. I knew you would come, same as you always bring my tea."','"It is not so hot now."']},
