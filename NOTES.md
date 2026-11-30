@@ -381,3 +381,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 207 (202611300800): Day 2 blackout - the boy now mutters in the dark (hide, figure checking the table, it leaves, it is turning, idle lines).
 - Build 208 (202611300810): Day 2 blackout - the boy speaks when the power cuts (calls for Atuk) and when the lights come back (thank god, just the pipes).
 - Build 209 (202611300820): Day 2 blackout - after the mop the lights go, he says 'What happened?' and the torch search plays by itself (store room, torch, door slams); next step is Open the door.
+- Build 210 (202611300830): Day 2 blackout - torch search is manual again (walk to the store room yourself); he still says 'What happened?' when the lights go.

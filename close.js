@@ -102,8 +102,7 @@ async function blkStart(){
   A.tone(60,38,.7,.12,'sine');A.nz(.5,200,90,.15,'lowpass');
   await say('...The power just went.',1800);await say(sp('YOU','What happened...? Atuk?'),2200);await csleep(600);await say('Nobody answers. Only the fridge, humming.',2400);
   await say(sp('YOU','The torch. Atuk keeps one in the store room.'),2600);
-  await camTo(-3.2,-5.5,yawFrom(-3.2,-5.5,-3.75,-6.6),-.1,1800);
-  await torchScene()}
+  objT(BO[0].obj)}
 /* Day 2 blackout, free-roam hide and seek. The black figure lurks around the shop and only goes by SIGHT. Hop between the three tables to the fuse box.
    Under a table you are hidden and can look around (Go out button). In the open it sees you if you are in front of it and close. Caught: it lunges, you restart at the store room door
    (after 2 catches it can no longer see you, so nobody gets stuck). */
