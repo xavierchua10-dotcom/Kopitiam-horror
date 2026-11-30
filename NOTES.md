@@ -366,3 +366,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 192 (202611300650): fixed the Day 1-5 title cards being hidden behind the wake-up eyelids (card layer raised).
 - Build 193 (202611300660): day cards now show a short loading line then wait for a tap ('TAP TO CONTINUE'); ?notap skips the tap for test runs.
 - Build 194 (202611300670): side rooms at night — one small warm pocket of light, near-black corners, shop tubes barely reach in (kitchen, store room, lane, bathroom corridor; Day 2-4 nights). Revert this build if it is too dark.
+- Build 195 (202611300680): objective marker toned down — floor ring thinner/dimmer, yellow triangle smaller/softer (world.js wpTick). Revert if too hard to see.
