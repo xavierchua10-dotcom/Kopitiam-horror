@@ -106,7 +106,7 @@ async function blkStart(){
 /* Day 2 blackout, free-roam hide and seek. The black figure lurks around the shop and only goes by SIGHT. Hop between the three tables to the fuse box.
    Under a table you are hidden and can look around (Go out button). In the open it sees you if you are in front of it and close. Caught: it lunges, you restart at the store room door
    (after 2 catches it can no longer see you, so nobody gets stuck). */
-const HTB=[[-3,-1.8],[-.7,-.1],[-3,1.2]],WPT=[[3.2,-2.6],[1.2,-1.2],[-.6,-2.8],[-1.85,-.3],[.6,1.8],[-2,2.6],[3,1.4],[-3.4,-.3],[1.8,-.3]];
+const HTB=[[-3,-1.8],[-.7,-.1],[-3,1.2],[2.8,-1.8]],WPT=[[3.2,-2.6],[1.2,-1.2],[-.6,-2.8],[-1.85,-.3],[.6,1.8],[-2,2.6],[3,1.4],[-3.4,-.3],[1.8,-.3]];
 let SS=null,hl=null;
 const mkBtn=(id,txt,bot)=>{const b=document.createElement('button');b.id=id;b.textContent=txt;b.style.cssText='position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:'+bot+'px;min-width:92px;height:44px;border-radius:22px;border:1px solid rgba(242,181,49,.65);background:rgba(16,14,24,.72);color:#fff;font:600 14px system-ui,sans-serif;display:none;z-index:40;padding:0 16px;-webkit-tap-highlight-color:transparent';document.body.appendChild(b);return b};
 const hideBtn=mkBtn('hidebtn','Hide',96),outBtn=mkBtn('outbtn','Go out',96);
@@ -141,7 +141,7 @@ G.tick.push(dt=>{
   const tgt=SS.hiding?.42:1.6;EYE.y+=(tgt-EYE.y)*Math.min(1,dt*9);
   if(SS.hiding){const h=HTB[SS.at];P.x=h[0]+.1;P.z=h[1];P.tx=null}
   /* buttons */
-  let near=-1;for(let i=0;i<3;i++)if(dist(P.x,P.z,HTB[i][0],HTB[i][1])<1.5)near=i;
+  let near=-1;for(let i=0;i<HTB.length;i++)if(dist(P.x,P.z,HTB[i][0],HTB[i][1])<1.5)near=i;
   const free=!CINE.on&&!G.busy&&!SS.busyC;
   hideBtn.style.display=free&&!SS.hiding&&near>=0?'block':'none';
   outBtn.style.display=free&&SS.hiding?'block':'none';
@@ -168,7 +168,7 @@ G.tick.push(dt=>{
     if(inShop&&(q<1.1||(q<6.5&&df<.95)))SS.seen+=dt*(q<3?1.6:1);else SS.seen=Math.max(0,SS.seen-dt*1.5);
     if(SS.seen>.6)caught()}
   else SS.seen=0});
-hideBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!SS||!SS.on||SS.hiding||G.busy||CINE.on)return;let n=-1;for(let i=0;i<3;i++)if(dist(P.x,P.z,HTB[i][0],HTB[i][1])<1.5)n=i;if(n<0)return;
+hideBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!SS||!SS.on||SS.hiding||G.busy||CINE.on)return;let n=-1;for(let i=0;i<HTB.length;i++)if(dist(P.x,P.z,HTB[i][0],HTB[i][1])<1.5)n=i;if(n<0)return;
   SS.hiding=true;SS.at=n;SS.chk=0;SS.chkT=6+Math.random()*5;P.x=HTB[n][0]+.1;P.z=HTB[n][1];P.tx=null;P.yaw=-Math.PI/2;P.pitch=.03;A.click()});
 G.d2stealth=stealthStart;G.d2ss=()=>SS;
 outBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!SS||!SS.on||!SS.hiding)return;SS.hiding=false;P.x=HTB[SS.at][0]+.8;P.z=HTB[SS.at][1];P.tx=null;A.click()});
