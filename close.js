@@ -133,6 +133,8 @@ async function caught(){
   SS.cur=0;bi=1;SS.seen=0;SS.chk=0;SS.chkT=8+Math.random()*5;SS.wp=0;SS.pause=0;
   await say(SS.catches>=3?'...It cannot see me now. Go.':'...It saw me. Quietly this time.',2400);
   SS.busyC=false;G.busy=false}
+/* the boy mutters to himself in the dark (never stacks, never talks over a cutscene) */
+let mutT=0,idleT=9;const mut=(t,ms=2200,force)=>{const n=performance.now();if(!SS||!SS.on||CINE.on||SS.busyC||(!force&&(n<mutT||G.busy)))return;mutT=n+ms+2200;say(sp('YOU',t),ms)};
 G.tick.push(dt=>{
   if(!SS||!SS.on){if(hideBtn.style.display!=='none')hideBtn.style.display=outBtn.style.display='none';return}
   const F=G.FIG;if(!F.visible)F.visible=true;
@@ -156,11 +158,13 @@ G.tick.push(dt=>{
   if(!wait&&d>.15){const k=Math.min(1,sp*dt/d);F.position.x+=dx*k;F.position.z+=dz*k;F.position.y=Math.abs(Math.sin(performance.now()/300))*.02;
     const want=Math.atan2(dx,dz);let df=want-F.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));F.rotation.y+=df*Math.min(1,dt*4)}
   else if(!wait&&d<=.15){
-    if(SS.chk===1){SS.chk=2;SS.pause=3.4;const t=HTB[SS.chkAt];F.rotation.y=Math.atan2(t[0]-F.position.x,t[1]-F.position.z)}
+    if(SS.chk===1){SS.chk=2;SS.pause=3.4;const t=HTB[SS.chkAt];F.rotation.y=Math.atan2(t[0]-F.position.x,t[1]-F.position.z);mut('...Right next to me. Do not breathe.',2600,1)}
     else{SS.pause=1+Math.random()*1.4;let n=(Math.random()*WPT.length)|0;if(n===SS.wp)n=(n+1)%WPT.length;
       if(Math.random()<.4){let bd=1e9;WPT.forEach((w,i)=>{const q=dist(w[0],w[1],P.x,P.z);if(q<bd&&i!==SS.wp){bd=q;n=i}})}SS.wp=n}}
-  if(SS.chk===2&&SS.pause<=0){SS.chk=0;SS.chkT=10+Math.random()*7}
-  if(SS.chk===0&&SS.hiding){SS.chkT-=dt;if(SS.chkT<=0){SS.chk=1;SS.chkAt=SS.at}}
+  if(SS.chk===2&&SS.pause<=0){SS.chk=0;SS.chkT=10+Math.random()*7;mut('...Is it gone?',2000)}
+  if(SS.chk===0&&SS.hiding){SS.chkT-=dt;if(SS.chkT<=0){SS.chk=1;SS.chkAt=SS.at;mut('...It is coming this way.',2200)}}
+  if(!SS.hiding&&SS.seen>.25)mut('It is turning around-',1500);
+  if(!SS.hiding&&!SS.busyC){idleT-=dt;if(idleT<=0){idleT=13+Math.random()*8;mut(['...Where did it go?','Quiet. Just get to the fuse box.','Do not make a sound.','Was that a footstep?'][(Math.random()*4)|0],2200)}}
   /* sight */
   if(!SS.hiding&&SS.catches<3){const q=dist(F.position.x,F.position.z,P.x,P.z);
     const a=Math.atan2(P.x-F.position.x,P.z-F.position.z),df=Math.abs(Math.atan2(Math.sin(a-F.rotation.y),Math.cos(a-F.rotation.y)));
@@ -169,9 +173,9 @@ G.tick.push(dt=>{
     if(SS.seen>.6)caught()}
   else SS.seen=0});
 hideBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!SS||!SS.on||SS.hiding||G.busy||CINE.on)return;let n=-1;for(let i=0;i<HTB.length;i++)if(dist(P.x,P.z,HTB[i][0],HTB[i][1])<1.5)n=i;if(n<0)return;
-  SS.hiding=true;SS.at=n;SS.chk=0;SS.chkT=6+Math.random()*5;P.x=HTB[n][0]+.1;P.z=HTB[n][1];P.tx=null;P.yaw=-Math.PI/2;P.pitch=.03;A.click()});
+  SS.hiding=true;SS.at=n;SS.chk=0;SS.chkT=6+Math.random()*5;P.x=HTB[n][0]+.1;P.z=HTB[n][1];P.tx=null;P.yaw=-Math.PI/2;P.pitch=.03;A.click();mut('Do not move. Do not breathe.',2200,1)});
 G.d2stealth=stealthStart;G.d2ss=()=>SS;
-outBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!SS||!SS.on||!SS.hiding)return;SS.hiding=false;P.x=HTB[SS.at][0]+.8;P.z=HTB[SS.at][1];P.tx=null;A.click()});
+outBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!SS||!SS.on||!SS.hiding)return;SS.hiding=false;P.x=HTB[SS.at][0]+.8;P.z=HTB[SS.at][1];P.tx=null;A.click();mut('Slowly... quietly.',1800,1)});
 async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click();await cineIn();
   if(i===0){
     await camTo(P.x,P.z,yawFrom(P.x,P.z,-3.75,-6.6),-.2,800);

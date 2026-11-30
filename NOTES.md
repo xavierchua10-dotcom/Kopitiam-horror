@@ -378,3 +378,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 204 (202611300770): middle table moved from x -1.7 to -0.7 so the shop is less cramped; its two seats, customers' walk-in route, serve spots, cups, Day 3 stains, Day 2 hide-and-seek table, Day 4 flashback + search and Day 5 goodbye all moved with it.
 - Build 205 (202611300780): Day 2 blackout - fuse box is open right away once the figure appears; hiding under tables is optional (no more three checkpoints).
 - Build 206 (202611300790): Day 2 hide-and-seek - the wipe table by the counter is now a hiding spot too (4 tables).
+- Build 207 (202611300800): Day 2 blackout - the boy now mutters in the dark (hide, figure checking the table, it leaves, it is turning, idle lines).
