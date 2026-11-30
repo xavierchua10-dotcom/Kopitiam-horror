@@ -124,7 +124,7 @@ function stealthEnd(){if(!SS||!SS.on)return;SS.on=false;SS.hiding=false;const F=
 async function caught(){
   if(SS.busyC)return;SS.busyC=true;G.busy=true;const F=G.FIG,hid=SS.hiding;SS.hiding=false;SS.catches++;
   hideBtn.style.display=outBtn.style.display='none';
-  const dx=P.x-F.position.x,dz=P.z-F.position.z,L=Math.hypot(dx,dz)||1,ry=Math.atan2(-dx,-dz);F.rotation.set(0,ry,0);
+  const dx=P.x-F.position.x,dz=P.z-F.position.z,L=Math.hypot(dx,dz)||1,ry=Math.atan2(dx,dz);F.rotation.set(0,ry,0);
   await tween(k=>{F.position.set(P.x-dx/L*(1.7-1.2*k),0,P.z-dz/L*(1.7-1.2*k))},hid?200:320);
   sfx('breath_fast',{g:.9,wet:.5,lp:3200});try{A.sting()}catch(_){}
   for(let i=0;i<10;i++){P.yaw+=(Math.random()-.5)*.2;await csleep(40)}
@@ -155,17 +155,18 @@ G.tick.push(dt=>{
   if(SS.pause>0){SS.pause-=dt;wait=true}
   const dx=tx-F.position.x,dz=tz-F.position.z,d=Math.hypot(dx,dz);
   if(!wait&&d>.15){const k=Math.min(1,sp*dt/d);F.position.x+=dx*k;F.position.z+=dz*k;F.position.y=Math.abs(Math.sin(performance.now()/300))*.02;
-    const want=Math.atan2(-dx,-dz);let df=want-F.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));F.rotation.y+=df*Math.min(1,dt*4)}
+    const want=Math.atan2(dx,dz);let df=want-F.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));F.rotation.y+=df*Math.min(1,dt*4)}
   else if(!wait&&d<=.15){
-    if(SS.chk===1){SS.chk=2;SS.pause=3.4;const t=HTB[SS.chkAt];F.rotation.y=Math.atan2(-(t[0]-F.position.x),-(t[1]-F.position.z))}
+    if(SS.chk===1){SS.chk=2;SS.pause=3.4;const t=HTB[SS.chkAt];F.rotation.y=Math.atan2(t[0]-F.position.x,t[1]-F.position.z)}
     else{SS.pause=1+Math.random()*1.4;let n=(Math.random()*WPT.length)|0;if(n===SS.wp)n=(n+1)%WPT.length;
       if(Math.random()<.4){let bd=1e9;WPT.forEach((w,i)=>{const q=dist(w[0],w[1],P.x,P.z);if(q<bd&&i!==SS.wp){bd=q;n=i}})}SS.wp=n}}
   if(SS.chk===2&&SS.pause<=0){SS.chk=0;SS.chkT=10+Math.random()*7}
   if(SS.chk===0&&SS.hiding){SS.chkT-=dt;if(SS.chkT<=0){SS.chk=1;SS.chkAt=SS.at}}
   /* sight */
   if(!SS.hiding&&SS.catches<3){const q=dist(F.position.x,F.position.z,P.x,P.z);
-    const a=Math.atan2(-(P.x-F.position.x),-(P.z-F.position.z)),df=Math.abs(Math.atan2(Math.sin(a-F.rotation.y),Math.cos(a-F.rotation.y)));
-    if(q<1.1||(q<6.5&&df<.95))SS.seen+=dt*(q<3?1.6:1);else SS.seen=Math.max(0,SS.seen-dt*1.5);
+    const a=Math.atan2(P.x-F.position.x,P.z-F.position.z),df=Math.abs(Math.atan2(Math.sin(a-F.rotation.y),Math.cos(a-F.rotation.y)));
+    const inShop=P.x>-4.9&&P.x<4.9&&P.z>-3.9&&P.z<3.9;   /* it cannot see through walls: the kitchen and store room are safe */
+    if(inShop&&(q<1.1||(q<6.5&&df<.95)))SS.seen+=dt*(q<3?1.6:1);else SS.seen=Math.max(0,SS.seen-dt*1.5);
     if(SS.seen>.6)caught()}
   else SS.seen=0});
 hideBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!SS||!SS.on||SS.hiding||G.busy||CINE.on)return;let n=-1;for(let i=0;i<3;i++)if(dist(P.x,P.z,HTB[i][0],HTB[i][1])<1.5)n=i;if(n<0)return;
