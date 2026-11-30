@@ -189,6 +189,16 @@ try{const T=THREE,Mt=c=>new T.MeshLambertMaterial({color:c}),ad=(geo,m,x,y,z)=>{
     if(!cand.length){nextAmb=now+6;return}
     const p=cand[Math.random()*cand.length|0];lastSp=p[2];F.userData.hunch=0;F.userData.up=0;F.userData.sit=0;F.position.set(p[0],0,p[1]);F.rotation.y=Math.atan2(P.x-p[0],P.z-p[1]);F.visible=true;amb=[p[0],p[1]];spawnAt=now;lookT=0})
 }
+/* the talking bubble: while someone speaks, the subtitle box floats over their head (bottom box when they are off-screen, or when it is you / narration) */
+{const sub=document.getElementById('sub'),V=new G.THREE.Vector3();let on=false;
+ G.tick.push(()=>{const w=ZS.bubSpk;
+   if(!w||!w.visible||!sub.classList.contains('on')){if(on){sub.classList.remove('bub');sub.style.left=sub.style.top='';on=false}return}
+   const h=w.userData&&w.userData.head;if(h&&h.getWorldPosition)h.getWorldPosition(V);else V.set(w.position.x,w.position.y+1.5,w.position.z);V.y+=.34;
+   V.project(G.camera);const ok=V.z<1&&Math.abs(V.x)<.86&&V.y>-.2&&V.y<.82;
+   if(!ok){if(on){sub.classList.remove('bub');sub.style.left=sub.style.top='';on=false}return}
+   const x=(V.x+1)/2*innerWidth,y=(1-V.y)/2*innerHeight;
+   if(!on){sub.classList.add('bub');on=true}
+   sub.style.left=Math.max(110,Math.min(innerWidth-110,x))+'px';sub.style.top=Math.max(70,y-8)+'px'})}
 /* ---- wall thickness pass: visual only (no collision change). trim goes OUTWARD on the street and INTO the wall line indoors ---- */
 {const TRIM=M(0xe6dcc0),DARK=M(0x9d9078),WIN=M(0xf3eee2),INT=M(0x8d7f66);
  const L={trim:[],dark:[],win:[],int:[]};
