@@ -121,7 +121,7 @@ function update(dt){
     if(ZS.lookT>1.4||d<2.2){ZS.lookT=0;doScare()}}
 }
 ZS.ema=33;let adT=0;let SHN=0;
-function frame(t){requestAnimationFrame(frame);const raw=t-ZS.last;if(raw<30)return;const dt=Math.min(.07,raw/1000);ZS.last=t;ZS.ema=ZS.ema*.93+Math.min(raw,200)*.07;adT+=raw;
+function frame(t){requestAnimationFrame(frame);const raw=t-ZS.last;if(raw<14)return;const dt=Math.min(.07,raw/1000);ZS.last=t;ZS.ema=ZS.ema*.93+Math.min(raw,200)*.07;adT+=raw;
   if(adT>1800){adT=0;if(ZS.QM==='auto'&&ZS.ema>44&&ZS.RES>.6){ZS.RES=Math.max(.6,ZS.RES-.1);try{localStorage.lo_res=ZS.RES}catch(_){}resize()}}
   update(dt);{const inH=P.x>3&&P.x<15.2&&P.z>15&&P.z<23.2;ZS.FIN+=((inH?.3:1)-ZS.FIN)*Math.min(1,dt*3);ZS.HV+=((inH?1:0)-ZS.HV)*Math.min(1,dt*3);
     /* the two shop tube lights are far out of range in the house, so borrow them there: every room stays evenly lit (fades out, hops, fades in) */

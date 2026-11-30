@@ -369,3 +369,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 195 (202611300680): objective marker toned down — floor ring thinner/dimmer, yellow triangle smaller/softer (world.js wpTick). Revert if too hard to see.
 - Build 196 (202611300690): Day 4 — red cast removed (lights, fog, smoke pulled toward grey, red screen glow off, Day 5 gets originals back); more blood on walls/floor; paper amulets stuck on every wall and scattered on the floor (day4.js tick, day4_red.js buildRed). Revert if too busy.
 - Build 197 (202611300700): Day 4 amulets/blood cut to about 40% and drawn as 9 instanced meshes (was ~170 separate meshes) — less busy, less lag.
+- Build 198 (202611300710): removed the 30 fps cap (frame loop now skips only frames <14 ms, so up to ~60 fps; 90/120 Hz screens run at 60). Auto-quality unchanged. Revert to raw<30 if phones run hot.
