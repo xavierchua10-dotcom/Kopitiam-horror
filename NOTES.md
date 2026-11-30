@@ -383,3 +383,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 209 (202611300820): Day 2 blackout - after the mop the lights go, he says 'What happened?' and the torch search plays by itself (store room, torch, door slams); next step is Open the door.
 - Build 210 (202611300830): Day 2 blackout - torch search is manual again (walk to the store room yourself); he still says 'What happened?' when the lights go.
 - Build 211 (202611300840): Day 2 blackout lines trimmed - only 'What happened...?' added, then Atuk keeps a torch in the store room; breaker lines back to original.
+- Build 212 (202611300850): Day 2 - blackout + hide-and-seek moved to the end of the closing chores (after the trash); after the fuse box it goes straight to Lock up.
