@@ -100,9 +100,10 @@ async function blkStart(){
   await flicker([.8,.1,.6,0,.25,0],90);G.setLights(false);G.applyLights(0);
   const am=AMBL();if(am)am.intensity=.11;     /* a little outline so the dark is scary, not unplayable */
   A.tone(60,38,.7,.12,'sine');A.nz(.5,200,90,.15,'lowpass');
-  await say('...The power just went.',2000);await say(sp('YOU','Atuk? ...Atuk, the lights!'),2200);await csleep(700);await say('Nobody answers. Only the fridge, humming.',2400);
-  await say('Atuk keeps a torch in the store room.',2400);
-  objT(BO[0].obj)}
+  await say('...The power just went.',1800);await say(sp('YOU','What happened...? Atuk?'),2200);await csleep(600);await say('Nobody answers. Only the fridge, humming.',2400);
+  await say(sp('YOU','The torch. Atuk keeps one in the store room.'),2600);
+  await camTo(-3.2,-5.5,yawFrom(-3.2,-5.5,-3.75,-6.6),-.1,1800);
+  await torchScene()}
 /* Day 2 blackout, free-roam hide and seek. The black figure lurks around the shop and only goes by SIGHT. Hop between the three tables to the fuse box.
    Under a table you are hidden and can look around (Go out button). In the open it sees you if you are in front of it and close. Caught: it lunges, you restart at the store room door
    (after 2 catches it can no longer see you, so nobody gets stuck). */
@@ -176,8 +177,8 @@ hideBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault(
   SS.hiding=true;SS.at=n;SS.chk=0;SS.chkT=6+Math.random()*5;P.x=HTB[n][0]+.1;P.z=HTB[n][1];P.tx=null;P.yaw=-Math.PI/2;P.pitch=.03;A.click();mut('Do not move. Do not breathe.',2200,1)});
 G.d2stealth=stealthStart;G.d2ss=()=>SS;
 outBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!SS||!SS.on||!SS.hiding)return;SS.hiding=false;P.x=HTB[SS.at][0]+.8;P.z=HTB[SS.at][1];P.tx=null;A.click();mut('Slowly... quietly.',1800,1)});
-async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click();await cineIn();
-  if(i===0){
+/* the torch search plays by itself: the boy walks to the store room, finds the torch, the door slams */
+async function torchScene(){
     await camTo(P.x,P.z,yawFrom(P.x,P.z,-3.75,-6.6),-.2,800);
     handAct('reach',900);await csleep(600);A.nz(.3,400,250,.1);await say('A box of old cups. Dust.',1900);
     await camTo(P.x,P.z,yawFrom(P.x,P.z,-4.4,-6.3),-.3,700);
@@ -197,6 +198,8 @@ async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click()
       await torchFlick([0,9,2,9]);
       await say('...The door shut by itself.',2200)}
     bi=d?2:1;bt=0;objT(BO[bi].obj)}
+async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click();await cineIn();
+  if(i===0){await torchScene()}
   else if(i===2){
     const d=SD();bt++;
     await camTo(P.x,P.z,yawFrom(P.x,P.z,-2.5,-5.5),-.1,500);
