@@ -4,7 +4,7 @@ const {$,sleep,resize,isLand,initAudio,A,setTime,applyLights,lightsOnNow,P,objT,
 /* ---------- start ---------- */
 resize();
 async function goFull(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'})}catch(_){}try{await screen.orientation.lock('landscape')}catch(_){}}
-async function begin(){goFull();$('title').style.display='none';initAudio();if(ZS.ac&&ZS.ac.state==='suspended')ZS.ac.resume();
+async function begin(){gearOn(false);goFull();$('title').style.display='none';initAudio();if(ZS.ac&&ZS.ac.state==='suspended')ZS.ac.resume();
   if(/[?&]day5/.test(location.search)&&G.day5)return G.day5();
   if(/[?&]day4/.test(location.search)&&G.day4)return G.day4();
   if(/[?&]day3/.test(location.search)&&G.day3)return G.day3();
@@ -28,11 +28,20 @@ const fxMark=()=>{document.querySelectorAll('#fq button').forEach(x=>x.classList
 fxMark();qMark();
 document.querySelectorAll('#cq button').forEach(x=>{x.classList.toggle('on',(x.dataset.s==='1')===ZS.SMOOTH);x.addEventListener('click',()=>{if((x.dataset.s==='1')===ZS.SMOOTH)return;try{localStorage.lo_smooth=x.dataset.s}catch(_){}location.reload()})});
 /* the landscape title: the first tap turns the phone sideways and shows this screen with the title theme; the next tap starts the game */
+/* settings: a gear on the title screens opens one Quality choice (it reuses the Auto / High / Low buttons) */
+const GEAR=$('gear'),SET=$('settings');
+const nowTxt=()=>{const f=ZS.FXM;$('snow').textContent='Now: '+Math.round(ZS.RES*100)+'% resolution \u00b7 effects '+(f==='off'?'off':f==='full'?'on':'auto')};
+GEAR.addEventListener('click',e=>{e.stopPropagation();nowTxt();SET.classList.add('on')});
+const closeSet=()=>SET.classList.remove('on');
+SET.addEventListener('click',e=>{if(e.target===SET)closeSet()});SET.querySelector('.sx').addEventListener('click',closeSet);
+$('how').addEventListener('click',()=>$('howtxt').classList.toggle('on'));
+$('qq').addEventListener('click',()=>setTimeout(nowTxt,0));
+const gearOn=v=>GEAR.classList.toggle('on',v);gearOn(!ZS.SCQ);
 const LT=$('ltitle');let theme=null,ltAt=0,ltBusy=false,thT=0;
 function themeTo(v,ms,done){clearInterval(thT);if(!theme)return;const v0=theme.volume,t0=performance.now();thT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{theme.volume=Math.max(0,Math.min(1,v0+(v-v0)*k))}catch(_){}if(k>=1){clearInterval(thT);if(done)done()}},60)}
-function showLT(){goFull();$('title').style.display='none';LT.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{LT.style.opacity=1}));ltAt=performance.now();
+function showLT(){gearOn(true);goFull();$('title').style.display='none';LT.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{LT.style.opacity=1}));ltAt=performance.now();
   try{theme=new Audio('./sfx/title_theme.mp3');theme.loop=true;theme.volume=0;const p=theme.play();if(p&&p.catch)p.catch(()=>{});themeTo(.55,3500)}catch(_){theme=null}}
-LT.addEventListener('click',()=>{if(ltBusy||performance.now()-ltAt<900)return;ltBusy=true;themeTo(0,1400,()=>{try{theme.pause()}catch(_){}theme=null});LT.style.opacity=0;setTimeout(()=>{LT.style.display='none'},800);begin()});
-$('begin').addEventListener('click',()=>{if(ZS.SCQ)ZS.playScene(ZS.SCQ);else if(/[?&](day[2-5]|skiptitle)/.test(location.search))begin();else showLT()});
+LT.addEventListener('click',()=>{if(ltBusy||performance.now()-ltAt<900)return;ltBusy=true;gearOn(false);themeTo(0,1400,()=>{try{theme.pause()}catch(_){}theme=null});LT.style.opacity=0;setTimeout(()=>{LT.style.display='none'},800);begin()});
+$('begin').addEventListener('click',()=>{if(ZS.SCQ){gearOn(false);ZS.playScene(ZS.SCQ)}else if(/[?&](day[2-5]|skiptitle)/.test(location.search)){gearOn(false);begin()}else showLT()});
 Object.assign(ZS,{goFull,begin});
 }

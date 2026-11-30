@@ -113,3 +113,21 @@ body.cine #sub{bottom:calc(12% + 12px)!important;z-index:8}
 #ltitle .lt-rot{display:none;position:absolute;left:0;right:0;top:14%;text-align:center;font-size:13px;letter-spacing:3px;color:#a8a09a}
 @keyframes ltp{0%,100%{opacity:.35}50%{opacity:1}}
 @media (orientation:portrait){#ltitle .lt-rot{display:block}#ltitle .lt-tap{bottom:30vh;font-size:13px;letter-spacing:.35em}}
+
+/* settings: one Quality choice, behind a gear on the title screens */
+#gear{position:fixed;top:max(10px,2vh);right:max(12px,2vw);z-index:80;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:#cfc9e4;display:none;align-items:center;justify-content:center;padding:0}
+#gear.on{display:flex}
+#settings{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:10px}
+#settings.on{display:flex}
+#settings .sbox{position:relative;width:min(560px,92vw);max-height:92vh;overflow:auto;background:#120f1a;border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:clamp(12px,3.5vh,26px) clamp(16px,4vw,30px);box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:left}
+#settings h2{margin:0 0 clamp(8px,2.4vh,16px);font-size:clamp(16px,4.6vh,22px);letter-spacing:4px;font-weight:700;color:#efeaff}
+#settings h2:after{content:"";display:block;width:26px;height:3px;background:#F2B531;border-radius:2px;margin-top:8px}
+#settings .sx{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#efeaff;font-size:22px;line-height:1;padding:0;margin:0}
+#settings .srow b{display:block;font-size:clamp(14px,3.8vh,17px);color:#efeaff;margin-bottom:6px}
+#settings #qq{margin-top:2px;display:inline-flex}
+#settings #snow{margin-top:8px;font-size:clamp(11px,3vh,13px);color:#F2B531}
+#settings .sdesc{margin-top:4px;font-size:clamp(11px,3vh,13px);color:#8f88ad;line-height:1.5}
+#settings .shint{margin-top:clamp(8px,2.6vh,16px);padding:10px 12px;border:1px solid rgba(242,181,49,.35);background:rgba(242,181,49,.08);border-radius:14px;font-size:clamp(11px,3vh,13px);color:#e8d6aa;line-height:1.5}
+#settings #how{margin:0;padding:0 2px;border:0;background:none;color:#F2B531;font-weight:700;font-size:inherit;box-shadow:none;border-radius:0}
+#settings #howtxt{display:none;margin-top:6px;color:#cdbf98}
+#settings #howtxt.on{display:block}
