@@ -2,11 +2,11 @@
    Everything here is optional: if a file is missing or audio is off, the game falls back to the old sounds. */
 export default function install(G){
   const NAMES=['knock_1','knock_2','knock_3','knock_4','switch','clink','door_squeak','jiggle','shutter_motor','loop_fluor','loop_fridge','clock','chop','drawer_squeak','metal_scrape','step_1','step_2','step_3','step_4','step_5','step_6','loop_ac','loop_static','loop_rain','tap_drip','screech_drag','slosh','bag',
-    'house_creak','mech_moan','creepy_3','creepy_5','breath_slow','breath_fast','yell_far','drone_doom','bell_low',
+    'house_creak','creepy_3','creepy_5','breath_slow','breath_fast','yell_far','drone_doom','bell_low',
     'piano_stinger_dissonent','piano_stinger_dissonent_2','stinger','slow_stinger','metal_resonance','metal_twang',
-    'monster_growl_1','monster_growl_5','monster_roar_2','monster_roar_4','monster_grunt_long','monster_breath',
-    'zombie','zombie_6','zombie_8','tone_moaning','tone_moaning_deep_3','ghost_moan_2','ghost_scream_3','ghost_chior',
-    'harmonized_tone_pleasant_but_spooky','child_laugh','child_laugh_7','laugh_spooky_4','scratch_high_pitch','hiss',
+    'monster_breath',
+    'tone_moaning','tone_moaning_deep_3','ghost_moan_2','ghost_scream_3','ghost_chior',
+    'harmonized_tone_pleasant_but_spooky','child_laugh','child_laugh_7','scratch_high_pitch','hiss',
     'piano_drone_low_sustained_2','piano_crescendo','spooky_ambience','suspenseful_pitch_increase','bite','injured','truck_pass','chant_wrong'];
   const buf={},pick=a=>a[Math.random()*a.length|0];
   let started=false,verb=null;
@@ -80,9 +80,7 @@ export default function install(G){
   E.metal=mk(['metal_twang'],{g:.3,lp:2600,rate:.85});
   E.moan=mk(['tone_moaning','ghost_moan_2'],{g:.4,lp:1800});
   E.deepmoan=mk(['tone_moaning_deep_3'],{g:.45,lp:1500});
-  E.laugh=mk(['child_laugh_7','child_laugh','laugh_spooky_4'],{g:.32,lp:3000});
-  E.zombie=mk(['zombie','zombie_6','zombie_8'],{g:.45,lp:1500});
-  E.growl=mk(['monster_growl_1','monster_growl_5','monster_grunt_long'],{g:.45,lp:1400,rate:.82});
+  E.laugh=mk(['child_laugh_7','child_laugh'],{g:.32,lp:3000});
   E.scream=mk(['ghost_scream_3'],{g:.24,lp:1100,rate:.9});
   E.scratch=mk(['scratch_high_pitch'],{g:.22,lp:3500});
   E.hiss=mk(['hiss'],{g:.2,lp:3000});
@@ -94,7 +92,6 @@ export default function install(G){
   const creak0=E.creak;E.creak=(g,p)=>{if(buf.house_creak&&Math.random()<.7)play('house_creak',{g:.5*g,lp:2400,p,amb:true,rate:.9+Math.random()*.2,wet:.3});else creak0(g,p)};
   E.breath=(g,p)=>{play(pick(['breath_slow','breath_fast','monster_breath']),{g:.45*g,lp:1800,p,amb:true,wet:.3})};
   E.creepy=mk(['creepy_3','creepy_5'],{g:.3,lp:2400,wet:.4});
-  E.mech=mk(['mech_moan'],{g:.3,lp:1800});
   E.doom=mk(['drone_doom'],{g:.4,lp:900});
   E.yell=mk(['yell_far'],{g:.32,lp:1500,wet:.6});
   E.bell=mk(['bell_low'],{g:.28,lp:3000,wet:.6});
@@ -114,8 +111,8 @@ export default function install(G){
   const D=G.AMBD;
   D[1].ev.push('metal','chop');
   D[2].ev.push('metal','moan','scratch','bed','creepy','chop','drawer');
-  D[3].ev.push('moan','deepmoan','laugh','scratch','bed','hiss','creepy','mech','doom','chop','drawer','metalscr');
-  D[4].ev.push('moan','deepmoan','scream','drone','hiss','creepy','mech','doom','yell','metalscr');
+  D[3].ev.push('moan','deepmoan','laugh','scratch','bed','hiss','creepy','doom','chop','drawer','metalscr');
+  D[4].ev.push('moan','deepmoan','scream','drone','hiss','creepy','doom','yell','metalscr');
   D[5].ev.push('choir','harm','bell');
 
 
@@ -169,5 +166,5 @@ export default function install(G){
     if(G.state!=='d4_run'||!G.FIG||!G.FIG.visible)return;
     gt-=dt;if(gt>0)return;gt=3.2+Math.random()*3;
     const d=Math.hypot(G.P.x-G.FIG.position.x,G.P.z-G.FIG.position.z),k=Math.max(.15,Math.min(1,(14-d)/10));
-    play(pick(['monster_growl_5','monster_roar_4','zombie_6','monster_growl_1']),{g:.6*k,lp:900+k*1800,rate:.8+Math.random()*.15,p:Math.random()<.5?-.5:.5})});
+    {play(pick(['breath_fast','breath_fast','monster_breath','tone_moaning_deep_3']),{g:.7*k,lp:1200+k*1800,rate:.9+Math.random()*.15,p:Math.random()<.5?-.5:.5,wet:.35});if(k>.5)play('step_'+(1+(Math.random()*6|0)),{g:.5*k,rate:1.1,wet:.15,at:.35})}});
 }
