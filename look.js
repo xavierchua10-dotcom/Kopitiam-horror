@@ -236,4 +236,5 @@ import('./store.js'+V).then(m=>m.default(G)).catch(e=>console.warn('store not lo
 import('./close.js'+V).then(m=>m.default(G)).catch(e=>console.warn('close not loaded',e));
 import('./sfx.js'+V).then(m=>m.default(G)).catch(e=>console.warn('sfx not loaded',e));
 import('./watch.js'+V).then(m=>m.default(G)).catch(e=>console.warn('watch not loaded',e));
+import('./dread.js'+V).then(m=>m.default(G)).catch(e=>console.warn('dread not loaded',e));
 }
