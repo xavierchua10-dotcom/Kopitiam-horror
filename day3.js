@@ -141,7 +141,7 @@ async function start(){
   window.__doorG.rotation.y=0;CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;lids(0,0);G.setBlur(true);
   $('fade').style.transition='opacity 1s';$('fade').style.opacity=1;
   await G.dayCard(3,G.tm('6:30 AM'),2800);
-  await cineIn();haze.style.opacity=1;
+  await cineIn();haze.style.opacity=0;
   $('fade').style.transition='opacity 1.2s';$('fade').style.opacity=0;startAlarm();await sleep(1600);
   await lids(.2,500);await sleep(240);await lids(0,220);await sleep(300);await lids(.6,560);await lids(0,200);await sleep(200);
   G.setBlur(false);await lids(1,800);
@@ -252,7 +252,7 @@ async function bathScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await say(sp('YOU','...No. No, no, no.'),1900);
   /* blink: gone */
   await lids(0,220);shk=0;clearInterval(hbL);clearInterval(gush);tapOff();STREAM.scale.x=1;STREAM.material.color.setHex(sc0);
-  bm.forEach(m=>m.material.opacity=0);flood.visible=false;flood.material.color.set(0xffffff);haze.style.background=hz0;A.click();
+  bm.forEach(m=>m.material.opacity=0);flood.visible=false;flood.material.color.set(0xffffff);haze.style.background=hz0;haze.style.opacity=0;A.click();
   if(leaf)leaf.rotation.y=lf0;await csleep(1600);
   await lids(1,900);
   await say('A drip. Only that.',2400);
