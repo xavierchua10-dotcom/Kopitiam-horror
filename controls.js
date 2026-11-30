@@ -104,7 +104,7 @@ function update(dt){
    {const cp=LZ.position,dd=Math.hypot(zx-cp.x,zz-cp.z)+Math.abs(zy-cp.y);
     if(dd>1.5){ZS.ZKc+=(0-ZS.ZKc)*Math.min(1,dt*9);if(ZS.ZKc<.06){cp.set(zx,zy,zz)}}
     else{const a=Math.min(1,dt*6);cp.x+=(zx-cp.x)*a;cp.y+=(zy-cp.y)*a;cp.z+=(zz-cp.z)*a;ZS.ZKc+=(zk-ZS.ZKc)*a}
-    ZS.ZK=ZS.ZKc;LZ.intensity=ZS.lightF*ZS.ZK}}
+    ZS.ZK=ZS.ZKc;LZ.intensity=ZS.lightF*ZS.ZK*ZS.ZD}}
   fan.rotation.y+=dt*(ZS.lightsOn?2.2:.4);
   d1tick(dt);npcTick(dt);markers(performance.now());handTick(dt);
   if(P.fy!==null){let df=P.fy-P.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));if(Math.abs(df)<.02)P.fy=null;else P.yaw+=df*Math.min(1,dt*6)}

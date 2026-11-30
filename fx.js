@@ -64,13 +64,13 @@ const AMB={duck(ms){if(!ZS.ac||!ZS.ambG)return;const t=ZS.ac.currentTime;ZS.ambG
   ev(k){if(AEV[k])AEV[k](1,Math.random()<.5?-.6:.6)}};
 
 /* ---------- lights ---------- */
-ZS.FIN=1;ZS.HV=0;ZS.DIM=1;ZS.lightF=0;ZS.lightsOn=false;ZS.TIME='night';let AB=.02;let AK=.4;ZS.SK=26;let HK=16;let LK=8;
+ZS.FIN=1;ZS.HV=0;ZS.DIM=1;ZS.ZD=1;ZS.AD=1;ZS.lightF=0;ZS.lightsOn=false;ZS.TIME='night';let AB=.02;let AK=.4;ZS.SK=26;let HK=16;let LK=8;
 const SKY={day:{bg:0xb4d2e6,fd:.012,amb:0xf2f5fa,ab:1.5,ak:.15,sk:0,hk:2,lk:2,lamp:0,star:0,drone:.012},
  dusk:{bg:0xc9805e,fd:.026,amb:0xffc4a0,ab:.8,ak:.2,sk:10,hk:8,lk:4,lamp:.6,star:0,drone:.03},
  night:{bg:0x05070a,fd:.075,amb:0x6070a0,ab:.02,ak:.4,sk:26,hk:16,lk:8,lamp:1,star:1,drone:.05}};
 function setTime(t,raw){{const d=(/^d([1-5])_/.exec(ZS.state)||[])[1]|0;if(!raw&&d>=2&&d<=4&&(t==='day'||t==='dusk'))t='night'}ZS.TIME=t;const k=SKY[t];ZS.LAMPK=k.lamp;scene.background.setHex(k.bg);scene.fog.density=k.fd;if(t!=='night')scene.fog.color.setHex(k.bg);amb.color.setHex(k.amb);AB=k.ab;AK=k.ak;ZS.SK=k.sk;HK=k.hk;LK=k.lk;
  GLOWS.forEach(g=>{g.visible=k.lamp>0;g.material.opacity=k.lamp});if(ZS.DOME){ZS.DOME.visible=t!=='night';if(SKYT[t]){ZS.DOME.material.map=SKYT[t];ZS.DOME.material.needsUpdate=true}}ZS.STARS.visible=ZS.MOON.visible=k.star>0;if(droneG)droneG.gain.value=k.drone;applyLights(ZS.lightF)}
-function applyLights(f){ZS.lightF=f;POOLS.forEach(p=>{p.m.material.opacity=p.b*(p.st?ZS.LAMPK:Math.min(1,f)*({day:.22,dusk:.7,night:1})[ZS.TIME])});{const k=(.16+.3*Math.min(1,f))*({day:1,dusk:.6,night:.2})[ZS.TIME];HCEIL.color.setRGB(.81*k,.78*k,.72*k)}L1.intensity=f*LK*ZS.DIM;L2.intensity=f*LK*ZS.DIM;LZ.intensity=f*ZS.ZK*ZS.DIM;amb.intensity=AB+f*AK+(f>0&&ZS.TIME==='day'?.12:0);tubeMat.forEach(m=>m.color.setRGB(.2+.8*f,.22+.8*f,.25+.8*f));if(ZS.TIME==='night')scene.fog.color.setRGB(.02+.01*f,.027+.01*f,.04+.01*f);A.humv&&ZS.ac&&A.humv(f*.014)}
+function applyLights(f){ZS.lightF=f;POOLS.forEach(p=>{p.m.material.opacity=p.b*(p.st?ZS.LAMPK:Math.min(1,f)*({day:.22,dusk:.7,night:1})[ZS.TIME])});{const k=(.16+.3*Math.min(1,f))*({day:1,dusk:.6,night:.2})[ZS.TIME];HCEIL.color.setRGB(.81*k,.78*k,.72*k)}L1.intensity=f*LK*ZS.DIM;L2.intensity=f*LK*ZS.DIM;LZ.intensity=f*ZS.ZK*ZS.DIM*ZS.ZD;{const kk=Math.min(1,(1-ZS.ZD)/.78);LZ.color.setRGB(.875-.251*kk,.933-.211*kk,.878-.211*kk)}amb.intensity=(AB+f*AK+(f>0&&ZS.TIME==='day'?.12:0))*ZS.AD;tubeMat.forEach(m=>m.color.setRGB(.2+.8*f,.22+.8*f,.25+.8*f));if(ZS.TIME==='night')scene.fog.color.setRGB(.02+.01*f,.027+.01*f,.04+.01*f);A.humv&&ZS.ac&&A.humv(f*.014)}
 async function flicker(pat,gap=70){for(const v of pat){applyLights(v);await sleep(gap+Math.random()*50)}}
 async function lightsOnNow(){await flicker([.3,0,.8,0,0,.6,1,.2,1]);ZS.lightsOn=true}
 function lightsOffNow(){ZS.lightsOn=false;applyLights(0)}

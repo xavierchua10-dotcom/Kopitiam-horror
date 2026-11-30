@@ -166,6 +166,9 @@ try{const T=THREE,Mt=c=>new T.MeshLambertMaterial({color:c}),ad=(geo,m,x,y,z)=>{
   window.__ambNow=()=>{nextAmb=0};
   G.tick.push(dt=>{
     const sc=scaryNow();
+    /* the side rooms at night: the kitchen / zone light gets weak and cold, and the general glow drops while you are in the kitchen, store room, lane or bathroom */
+    {const side=P.z<-3.8||P.x<-6.8,zt=sc?.22:1,at=sc&&side?.45:1;
+     if(Math.abs(ZS.ZD-zt)>.004||Math.abs(ZS.AD-at)>.004){ZS.ZD+=(zt-ZS.ZD)*Math.min(1,dt*1.5);ZS.AD+=(at-ZS.AD)*Math.min(1,dt*2);applyLights(ZS.lightF)}}
     const tg=sc?.55:1;if(Math.abs(ZS.DIM-tg)>.005){ZS.DIM+=(tg-ZS.DIM)*Math.min(1,dt*1.5);applyLights(ZS.lightF)}
     if(sc){scene.fog.color.lerp(new T.Color(0x0b1218),Math.min(1,dt*1.2));if(scene.fog.density<.04)scene.fog.density=Math.min(.04,scene.fog.density+dt*.02)}
     const F=G.FIG;if(!F)return;const now=performance.now()/1000;
