@@ -364,3 +364,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 190 (202611300630): new title theme — deep monk-style prayer chant climbing low to high, turning wrong, cut dead, one whisper and a low bell (wordless, synthesized; swap for a real recording if one is licensed).
 - Build 191 (202611300640): removed the talking bubble (it covered faces in close-ups); back to the bottom subtitle box.
 - Build 192 (202611300650): fixed the Day 1-5 title cards being hidden behind the wake-up eyelids (card layer raised).
+- Build 193 (202611300660): day cards now show a short loading line then wait for a tap ('TAP TO CONTINUE'); ?notap skips the tap for test runs.

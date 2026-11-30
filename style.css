@@ -135,3 +135,11 @@ body.cine #sub{bottom:calc(12% + 12px)!important;z-index:8}
 
 /* day cards must sit above the wake-up eyelids and the cinematic bars, or they are invisible */
 #dday{z-index:60}
+
+/* day card: loading line, then tap to continue */
+#dday .pg{position:absolute;left:0;right:0;bottom:2.6%;display:flex;flex-direction:column;align-items:center;gap:.9vh}
+#dday .lt{font-family:ui-monospace,Menlo,monospace;font-size:clamp(9px,1.9vh,14px);letter-spacing:.5em;color:#bdb4c4}
+#dday .lt.go{color:#f0e6d8;animation:ddp 1.6s ease-in-out infinite}
+#dday .ln{width:clamp(140px,24vw,240px);height:2px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden;transition:opacity .4s}
+#dday .ln i{display:block;height:100%;width:0;background:#d23a3a;transition:width 2.1s linear}
+@keyframes ddp{0%,100%{opacity:.45}50%{opacity:1}}

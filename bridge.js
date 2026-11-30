@@ -12,8 +12,13 @@ function regDoor(g,closed,open,pos,aabb,lock){const d={g,closed,open,aabb,anim:f
 function doorTick(){for(const d of DOORS){const closed=Math.abs(d.g.rotation.y-d.closed)<.3;if(closed&&!d.inb){AABB.push(d.aabb);d.inb=true}else if(!closed&&d.inb){const i=AABB.indexOf(d.aabb);if(i>=0)AABB.splice(i,1);d.inb=false}}}
 /* day title cards (horror style); every day calls this */
 async function dayCard(n,tm,ms=2600){const T=['','Opening','Again','The Knock','The Fire','Goodbye'],S=['','A NORMAL DAY','SOMETHING IS WRONG','DO NOT ANSWER','FIND WHAT IS LEFT','ONE LAST ORDER'],el=$('dday');
-  el.className=n===5?'five':'';el.innerHTML=`<i class="bgi" style="background-image:url(cards/d${n}.jpg)"></i><b class="bar"></b><b class="bar b"></b><div class="ct"><div class="k">DAY</div><div class="n" data-t="${n}">${n}</div><div class="t">${T[n]}</div><div class="s">${S[n]}</div></div><div class="cl">${tm}</div>`;
-  el.style.opacity=1;await sleep(ms);el.style.opacity=0}
+  el.className=n===5?'five':'';el.innerHTML=`<i class="bgi" style="background-image:url(cards/d${n}.jpg)"></i><b class="bar"></b><b class="bar b"></b><div class="ct"><div class="k">DAY</div><div class="n" data-t="${n}">${n}</div><div class="t">${T[n]}</div><div class="s">${S[n]}</div></div><div class="cl">${tm}</div><div class="pg"><div class="lt">LOADING</div><div class="ln"><i></i></div></div>`;
+  el.style.opacity=1;
+  if(/[?&]notap/.test(location.search)){await sleep(ms);el.style.opacity=0;return}      // test runs skip the tap
+  await sleep(500);const bar=el.querySelector('.ln i'),lt=el.querySelector('.lt');bar.style.width='100%';await sleep(2100);
+  lt.textContent='TAP TO CONTINUE';lt.classList.add('go');el.querySelector('.ln').style.opacity=0;el.style.pointerEvents='auto';
+  await new Promise(res=>{const h=()=>{el.removeEventListener('pointerdown',h);res()};el.addEventListener('pointerdown',h)});
+  el.style.pointerEvents='';el.style.opacity=0}
 const G={torch,dayCard,KC,flo,wall,doorLeaf,regDoor,tm:nightClock,yawFrom,ZONES,AABB,AMB,person,THREE,scene,camera,P,EYE,A,CINE,D,WPS,atuk,CROWD,HOME,QUEUE,FEET,shutter,radio,BULB,STREAM,ALK,stain,cupsD,tick:[],day2:null,day3:null,day4:null,day5:null,stools,fan,
   $,sleep,say,sp,cineIn,cineOut,camTo,yawTo,csleep,tween,handAct,pose,objT,setClock,setTime,applyLights,bulbSet,flicker,tapOn,tapOff,lids,startAlarm,stopAlarm,drawClock,
   showCrowd,drawBoard,day1Props,shutBlock,chWipe,chCups,chStock,chRefill,DRINKS,SERVED,mkDrink,svDrink,ctex,isLand,atukLeave,M,B,box,
