@@ -356,3 +356,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 182: removed the street figure from dread.js (the game already has the random shadow figure); Day 3 keeps the customer turning and a stool.
 - Build 183 (202611300560): night lighting for kitchen, bathroom, store room and lane — weaker cooler kitchen light and dimmer general glow in side rooms on scary nights (Day 2-4).
 - Build 184 (202611300570): removed the ambient red heartbeat tint on Day 3 and the mild red tint on Day 4 shop scenes (fire / run / climax reds kept).
+- Build 185 (202611300580): two story-fitting dread sounds — far-off crash echo (Day 2) and a customer humming that stops when you look (Day 3).
