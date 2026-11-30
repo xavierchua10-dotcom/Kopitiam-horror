@@ -379,3 +379,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 205 (202611300780): Day 2 blackout - fuse box is open right away once the figure appears; hiding under tables is optional (no more three checkpoints).
 - Build 206 (202611300790): Day 2 hide-and-seek - the wipe table by the counter is now a hiding spot too (4 tables).
 - Build 207 (202611300800): Day 2 blackout - the boy now mutters in the dark (hide, figure checking the table, it leaves, it is turning, idle lines).
+- Build 208 (202611300810): Day 2 blackout - the boy speaks when the power cuts (calls for Atuk) and when the lights come back (thank god, just the pipes).
