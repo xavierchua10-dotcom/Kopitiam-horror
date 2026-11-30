@@ -88,12 +88,12 @@ async function run(i){if(G.busy||CINE.on||i!==ci)return;G.busy=true;A.click();aw
 const BO=[{x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Find the torch in the store room',fn:()=>blkRun(0)},
  {x:-3.9,z:.5,tx:-4.9,tz:.5,obj:'Check the fuse box',fn:()=>blkRun(1)},
  {x:-3.2,z:-5.5,tx:-2.5,tz:-5.5,obj:'Open the door',fn:()=>blkRun(2)},
- {x:-2.1,z:-1.8,tx:-3,tz:-1.8,obj:'Something is in the shop. Hide under the table',fn:()=>blkRun(3)}];
+ {get x(){return HTB[Math.min(2,SS?SS.cur:0)][0]},get z(){return HTB[Math.min(2,SS?SS.cur:0)][1]},get tx(){return this.x},get tz(){return this.z},obj:'Stay out of its sight',fn:null}];
 let bi=0,bt=0;
 const SD=()=>G.DOORS.find(d=>Math.abs(d.g.position.x+2.5)<.06&&Math.abs(d.g.position.z+5.0)<.06);
 const sfx=(n,o)=>{try{if(G.SFX&&G.SFX.has(n))G.SFX.play(n,o)}catch(_){}};
 const torchFlick=async pat=>{for(const v of pat){G.torch.intensity=v;await csleep(70+Math.random()*60)}};
-WPS.d2_blk={get x(){return BO[bi].x},get z(){return BO[bi].z},get tx(){return BO[bi].tx},get tz(){return BO[bi].tz},get lab(){return BO[bi].obj},manual:true,r:.6,go:1,get fn(){return BO[bi].fn}};
+WPS.d2_blk={get x(){return BO[bi].x},get z(){return BO[bi].z},get tx(){return BO[bi].tx},get tz(){return BO[bi].tz},get lab(){return BO[bi].obj},get manual(){return bi!==3},r:.6,go:1,get fn(){return BO[bi].fn}};
 const AMBL=()=>scene.children.find(o=>o.isAmbientLight);
 async function blkStart(){
   bi=0;bt=0;{const d=SD();if(d)d.lock=null}G.state='d2_blk';
@@ -103,46 +103,75 @@ async function blkStart(){
   await say('...The power just went.',2000);
   await say('Atuk keeps a torch in the store room.',2400);
   objT(BO[0].obj)}
-/* the black figure walks the dark shop: hide under the table with the torch off. Stay still and it passes; touch the screen while it is close and it finds you (then you try again; the third time it always passes). */
-let hbt=0;
-async function hide(){
-  hbt++;const F=G.FIG;F.rotation.order='YXZ';G.torch.intensity=0;const hl=new G.THREE.PointLight(0x9fb4d8,3.2,8,2);hl.position.set(-1.0,1.7,-1.8);G.scene.add(hl);   /* a cold glimmer from the street, just enough to see its legs (removed again afterwards) */
-  await Promise.all([camTo(-2.9,-1.8,-Math.PI/2,.03,900),tween(k=>{EYE.y=1.6-1.18*k},900)]);
-  await say('Hold still. Do not touch the screen.',2600);
-  let caught=false,near=false;const dn=()=>{if(near)caught=true};
-  document.addEventListener('pointerdown',dn,true);document.addEventListener('keydown',dn,true);
-  const imm=hbt>=3;let st=0;
-  const walk=async(x0,z0,x1,z1,ms)=>{const ry=yawFrom(x0,z0,x1,z1);F.rotation.set(0,ry,0);const t0=performance.now();
-    await tween(k=>{F.position.set(x0+(x1-x0)*k,Math.abs(Math.sin(k*ms/260))*.02,z0+(z1-z0)*k);const n=((performance.now()-t0)/640)|0;if(n!==st){st=n;A.step()}},ms)};
-  try{
-    F.visible=true;F.position.set(3.4,0,-3.2);A.tone(55,40,1.2,.1,'sine');
-    await walk(3.4,-3.2,-1.5,-1.65,5200);
-    near=true;
-    await walk(-1.5,-1.65,-2.15,-1.78,1600);
-    F.rotation.set(0,Math.PI/2,0);                 /* it stops and faces your table */
-    A.nz(.2,600,200,.06,'lowpass');
-    for(let t=0;t<2800&&!(caught&&!imm);t+=100)await csleep(100);
-    if(caught&&!imm){
-      /* it bends down and looks under the table */
-      F.rotation.set(0,Math.PI/2,0);
-      await tween(k=>{F.rotation.x=-1.1*k;F.position.set(-2.15-.12*k,0,-1.78)},380);
-      sfx('breath_fast',{g:.9,wet:.5,lp:3200});try{A.sting()}catch(_){}
-      for(let i=0;i<10;i++){P.yaw=-Math.PI/2+(Math.random()-.5)*.14;await csleep(40)}
-      await flicker([.5,0,.7,0],70);
-      F.visible=false;F.rotation.set(0,0,0);EYE.y=1.6;P.x=-2.8;P.z=-5.5;P.yaw=yawFrom(-2.8,-5.5,-2.5,-5.5);
-      await say('...It saw me. Quietly this time.',2400);
-      return}
-    /* it loses interest and walks away */
-    F.rotation.set(0,yawFrom(-2.15,-1.78,-2.4,-3.7),0);
-    near=false;
-    await walk(-2.15,-1.78,-2.4,-3.7,3600);
-    F.visible=false;
-  }finally{G.scene.remove(hl);document.removeEventListener('pointerdown',dn,true);document.removeEventListener('keydown',dn,true);F.rotation.order='XYZ'}
-  await say('...It is gone.',1800);
-  await Promise.all([tween(k=>{EYE.y=.42+1.18*k},900),camTo(-2.2,-1.8,yawFrom(-2.2,-1.8,-4.9,.5),0,900)]);
-  G.torch.intensity=9;sfx('torch_on',{g:.7});
-  bi=1;bt=0;objT(BO[1].obj)}
-G.d2hide=hide;
+/* Day 2 blackout, free-roam hide and seek. The black figure lurks around the shop and only goes by SIGHT. Hop between the three tables to the fuse box.
+   Under a table you are hidden and can look around (Go out button). In the open it sees you if you are in front of it and close. Caught: it lunges, you restart at the store room door
+   (after 2 catches it can no longer see you, so nobody gets stuck). */
+const HTB=[[-3,-1.8],[-1.7,.3],[-3,1.2]],WPT=[[3.2,-2.6],[1.2,-1.2],[-.6,-2.8],[-1.6,-.4],[.6,1.8],[-2,2.6],[3,1.4],[-3.4,-.3],[1.8,-.3]];
+let SS=null,hl=null;
+const mkBtn=(id,txt,bot)=>{const b=document.createElement('button');b.id=id;b.textContent=txt;b.style.cssText='position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:'+bot+'px;min-width:92px;height:44px;border-radius:22px;border:1px solid rgba(242,181,49,.65);background:rgba(16,14,24,.72);color:#fff;font:600 14px system-ui,sans-serif;display:none;z-index:40;padding:0 16px;-webkit-tap-highlight-color:transparent';document.body.appendChild(b);return b};
+const hideBtn=mkBtn('hidebtn','Hide',96),outBtn=mkBtn('outbtn','Go out',96);
+const dist=(ax,az,bx,bz)=>Math.hypot(ax-bx,az-bz);
+function stealthStart(){
+  const F=G.FIG;F.userData.hunch=0;F.userData.up=0;F.userData.sit=0;F.rotation.order='YXZ';
+  const catches=SS?SS.catches:0;
+  SS={on:true,cur:0,hiding:false,at:-1,seen:0,catches,wp:0,pause:0,chk:0,chkT:8+Math.random()*5,chkAt:0,busyC:false,eyeT:1.6};
+  window.__noAmb=true;G.torch.intensity=0;
+  if(!hl){hl=new G.THREE.PointLight(0x9fb4d8,2.6,9,2);hl.position.set(-.6,1.8,-.8);G.scene.add(hl)}
+  F.position.set(3.4,0,-3.2);F.visible=true;SS.wp=0;
+  bi=3;bt=0;objT('Stay out of its sight');}
+function stealthEnd(){if(!SS||!SS.on)return;SS.on=false;SS.hiding=false;const F=G.FIG;F.visible=false;F.rotation.order='XYZ';window.__noAmb=false;
+  if(hl){G.scene.remove(hl);hl=null}hideBtn.style.display=outBtn.style.display='none';EYE.y=1.6;G.torch.intensity=9}
+async function caught(){
+  if(SS.busyC)return;SS.busyC=true;G.busy=true;const F=G.FIG,hid=SS.hiding;SS.hiding=false;SS.catches++;
+  hideBtn.style.display=outBtn.style.display='none';
+  const dx=P.x-F.position.x,dz=P.z-F.position.z,L=Math.hypot(dx,dz)||1,ry=Math.atan2(-dx,-dz);F.rotation.set(0,ry,0);
+  await tween(k=>{F.position.set(P.x-dx/L*(1.7-1.2*k),0,P.z-dz/L*(1.7-1.2*k))},hid?200:320);
+  sfx('breath_fast',{g:.9,wet:.5,lp:3200});try{A.sting()}catch(_){}
+  for(let i=0;i<10;i++){P.yaw+=(Math.random()-.5)*.2;await csleep(40)}
+  await flicker([.5,0,.7,0],70);
+  F.rotation.set(0,0,0);F.position.set(3.4,0,-3.2);EYE.y=1.6;SS.eyeT=1.6;P.x=-2.8;P.z=-5.5;P.tx=null;P.yaw=yawFrom(-2.8,-5.5,-2.5,-5.5);P.pitch=0;
+  SS.cur=0;bi=3;SS.seen=0;SS.chk=0;SS.chkT=8+Math.random()*5;SS.wp=0;SS.pause=0;
+  await say(SS.catches>=3?'...It cannot see me now. Go.':'...It saw me. Quietly this time.',2400);
+  SS.busyC=false;G.busy=false}
+G.tick.push(dt=>{
+  if(!SS||!SS.on){if(hideBtn.style.display!=='none')hideBtn.style.display=outBtn.style.display='none';return}
+  const F=G.FIG;if(!F.visible)F.visible=true;
+  /* checkpoints: reaching a table moves the marker on; after the third it points at the fuse box */
+  if(SS.cur<3&&dist(P.x,P.z,HTB[SS.cur][0],HTB[SS.cur][1])<1.3){SS.cur++;if(SS.cur>=3){bi=1;bt=0;objT(BO[1].obj)}}
+  /* under the table: pinned there, eye low, free to look around */
+  const tgt=SS.hiding?.42:1.6;EYE.y+=(tgt-EYE.y)*Math.min(1,dt*9);
+  if(SS.hiding){const h=HTB[SS.at];P.x=h[0]+.1;P.z=h[1];P.tx=null}
+  /* buttons */
+  let near=-1;for(let i=0;i<3;i++)if(dist(P.x,P.z,HTB[i][0],HTB[i][1])<1.5)near=i;
+  const free=!CINE.on&&!G.busy&&!SS.busyC;
+  hideBtn.style.display=free&&!SS.hiding&&near>=0?'block':'none';
+  outBtn.style.display=free&&SS.hiding?'block':'none';
+  if(SS.busyC)return;
+  /* the figure: walks a slow loop; every so often it comes to check the table you are under, stands beside it for a few seconds, then leaves */
+  const sp=.95;let tx,tz,wait=false;
+  if(SS.chk===1){tx=HTB[SS.chkAt][0]+.85;tz=HTB[SS.chkAt][1];}
+  else if(SS.chk===2){tx=F.position.x;tz=F.position.z;wait=true}
+  else{const w=WPT[SS.wp];tx=w[0];tz=w[1]}
+  if(SS.pause>0){SS.pause-=dt;wait=true}
+  const dx=tx-F.position.x,dz=tz-F.position.z,d=Math.hypot(dx,dz);
+  if(!wait&&d>.15){const k=Math.min(1,sp*dt/d);F.position.x+=dx*k;F.position.z+=dz*k;F.position.y=Math.abs(Math.sin(performance.now()/300))*.02;
+    const want=Math.atan2(-dx,-dz);let df=want-F.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));F.rotation.y+=df*Math.min(1,dt*4)}
+  else if(!wait&&d<=.15){
+    if(SS.chk===1){SS.chk=2;SS.pause=3.4;const t=HTB[SS.chkAt];F.rotation.y=Math.atan2(-(t[0]-F.position.x),-(t[1]-F.position.z))}
+    else{SS.pause=1+Math.random()*1.4;let n=(Math.random()*WPT.length)|0;if(n===SS.wp)n=(n+1)%WPT.length;
+      if(Math.random()<.4){let bd=1e9;WPT.forEach((w,i)=>{const q=dist(w[0],w[1],P.x,P.z);if(q<bd&&i!==SS.wp){bd=q;n=i}})}SS.wp=n}}
+  if(SS.chk===2&&SS.pause<=0){SS.chk=0;SS.chkT=10+Math.random()*7}
+  if(SS.chk===0&&SS.hiding){SS.chkT-=dt;if(SS.chkT<=0){SS.chk=1;SS.chkAt=SS.at}}
+  /* sight */
+  if(!SS.hiding&&SS.catches<3){const q=dist(F.position.x,F.position.z,P.x,P.z);
+    const a=Math.atan2(-(P.x-F.position.x),-(P.z-F.position.z)),df=Math.abs(Math.atan2(Math.sin(a-F.rotation.y),Math.cos(a-F.rotation.y)));
+    if(q<1.1||(q<6.5&&df<.95))SS.seen+=dt*(q<3?1.6:1);else SS.seen=Math.max(0,SS.seen-dt*1.5);
+    if(SS.seen>.6)caught()}
+  else SS.seen=0});
+hideBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!SS||!SS.on||SS.hiding||G.busy||CINE.on)return;let n=-1;for(let i=0;i<3;i++)if(dist(P.x,P.z,HTB[i][0],HTB[i][1])<1.5)n=i;if(n<0)return;
+  SS.hiding=true;SS.at=n;SS.chk=0;SS.chkT=6+Math.random()*5;P.x=HTB[n][0]+.1;P.z=HTB[n][1];P.tx=null;P.yaw=-Math.PI/2;P.pitch=.03;A.click()});
+G.d2stealth=stealthStart;G.d2ss=()=>SS;
+outBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!SS||!SS.on||!SS.hiding)return;SS.hiding=false;P.x=HTB[SS.at][0]+.8;P.z=HTB[SS.at][1];P.tx=null;A.click()});
 async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click();await cineIn();
   if(i===0){
     await camTo(P.x,P.z,yawFrom(P.x,P.z,-3.75,-6.6),-.2,800);
@@ -186,9 +215,9 @@ async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click()
       if(d){const r0=d.g.rotation.y;await tween(k=>{d.g.rotation.y=r0+(d.open-r0)*k},1300);d.lock=null}
       await torchFlick([0,9,1,9]);
       await say('Open... Something is moving in the shop.',2400);
-      bi=3;bt=0;objT(BO[3].obj)}}
-  else if(i===3){await hide()}
+      stealthStart();await say('Hide. Stay out of its sight.',2200)}}
   else{
+    stealthEnd();
     await camTo(P.x,P.z,yawFrom(P.x,P.z,-4.9,.5),-.05,700);
     handAct('reach',1300);await csleep(600);A.click();A.nz(.4,300,600,.1,'bandpass',4);
     await say('The breaker tripped. Flip it back.',2000);
