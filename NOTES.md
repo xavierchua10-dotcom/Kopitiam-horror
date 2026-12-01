@@ -386,3 +386,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 213 (202611300860): Day 2 - back to blackout + hide-and-seek right after the mop (undid the move to the end).
 - Build 214 (202611300870): shrine on the back wall of the shop (shrine.js): red cabinet, 福 plaque, incense, red electric candles, oranges; its red glow follows the shop power.
 - Build 215 (202611300880): shrine - incense pot, candles and oranges moved onto a deeper shelf in front of the cabinet (they were hidden inside it).
+- Build 216 (202611300890): shrine - incense bundle of 7 sticks with 3 light wisps of smoke (smoke hidden in lite mode, fades in the dark).
