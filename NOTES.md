@@ -388,3 +388,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 215 (202611300880): shrine - incense pot, candles and oranges moved onto a deeper shelf in front of the cabinet (they were hidden inside it).
 - Build 216 (202611300890): shrine - incense bundle of 7 sticks with 3 light wisps of smoke (smoke hidden in lite mode, fades in the dark).
 - Build 217 (202611300900): small shrine hung on the pillar outside the shop (left of the door), with a soft red glow sprite (no extra light). Indoor shrine kept.
+- Build 218 (202611300910): warm-up step at game start ('Preparing the kopitiam...'): compiles every material, uploads textures and renders five views (shop, street, kitchen, store room, back) once so nothing freezes the first time it appears.

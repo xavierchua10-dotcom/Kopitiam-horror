@@ -1,10 +1,27 @@
 /* start.js — part of the game (installed by game.js, shares one object S with the other parts) */
 export default function install(ZS){
 const {$,sleep,resize,isLand,initAudio,A,setTime,applyLights,lightsOnNow,P,objT,NIGHT,beginDay1,G}=ZS;
+/* ---------- warm-up: get the phone to prepare every room, light and character before play, so nothing freezes the first time it shows up ---------- */
+async function warm(){
+  const R=ZS.renderer,sc=ZS.scene,cam=ZS.camera;if(!R||!sc||!cam||ZS.__warmed)return;ZS.__warmed=1;
+  const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:99999;background:#05070a;color:#c9a24a;display:flex;align-items:center;justify-content:center;font:600 15px system-ui,sans-serif;letter-spacing:.12em';box.textContent='Preparing the kopitiam...';document.body.appendChild(box);
+  try{
+    await sleep(80);
+    const hid=[];sc.traverse(o=>{if(o.visible===false&&o!==sc){hid.push(o);o.visible=true}});
+    const sp=cam.position.clone(),sq=cam.quaternion.clone(),prevFov=cam.fov;
+    try{R.compile(sc,cam)}catch(_){}
+    sc.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(mm=>{if(!mm)return;for(const k in mm){const v=mm[k];if(v&&v.isTexture)try{R.initTexture(v)}catch(_){}}})});
+    await sleep(40);
+    const views=[[0,1.6,3,0],[0,1.6,11,0],[2,1.6,-5.5,0],[-3,1.6,-5.5,Math.PI/2],[6,1.6,-8,Math.PI]];
+    for(const v of views){cam.position.set(v[0],v[1],v[2]);cam.rotation.set(0,v[3],0);try{R.render(sc,cam)}catch(_){}await sleep(30)}
+    hid.forEach(o=>{o.visible=false});cam.position.copy(sp);cam.quaternion.copy(sq);cam.fov=prevFov;cam.updateProjectionMatrix();
+  }catch(e){console.warn('warm-up skipped',e)}
+  box.remove();
+}
 /* ---------- start ---------- */
 resize();
 async function goFull(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'})}catch(_){}try{await screen.orientation.lock('landscape')}catch(_){}}
-async function begin(){gearOn(false);goFull();$('title').style.display='none';initAudio();if(ZS.ac&&ZS.ac.state==='suspended')ZS.ac.resume();
+async function begin(){gearOn(false);goFull();$('title').style.display='none';initAudio();await warm();if(ZS.ac&&ZS.ac.state==='suspended')ZS.ac.resume();
   if(/[?&]day5/.test(location.search)&&G.day5)return G.day5();
   if(/[?&]day4/.test(location.search)&&G.day4)return G.day4();
   if(/[?&]day3/.test(location.search)&&G.day3)return G.day3();
