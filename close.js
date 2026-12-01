@@ -234,33 +234,60 @@ async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click()
     G.state='d2_close';objT(CL[ci].obj)}
   await camTo(P.x,P.z,P.yaw,0,500);G.busy=false;await cineOut()}
 
-/* 1. mop — something stands at the back of the dark shop */
+/* ---------- manual chores: the touches belong to the chore, not to walking / looking ---------- */
+const MUI=document.createElement('div');MUI.style.cssText='position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:60;display:none;pointer-events:none;text-align:center;font:600 13px system-ui,sans-serif;color:#fff;letter-spacing:.06em;text-shadow:0 1px 3px #000';
+MUI.innerHTML='<div class="mt"></div><div style="width:200px;height:6px;border:1px solid #fff9;border-radius:4px;margin:6px auto 0"><div class="mf" style="height:100%;width:0;background:#e6be3c;border-radius:3px"></div></div>';document.body.appendChild(MUI);
+const mUI=(txt,k)=>{MUI.style.display='block';MUI.firstChild.textContent=txt;MUI.querySelector('.mf').style.width=Math.round(k*100)+'%'};
+const manual=h=>{let id=null;
+  const d=e=>{e.stopImmediatePropagation();e.preventDefault();if(id!==null)return;id=e.pointerId;h.down&&h.down(e.clientX,e.clientY)};
+  const m=e=>{if(e.pointerId!==id)return;e.stopImmediatePropagation();e.preventDefault();h.move&&h.move(e.clientX,e.clientY)};
+  const u=e=>{e.stopImmediatePropagation();if(e.pointerId!==id)return;id=null;h.up&&h.up()};
+  addEventListener('pointerdown',d,true);addEventListener('pointermove',m,true);addEventListener('pointerup',u,true);addEventListener('pointercancel',u,true);
+  return ()=>{removeEventListener('pointerdown',d,true);removeEventListener('pointermove',m,true);removeEventListener('pointerup',u,true);removeEventListener('pointercancel',u,true)}};
+const raf=()=>new Promise(r=>requestAnimationFrame(r));
+
+/* 1. mop — swipe left and right; the more you swipe, the further you get */
 async function mop(){
   MOP.position.set(.24,-.22,-.8);MOP.rotation.set(-.3,0,-.12);MOP.visible=true;
   await Promise.all([camTo(1.7,1.9,Math.PI/2+.1,-.5,1000),tween(k=>{EYE.y=1.6-.28*k},1000)]);
   await say('Mop the floor. Every night, same thing.',2200);
-  const t0=performance.now();let nx=0,scared=false;
-  await tween(k=>{
-    const sw=Math.sin(k*30);P.x=1.7-2.7*k;P.yaw=Math.PI/2+.1+sw*.16;
+  let prog=0,ks=0,lx=null,swT=0,sw=0,acc=0;
+  const off=manual({down:x=>{lx=x},move:x=>{if(lx==null)return;const dx=x-lx;lx=x;prog=Math.min(1,prog+Math.abs(dx)/(innerWidth*5));swT=Math.max(-1,Math.min(1,swT+dx/(innerWidth*.12)));
+    acc+=Math.abs(dx);if(acc>innerWidth*.16){acc=0;A.nz(.35,700,400,.08);if(Math.random()<.5)A.step();else G.SFX&&G.SFX.play('slosh',{g:.5,wet:.2,rate:.9+Math.random()*.2})}},up:()=>{lx=null}});
+  mUI('Swipe left and right to mop',0);
+  while(ks<.999){await raf();ks+=(prog-ks)*.18;if(prog>=1&&ks>.99)ks=1;sw+=(swT-sw)*.3;swT*=.9;
+    P.x=1.7-2.7*ks;P.yaw=Math.PI/2+.1+sw*.16;
     MOP.position.set(.24+sw*.08,-.22,-.8);MOP.rotation.set(-.3,0,-.12+sw*.1);
-    WET.material.opacity=Math.min(.3,k*.9);
-    if((performance.now()-t0)/420>nx){nx++;A.nz(.35,700,400,.08);if(nx%2)A.step();else G.SFX&&G.SFX.play('slosh',{g:.5,wet:.2,rate:.9+Math.random()*.2})}},3600);
+    WET.material.opacity=Math.min(.3,ks*.9);mUI('Swipe left and right to mop',ks)}
+  off();MUI.style.display='none';
   MOP.visible=false;
   await tween(k=>{WET.material.opacity=.3*(1-k)},900);WET.material.opacity=0;
   await say('Wet floor. It will be dry by morning.',2200)}
 
-/* 2. cups — something stands out in the street, watching */
+/* 2. cups — walk to each table and tap every cup */
 async function cups(){
   const stops=[[[-2.2,1.2],[0,1],-3,1.2],[[0.0,-.5],[2],-.7,-.1],[[-2.0,-1.8],[3,4],-3,-1.8]];
+  const total=CUPS2.length+(G.KC&&G.KC.visible?1:0);let got=0;
+  const ringEl=()=>{const r=document.createElement('div');r.style.cssText='position:fixed;z-index:55;width:46px;height:46px;margin:-23px 0 0 -23px;border:2px solid #e6be3c;border-radius:50%;pointer-events:none;display:none';document.body.appendChild(r);return r};
+  const v3=new T.Vector3();
   for(let s=0;s<stops.length;s++){const [[px,pz],idx,tx,tz]=stops[s];
     await camTo(px,pz,yawFrom(px,pz,tx,tz),-.55,s?800:1000);
-    for(const j of idx){const m=CUPS2[j],p0=m.position.clone();handAct('reach',800);
-      await tween(k=>{m.position.set(p0.x+(px-p0.x)*k,p0.y+.4*k,p0.z+(pz-p0.z)*k);m.scale.setScalar(1+.6*k)},520);
-      A.clink();m.visible=false;await csleep(220)}
-    if(s===0&&G.KC&&G.KC.visible){const m=G.KC,p0=m.position.clone(),s0=m.scale.x;handAct('reach',800);
+    const list=idx.map(j=>({m:CUPS2[j],kc:false}));
+    if(s===0&&G.KC&&G.KC.visible)list.push({m:G.KC,kc:true});
+    list.forEach(c=>{c.ring=ringEl();c.done=false});
+    let busy=false;
+    const pick=async c=>{busy=true;c.done=true;c.ring.style.display='none';const m=c.m,p0=m.position.clone(),s0=m.scale.x;handAct('reach',800);
       await tween(k=>{m.position.set(p0.x+(px-p0.x)*k,p0.y+.4*k,p0.z+(pz-p0.z)*k);m.scale.setScalar(s0*(1+.6*k))},520);
-      A.clink();m.visible=false;m.position.copy(p0);m.scale.setScalar(s0);await csleep(220)}
-  }
+      A.clink();m.visible=false;if(c.kc){m.position.copy(p0);m.scale.setScalar(s0)}got++;await csleep(220);busy=false};
+    const scr=m=>{m.getWorldPosition(v3).project(camera);return[(v3.x+1)/2*innerWidth,(1-v3.y)/2*innerHeight,v3.z<1]};
+    const off=manual({down:(x,y)=>{if(busy)return;let best=null,bd=1e9;
+      for(const c of list){if(c.done)continue;const[sx,sy,ok]=scr(c.m);if(!ok)continue;const d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;best=c}}
+      if(best&&bd<90)pick(best)}});
+    while(list.some(c=>!c.done)||busy){await raf();const t=performance.now()/1000;
+      for(const c of list){if(c.done)continue;const[sx,sy,ok]=scr(c.m);c.ring.style.display=ok?'block':'none';c.ring.style.left=sx+'px';c.ring.style.top=sy+'px';c.ring.style.opacity=.55+.4*Math.sin(t*5)}
+      mUI('Tap each cup',got/total)}
+    off();list.forEach(c=>c.ring.remove());await csleep(150)}
+  MUI.style.display='none';
   /* to the bin */
   await Promise.all([pace(3.0,-2.3,1300),camTo(3.0,-2.3,yawFrom(3.0,-2.3,4.5,-2.2),-.6,1300)]);
   for(let i=0;i<5;i++){A.tone(2400-i*120,1800,.08,.05);A.nz(.08,3000,1800,.05,'highpass');await csleep(260)}
