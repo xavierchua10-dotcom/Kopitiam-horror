@@ -12,7 +12,7 @@ async function warm(){
     try{R.compile(sc,cam)}catch(_){}
     sc.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(mm=>{if(!mm)return;for(const k in mm){const v=mm[k];if(v&&v.isTexture)try{R.initTexture(v)}catch(_){}}})});
     await sleep(40);
-    const views=[[0,1.6,3,0],[0,1.6,11,0],[2,1.6,-5.5,0],[-3,1.6,-5.5,Math.PI/2],[6,1.6,-8,Math.PI]];
+    const views=[[0,1.6,3,0],[0,1.6,11,0],[2,1.6,-5.5,0],[-3,1.6,-5.5,Math.PI/2],[6,1.6,-8,Math.PI],[5,1.6,11,Math.PI],[5,1.6,15.5,Math.PI],[5,1.6,17,Math.PI/2],[10,1.6,17,Math.PI]];
     for(const v of views){cam.position.set(v[0],v[1],v[2]);cam.rotation.set(0,v[3],0);try{R.render(sc,cam)}catch(_){}await sleep(30)}
     hid.forEach(o=>{o.visible=false});cam.position.copy(sp);cam.quaternion.copy(sq);cam.fov=prevFov;cam.updateProjectionMatrix();
   }catch(e){console.warn('warm-up skipped',e)}
