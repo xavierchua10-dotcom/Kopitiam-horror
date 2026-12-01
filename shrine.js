@@ -27,6 +27,21 @@ add(new T.CylinderGeometry(.12,.1,.03,16),M(0xe8e0d0),.32,.99,.46);
 for(const [a,b] of [[.27,.29],[.33,.27]])add(new T.SphereGeometry(.045,10,10),M(0xe87812,0x331000),a+.02,1.04,b+.18);
 const gl=new T.PointLight(0xff2a10,2.2,3.6);gl.position.set(0,1.35,.9);g.add(gl);
 S.add(g);
+/* the small shrine hung on the pillar outside, by the five-foot way (glow is a cheap sprite, not another light) */
+{const o=new T.Group();o.position.set(-5,1.5,6.55);o.scale.setScalar(.8);
+const m2=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e||0}),ad=(geo,m,x,y,z)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);o.add(q);return q};
+ad(new T.BoxGeometry(.5,.5,.26),m2(0x8a1c14),0,0,.13);ad(new T.BoxGeometry(.6,.05,.34),m2(0xc8962e),0,.29,.15);
+const rf=ad(new T.ConeGeometry(.42,.2,4),m2(0x6a140e),0,.41,.15);rf.rotation.y=Math.PI/4;rf.scale.set(1,1,.7);
+ad(new T.BoxGeometry(.38,.36,.03),m2(0x1a0604,0x2a0805),0,-.01,.27);
+const oc=document.createElement('canvas');oc.width=96;oc.height=96;const ox=oc.getContext('2d');ox.fillStyle='#2a0805';ox.fillRect(0,0,96,96);ox.fillStyle='#d9a93a';ox.font='bold 64px serif';ox.textAlign='center';ox.fillText('\u798f',48,70);
+ad(new T.PlaneGeometry(.3,.3),new T.MeshBasicMaterial({map:new T.CanvasTexture(oc)}),0,-.01,.29);
+ad(new T.BoxGeometry(.6,.04,.3),m2(0x5a1a12),0,-.3,.15);ad(new T.CylinderGeometry(.05,.04,.06,12),m2(0xb08a2e),0,-.25,.22);
+for(const q of [-.02,0,.02]){ad(new T.CylinderGeometry(.003,.003,.16,5),m2(0x6a2a10),q,-.14,.22);ad(new T.SphereGeometry(.008,6,6),new T.MeshBasicMaterial({color:0xff5a20}),q,-.06,.22)}
+for(const [px,pz] of [[.16,.2],[.21,.17]])ad(new T.SphereGeometry(.035,10,10),m2(0xe87812,0x331000),px,-.26,pz);
+ad(new T.CylinderGeometry(.002,.002,.22,4),m2(0x333333),-.36,.2,.15);const ln=ad(new T.SphereGeometry(.09,12,10),m2(0xc4160c,0xa01008),-.36,.02,.15);ln.scale.set(1,1.2,1);
+const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getContext('2d'),gg=gx.createRadialGradient(32,32,2,32,32,30);gg.addColorStop(0,'rgba(255,60,30,.55)');gg.addColorStop(1,'rgba(255,60,30,0)');gx.fillStyle=gg;gx.fillRect(0,0,64,64);
+const gs=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(gc),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));gs.position.set(0,0,.45);gs.scale.setScalar(1.6);o.add(gs);
+S.add(o)}
 G.tick.push(dt=>{const f=Math.min(1,G.lightF||0);gl.intensity=2.2*f;plaque.color.setScalar(.2+.8*f);candle.forEach(m=>{m.visible=f>.15});
   const show=!window.__lite;
   smoke.forEach(sp=>{const u=sp.userData;sp.visible=show;if(!show)return;u.t=(u.t+dt*.07)%1;const t=u.t,w=u.w;
