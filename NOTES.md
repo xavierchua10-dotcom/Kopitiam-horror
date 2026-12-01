@@ -389,3 +389,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 216 (202611300890): shrine - incense bundle of 7 sticks with 3 light wisps of smoke (smoke hidden in lite mode, fades in the dark).
 - Build 217 (202611300900): small shrine hung on the pillar outside the shop (left of the door), with a soft red glow sprite (no extra light). Indoor shrine kept.
 - Build 218 (202611300910): warm-up step at game start ('Preparing the kopitiam...'): compiles every material, uploads textures and renders five views (shop, street, kitchen, store room, back) once so nothing freezes the first time it appears.
+- Build 219 (202611300920): iPhone sound fix - iOS Safari ignores audio.volume, so the quiet title ambience looped at full volume forever. Added __aud (core.js): uses the Web Audio gain on iOS, skips the title tracks when no quiet play is possible; day 5 song fades through it too.

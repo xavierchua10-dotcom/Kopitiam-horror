@@ -156,9 +156,9 @@ export default function install(G){
 
   /* title screen: very quiet spooky ambience (a browser only lets sound start after the first tap) */
   (()=>{let T=null,armed=false;const shown=()=>{const a=document.getElementById('title'),b=document.getElementById('chap');return (a&&a.style.display!=='none')||(b&&b.style.display&&b.style.display!=='none')};
-    const go=()=>{if(T||!shown())return;try{T=new Audio('./sfx/spooky_ambience.mp3');T.loop=true;T.volume=0;const p=T.play();if(p&&p.catch)p.catch(()=>{T=null});}catch(_){T=null}};
+    const go=()=>{if(T||!shown())return;try{if(!__aud.can())return;T=new Audio('./sfx/spooky_ambience.mp3');T.loop=true;__aud.set(T,0);const p=T.play();if(p&&p.catch)p.catch(()=>{T=null});}catch(_){T=null}};
     ['pointerdown','touchstart','keydown'].forEach(e=>addEventListener(e,()=>{if(!armed||!T)go()},{passive:true}));armed=true;
-    setInterval(()=>{if(!T)return;const want=shown()?.1:0;T.volume=Math.max(0,Math.min(1,T.volume+(want-T.volume)*.12));if(!want&&T.volume<.004){T.pause();T=null}},200)})();
+    setInterval(()=>{if(!T)return;const want=shown()?.1:0;__aud.set(T,__aud.get(T)+(want-__aud.get(T))*.12);if(!want&&__aud.get(T)<.004){T.pause();T=null}},200)})();
 
   /* the chase: something follows, and you hear it */
   let gt=3;

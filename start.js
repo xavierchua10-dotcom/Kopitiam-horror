@@ -55,9 +55,9 @@ $('how').addEventListener('click',()=>$('howtxt').classList.toggle('on'));
 $('qq').addEventListener('click',()=>setTimeout(nowTxt,0));
 const gearOn=v=>GEAR.classList.toggle('on',v);gearOn(false);   /* the gear lives on the landscape title only */
 const LT=$('ltitle');let theme=null,ltAt=0,ltBusy=false,thT=0;
-function themeTo(v,ms,done){clearInterval(thT);if(!theme)return;const v0=theme.volume,t0=performance.now();thT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{theme.volume=Math.max(0,Math.min(1,v0+(v-v0)*k))}catch(_){}if(k>=1){clearInterval(thT);if(done)done()}},60)}
+function themeTo(v,ms,done){clearInterval(thT);if(!theme)return;const v0=__aud.get(theme),t0=performance.now();thT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{__aud.set(theme,v0+(v-v0)*k)}catch(_){}if(k>=1){clearInterval(thT);if(done)done()}},60)}
 function showLT(){gearOn(true);goFull();$('title').style.display='none';LT.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{LT.style.opacity=1}));ltAt=performance.now();
-  try{theme=new Audio('./sfx/title_theme.mp3');theme.loop=true;theme.volume=0;const p=theme.play();if(p&&p.catch)p.catch(()=>{});themeTo(.55,3500)}catch(_){theme=null}}
+  try{theme=new Audio('./sfx/title_theme.mp3');theme.loop=true;if(!__aud.can()){theme=null;return}__aud.set(theme,0);const p=theme.play();if(p&&p.catch)p.catch(()=>{});themeTo(.55,3500)}catch(_){theme=null}}
 LT.addEventListener('click',()=>{if(ltBusy||performance.now()-ltAt<900)return;ltBusy=true;gearOn(false);themeTo(0,1400,()=>{try{theme.pause()}catch(_){}theme=null});LT.style.opacity=0;setTimeout(()=>{LT.style.display='none'},800);begin()});
 $('begin').addEventListener('click',()=>{if(ZS.SCQ){gearOn(false);ZS.playScene(ZS.SCQ)}else if(/[?&](day[2-5]|skiptitle)/.test(location.search)){gearOn(false);begin()}else showLT()});
 Object.assign(ZS,{goFull,begin});

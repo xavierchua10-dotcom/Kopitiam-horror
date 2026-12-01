@@ -25,5 +25,13 @@ function ctex(w,h,draw,rx=1,ry=1){const S=ZS.SMOOTH?4:1,c=document.createElement
 function box(w,h,d,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m}
 const wallDraw=c=>{c.fillStyle='#8d8672';c.fillRect(0,0,32,32);c.fillStyle='#3f5f55';c.fillRect(0,17,32,15);c.fillStyle='#2a4038';for(let y=17;y<32;y+=5)c.fillRect(0,y,32,1);for(let x=0;x<32;x+=8)c.fillRect(x,17,1,15);c.fillStyle='#6b6553';c.fillRect(0,15,32,2)};
 function wall(w,h,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M(0xffffff,{map:ctex(32,32,wallDraw,w/2.4,h/3),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m}
+/* iPhone Safari ignores audio.volume (it is always 1), so a "quiet" looping track played at full volume and a fade-out never ended.
+   __aud.set/get use the volume when the browser honours it, else route the element through the Web Audio gain; __aud.can() says whether quiet play is possible at all. */
+{const VOLOK=(()=>{try{const a=new Audio();a.volume=.5;return a.volume===.5}catch(_){return true}})();
+window.__aud={ok:VOLOK,can:()=>VOLOK||!!ZS.ac,
+ set(el,v){v=Math.max(0,Math.min(1,v));el.__v=v;if(VOLOK){try{el.volume=v}catch(_){}return}
+  if(!el.__g&&ZS.ac){try{const s=ZS.ac.createMediaElementSource(el),g=ZS.ac.createGain();s.connect(g);g.connect(ZS.ac.destination);el.__g=g}catch(_){}}
+  if(el.__g)el.__g.gain.value=v;else if(v<=.004)try{el.pause()}catch(_){}},
+ get(el){return el.__v==null?(VOLOK?el.volume:1):el.__v}}}
 Object.assign(ZS,{THREE,$,sleep,cv,resize,isLand,scene,camera,M,B,ctex,box,wall,THREE});
 }

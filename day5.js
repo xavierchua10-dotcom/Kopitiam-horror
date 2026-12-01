@@ -275,9 +275,9 @@ async function vsay(g,nm,txt,ms,pitch=1,rate=.9){
   const ok=await spoken;await subs;if(!ok&&g){}}
 /* the hospital song: fades in as you wake, fades out into the end card */
 let SONG=null;
-function songIn(vol=.18){try{if(SONG&&!SONG.paused){songTo(vol,3000);return}if(!SONG){SONG=new Audio('./sfx/forgotten_memories.mp3');SONG.preload='auto'}SONG.loop=true;SONG.currentTime=0;SONG.volume=0;const p=SONG.play();if(p&&p.catch)p.catch(()=>{});const t0=performance.now();const f=()=>{if(!SONG)return;const k=Math.min(1,(performance.now()-t0)/4000);SONG.volume=vol*k;if(k<1&&!SONG.paused)requestAnimationFrame(f)};f()}catch(e){}}
-function songTo(v,ms){try{if(!SONG)return;const v0=SONG.volume,t0=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);SONG.volume=v0+(v-v0)*k;if(k<1&&!SONG.paused)requestAnimationFrame(f)};f()}catch(e){}}
-function songOut(ms){try{if(!SONG)return;const v0=SONG.volume,t0=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);SONG.volume=v0*(1-k);if(k<1)requestAnimationFrame(f);else SONG.pause()};f()}catch(e){}}
+function songIn(vol=.18){try{if(SONG&&!SONG.paused){songTo(vol,3000);return}if(!SONG){SONG=new Audio('./sfx/forgotten_memories.mp3');SONG.preload='auto'}SONG.loop=true;SONG.currentTime=0;__aud.set(SONG,0);const p=SONG.play();if(p&&p.catch)p.catch(()=>{});const t0=performance.now();const f=()=>{if(!SONG)return;const k=Math.min(1,(performance.now()-t0)/4000);__aud.set(SONG,vol*k);if(k<1&&!SONG.paused)requestAnimationFrame(f)};f()}catch(e){}}
+function songTo(v,ms){try{if(!SONG)return;const v0=__aud.get(SONG),t0=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);__aud.set(SONG,v0+(v-v0)*k);if(k<1&&!SONG.paused)requestAnimationFrame(f)};f()}catch(e){}}
+function songOut(ms){try{if(!SONG)return;const v0=__aud.get(SONG),t0=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);__aud.set(SONG,v0*(1-k));if(k<1)requestAnimationFrame(f);else SONG.pause()};f()}catch(e){}}
 async function hospital(w){
   buildHospital();const c=$('c'),X=HX;if(!CINE.on)await cineIn();   /* no walking in the hospital */
   HOSP.mama.userData.f0=215;HOSP.papa.userData.f0=105;const MA=HOSP.mama,PA=HOSP.papa;
