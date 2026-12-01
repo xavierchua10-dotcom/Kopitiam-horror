@@ -395,3 +395,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 222 (202611300950): subtitles in plain English - Malay words (masuk, balik dulu, faham, jangan buka, tolong, maaf, customer chatter, news line etc.) replaced; Atuk, cucu, Mak Cik and food/drink names kept.
 - Build 223 (202611300960): customers say each chatter line once only (6 lines each, no repeats); the Wipe the table chore moved from the empty front table to Raj's table (Days 1-3), camera and stain moved with it.
 - Build 224 (202611300970): Wipe the table chore back at the front table (Days 1-3); chatter once-only kept; Day 2 closing 'clear the cups' now collects the last two cups at Raj's table (T1) instead of the empty front table.
+- Build 225 (202611300980): Day 1-3 closing mop path moved away from the tables (z 0.9 -> 1.9, shorter run) so the mop no longer overlaps the table.

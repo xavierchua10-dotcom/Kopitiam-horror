@@ -51,7 +51,7 @@ const SBIN=new T.Group();SBIN.position.set(4.5,0,-2.2);scene.add(SBIN);
 {const b=new T.Mesh(new T.CylinderGeometry(.24,.2,.62,10),M(0x777c82));b.position.y=.31;SBIN.add(b);const r=new T.Mesh(new T.CylinderGeometry(.26,.26,.03,10),M(0x4a4e53));r.position.y=.63;SBIN.add(r)}
 SBIN.visible=false;
 const BAGW=new T.Mesh(new T.SphereGeometry(.2,7,6),M(0x111114));BAGW.scale.y=.9;BAGW.position.set(4.5,.66,-2.2);BAGW.visible=false;scene.add(BAGW);
-const WET=new T.Mesh(new T.PlaneGeometry(3.4,2.6),new T.MeshBasicMaterial({color:0x14171d,transparent:true,opacity:0,depthWrite:false}));WET.rotation.x=-Math.PI/2;WET.position.set(.4,.014,.9);scene.add(WET);
+const WET=new T.Mesh(new T.PlaneGeometry(3.4,2.6),new T.MeshBasicMaterial({color:0x14171d,transparent:true,opacity:0,depthWrite:false}));WET.rotation.x=-Math.PI/2;WET.position.set(.35,.014,1.9);scene.add(WET);
 /* the mop, held in front of the camera */
 const MOP=new T.Group();camera.add(MOP);MOP.visible=false;
 {const nm=(c)=>{const m=new T.MeshBasicMaterial({color:c,depthTest:false});return m};
@@ -237,11 +237,11 @@ async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click()
 /* 1. mop — something stands at the back of the dark shop */
 async function mop(){
   MOP.position.set(.24,-.22,-.8);MOP.rotation.set(-.3,0,-.12);MOP.visible=true;
-  await Promise.all([camTo(1.7,.9,Math.PI/2+.1,-.5,1000),tween(k=>{EYE.y=1.6-.28*k},1000)]);
+  await Promise.all([camTo(1.7,1.9,Math.PI/2+.1,-.5,1000),tween(k=>{EYE.y=1.6-.28*k},1000)]);
   await say('Mop the floor. Every night, same thing.',2200);
   const t0=performance.now();let nx=0,scared=false;
   await tween(k=>{
-    const sw=Math.sin(k*30);P.x=1.7-3.2*k;P.yaw=Math.PI/2+.1+sw*.16;
+    const sw=Math.sin(k*30);P.x=1.7-2.7*k;P.yaw=Math.PI/2+.1+sw*.16;
     MOP.position.set(.24+sw*.08,-.22,-.8);MOP.rotation.set(-.3,0,-.12+sw*.1);
     WET.material.opacity=Math.min(.3,k*.9);
     if((performance.now()-t0)/420>nx){nx++;A.nz(.35,700,400,.08);if(nx%2)A.step();else G.SFX&&G.SFX.play('slosh',{g:.5,wet:.2,rate:.9+Math.random()*.2})}},3600);
