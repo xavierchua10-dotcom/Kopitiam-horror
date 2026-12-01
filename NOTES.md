@@ -393,3 +393,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 220 (202611300930): hidden fps counter (fps.js). Add ?fps to the link to switch it on (?fps=0 to switch off); tap it for average and lowest fps per scene.
 - Build 221 (202611300940): warm-up now also prepares the house across the road (outside, living room, bedroom) so passing by it does not stutter.
 - Build 222 (202611300950): subtitles in plain English - Malay words (masuk, balik dulu, faham, jangan buka, tolong, maaf, customer chatter, news line etc.) replaced; Atuk, cucu, Mak Cik and food/drink names kept.
+- Build 223 (202611300960): customers say each chatter line once only (6 lines each, no repeats); the Wipe the table chore moved from the empty front table to Raj's table (Days 1-3), camera and stain moved with it.

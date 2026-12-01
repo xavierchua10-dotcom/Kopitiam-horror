@@ -312,7 +312,7 @@ async function chGasSwap(){
 const KIT={x:-1.4,z:-5.7,tx:-1.4,tz:-6.4};
 const servC=(d,c)=>({x:d.px,z:d.pz,tx:d.sx,tz:d.sz,c});
 const CH=[
- {x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',clk:'7:30 AM',run:async()=>{await chWipe();await say('The cloth comes away black. Soot.',2400);await Y('Soot? In here?')}},
+ {x:-2.0,z:1.2,tx:-3,tz:1.2,obj:'Wipe the table',clk:'7:30 AM',run:async()=>{await chWipe();await say('The cloth comes away black. Soot.',2400);await Y('Soot? In here?')}},
  {...KIT,obj:'Make teh tarik',clk:'7:45 AM',run:()=>mkDrink(DR[0])},
  {...servC(DR[0],1),obj:'Serve Mak Cik',clk:'8:05 AM',run:async()=>{await svDrink(DR[0]);const c=CROWD[1];await Y('Mak Cik... your hand. Are you okay?');await say('She slides her hand under the table. A shiny red mark, up to the wrist.',3000)}},
  {...KIT,obj:'Make kopi susu',clk:'8:20 AM',run:()=>mkDrink(DR[1])},

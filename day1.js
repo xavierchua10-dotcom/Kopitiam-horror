@@ -13,7 +13,7 @@ const stT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;co
   x.strokeStyle='rgba(60,34,12,.4)';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(26,6);x.quadraticCurveTo(36,2,42,6);x.stroke();
   x.beginPath();x.arc(-6,-4,13,.2,4.8);x.strokeStyle='rgba(30,16,4,.28)';x.lineWidth=1.2;x.stroke();
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})();
-const stain=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:stT,transparent:true,opacity:.85,depthWrite:false}));stain.rotation.x=-Math.PI/2;stain.rotation.z=.35;stain.position.set(2.8,.786,-1.8);scene.add(stain);
+const stain=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:stT,transparent:true,opacity:.85,depthWrite:false}));stain.rotation.x=-Math.PI/2;stain.rotation.z=.35;stain.position.set(-3,.786,1.2);scene.add(stain);
 const cupsD=[[-3.2,-1.7],[-2.75,-1.95],[-3.0,-1.55]].map(([x,z])=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.09,6),M(0xe4e0d2));m.position.set(x,.83,z);scene.add(m);return m});
 const jar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.2,7),M(0xcfe0e8,{transparent:true,opacity:.42}));jar.position.set(4.2,1.15,.3);scene.add(jar);
 const jarTop=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.02,7),M(0x555a60));jarTop.position.set(4.2,1.26,.3);scene.add(jarTop);
@@ -26,7 +26,7 @@ const CLK=['7:20 AM','8:05 AM','9:10 AM','10:05 AM'];
 /* ---- chores = automatic close-up mini playthroughs ---- */
 const CH=[
  {k:'sugar',x:3.1,z:.3,tx:4.2,tz:.3,obj:'Refill the sugar',fn:()=>runChore(0)},
- {k:'wipe',x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',fn:()=>runChore(1)},
+ {k:'wipe',x:-2.0,z:1.2,tx:-3,tz:1.2,obj:'Wipe the table',fn:()=>runChore(1)},
  {k:'cups',x:-2.0,z:-1.8,tx:-3,tz:-1.8,obj:'Clear the cups',fn:()=>runChore(2)},
  {k:'kopi',x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Make the kopi',fn:()=>runChore(3)},
  {k:'serve',x:-2.45,z:1.75,tx:-3,tz:.95,obj:'Serve the kopi',fn:()=>runChore(4)}];
@@ -97,10 +97,10 @@ async function chSugar(){
   await tween(k=>{jarTop.position.set(4.48-.28*k,1.06+.2*k,.45-.15*k)},350);A.click();
   await say('The jar was nearly empty. It never runs out, somehow.',2400)}
 async function chWipe(){
-  await Promise.all([camTo(2.8,-1.3,0,-.95,1100),tween(k=>{ZS.EYE.y=1.6-.38*k},1100)]);
+  const wy=yawFrom(-2.05,1.2,-3,1.2);await Promise.all([camTo(-2.05,1.2,wy,-.95,1100),tween(k=>{ZS.EYE.y=1.6-.38*k},1100)]);
   ZS.handAct('wipe',3800);const t0=performance.now();let nx=0;
-  await tween(k=>{stain.material.opacity=.85*Math.max(0,1-k*1.15);P.yaw=Math.sin(k*20)*.06;if((performance.now()-t0)/430>nx){nx++;A.nz(.3,900,500,.1)}},3500);
-  stain.visible=false;P.yaw=0;await tween(k=>{ZS.EYE.y=1.22+.38*k},500);ZS.EYE.y=1.6;
+  await tween(k=>{stain.material.opacity=.85*Math.max(0,1-k*1.15);P.yaw=wy+Math.sin(k*20)*.06;if((performance.now()-t0)/430>nx){nx++;A.nz(.3,900,500,.1)}},3500);
+  stain.visible=false;P.yaw=wy;await tween(k=>{ZS.EYE.y=1.22+.38*k},500);ZS.EYE.y=1.6;
   await say('Wipe, wipe. Somebody always spills the teh.',2400)}
 async function chCups(){
   await camTo(-2.05,-1.8,yawFrom(-2.05,-1.8,-3,-1.8),-.5,1000);
@@ -304,7 +304,14 @@ async function beginDay1(){
   if(/[?&]skipwake/.test(location.search)){setClock('6:55 AM');$('fade').style.transition='opacity 1.6s';$('fade').style.opacity=0;P.x=13.1;P.z=18.2;P.yaw=Math.PI}else await wakeUp();
   ZS.state='d1_go';objT('Go to the kopitiam');$('hint').textContent=isLand()?'Left thumb: move · Right thumb: look':'Tap the floor to walk · drag to look';$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),8000);
   setTimeout(()=>{if(ZS.state==='d1_go')say("Atuk's bed is empty. He always opens the shop early.",3200)},1500)}
-const CHAT=[["Petrol went up again, you know?","Last night\'s football, you didn\'t watch?"],["The toast here is really the best.","Before, one toast was only fifty sen."],["So hot today.","The coffee here is the same as always."],["Young one, so hardworking. Looking after it alone?","The coffee here is the same as before.."],["Boss, can you hurry a bit? I need to go to work.","Eh, is the sugar finished?"]];
+const CHAT=[
+ ["Petrol went up again, you know?","Last night's football, you didn't watch?","My knee hurts when it rains.","These drivers go too fast on this road.","My wife says I drink too much kopi.","Same seat, every morning. Thirty years already."],
+ ["The toast here is really the best.","Before, one toast was only fifty sen.","Fish is so expensive these days.","My grandchild never calls me anymore.","Atuk never changes. That is why I come.","Do not stay too late, boy."],
+ ["So hot today.","The coffee here is the same as always.","Is the fan always this noisy?","I came all the way from Klang for this kopi.","Work has been so busy lately.","My phone is almost out of battery."],
+ ["Young one, so hardworking. Looking after it alone?","The coffee here is the same as before.","The newspaper is all bad news today.","I have sat here for thirty years.","Your Atuk is a good man. Remember that.","Strong kopi, no sugar. Doctor's orders."],
+ ["Boss, can you hurry a bit? I need to go to work.","Eh, is the sugar finished?","My boss will shout at me if I am late again.","I should have taken the earlier bus.","It is my child's birthday soon.","I will just drink it quickly."]];
+const CHATUSED=new Set();   /* a line is said once only, never again */
+
 const CHATST=['d1_greet','d1_chores','d1_report','d1_bath','d1_back'];
 let chatT=4,ambT=1;
 function revealCrowd(){if(D.crowd)return;D.crowd=true;CROWD.forEach(c=>c.visible=true)}
@@ -315,7 +322,7 @@ function d1tick(dt){
   {const w=WPS[ZS.state];if(w&&w.manual)MAN.pos.set(w.tx,1.1,w.tz);else if(w&&w.fn&&!ZS.busy&&!CINE.on&&Math.hypot(P.x-w.x,P.z-w.z)<w.r)w.fn()}
   wpTick();
   if(CHATST.includes(ZS.state)){chatT-=dt;
-    if(chatT<0&&!ZS.busy&&!$('sub').classList.contains('on')){let bi=-1,bd2=2.6;CROWD.forEach((c,i)=>{const d=Math.hypot(c.position.x-P.x,c.position.z-P.z);if(d<bd2){bd2=d;bi=i}});if(bi>=0){chatT=8+Math.random()*6;say('"'+CHAT[bi][Math.random()*2|0]+'"',2600,CROWD[bi])}}
+    if(chatT<0&&!ZS.busy&&!$('sub').classList.contains('on')){let bi=-1,bd2=2.6;CROWD.forEach((c,i)=>{const d=Math.hypot(c.position.x-P.x,c.position.z-P.z);if(d<bd2){bd2=d;bi=i}});if(bi>=0){const left=CHAT[bi].map((_,k)=>k).filter(k=>!CHATUSED.has(bi+':'+k));if(left.length){const k=left[Math.random()*left.length|0];CHATUSED.add(bi+':'+k);chatT=9+Math.random()*7;say('"'+CHAT[bi][k]+'"',2600,CROWD[bi])}else chatT=5}}
     ambT-=dt;if(ambT<0){ambT=1+Math.random()*1.8;const v=P.z<4?1:.25;A.nz(.4,300+Math.random()*300,600+Math.random()*400,.03*v,'bandpass',1.2);if(Math.random()<.4)A.tone(2400,1800,.06,.025*v)}}}
 Object.assign(ZS,{stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
 }
