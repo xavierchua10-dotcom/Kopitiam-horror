@@ -6,7 +6,7 @@ const {THREE,scene,P,EYE,A,CINE,WPS,atuk,CROWD,$,sleep,say,sp,cineIn,cineOut,cam
 S.RB=0;let fx=0;
 const ROUTE2=[[13.1,20.8],[6.5,20.8],[6.1,17.4],[6.1,15.4],[5.6,13.0],[.9,6.8],[.6,4.4]];
 WPS.d4_back={get x(){return ROUTE2[Math.min(S.RB,ROUTE2.length-1)][0]},get z(){return ROUTE2[Math.min(S.RB,ROUTE2.length-1)][1]},r:.95,get fn(){return backStep}};
-function backStep(){S.RB++;if(S.RB===5){say(sp('ATUK','...Cucu... tolong...'),1800)}
+function backStep(){S.RB++;if(S.RB===5){say(sp('ATUK','...Cucu... help me...'),1800)}
   if(S.RB>=ROUTE2.length){G.state='d4_find';ci2=0;setClock('3:40 AM');startFind()}}
 const items={};S.SM=null;
 function mkSmoke(){if(S.SM)return;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(44,38,35,.7)');gr.addColorStop(1,'rgba(44,38,35,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
@@ -69,9 +69,9 @@ const cue=()=>{const k=FIND[Math.min(ci2,FIND.length-1)],c=CROWD[k.c];if(G.state
   else if(k.cue==='tap'){A.nz(.6,5000,3000,q,'highpass')}};
 const FIND=[
  {obj:'Someone is reading in the smoke',cue:'page',m:[-.05,-.9],c:3,pos:[-.7,-.9,Math.PI,'sit'],pit:-.3,it:'page7',name:'PAK HASSAN',lines:['"Cucu... page seven. I finally turned it. You always asked what I was reading."','"Take it. Now you can read the next one for me."']},
- {obj:'A watch is ticking in the corner',cue:'tick',m:[-4.0,-2.3],c:0,pos:[-4.25,-3.3,0,'stand'],pit:-.3,it:'watch',name:'AH SENG',lines:['"Boy... always so cold. Teh-C peng. You still remember my kopi, ya?"','"My watch. Keep it. It was always tired."']},
+ {obj:'A watch is ticking in the corner',cue:'tick',m:[-4.0,-2.3],c:0,pos:[-4.25,-3.3,0,'stand'],pit:-.3,it:'watch',name:'AH SENG',lines:['"Boy... always so cold. Teh-C peng. You still remember my kopi, right?"','"My watch. Keep it. It was always tired."']},
  {obj:'Someone is crying in the store room',cue:'cry',m:[-3.3,-5.2],c:4,pos:[-3.75,-6.4,G.yawFrom(-3.75,-6.4,-3.3,-5.2),'stand'],pit:-.1,it:'card',name:'MEI LING',lines:['"Boy, I must go home. Tell my daughter... happy birthday. You always ask about her, thank you."','"Next week. I know it was never next week."']},
- {obj:'Someone is calling from the back lane',cue:'call',m:[7.2,-5.6],c:1,pos:[8.4,-7.5,G.yawFrom(8.4,-7.5,7.2,-5.6),'stand'],pit:-.25,it:'glass',name:'MAK CIK',lines:['"Adik... panas. I ran out the back. I knew you would come, same as you always bring my tea."','"It is not so hot now."']},
+ {obj:'Someone is calling from the back lane',cue:'call',m:[7.2,-5.6],c:1,pos:[8.4,-7.5,G.yawFrom(8.4,-7.5,7.2,-5.6),'stand'],pit:-.25,it:'glass',name:'MAK CIK',lines:['"Boy... it is still hot. I ran out the back. I knew you would come, same as you always bring my tea."','"It is not so hot now."']},
  {obj:'The tap is running in the toilet',cue:'tap',m:[-7.7,2.45],c:2,pos:[-8.7,3.2,Math.PI/2,'stand'],pit:-.25,it:'shoe',name:'RAJ',lines:['"Bro... I stopped looking for my shoe. You fixed my fan, you could fix this too. Ha."','"Keep this one. I will not need it."']}];
 G.d4items=[];G.d4meshes=[];G.d4street=()=>{applyLights(.1);G.haze.style.background='radial-gradient(ellipse at 50% 55%,rgba(255,110,40,.1) 0%,rgba(110,18,10,.6) 100%)';mkFire();[[-1.4,1.4,4.6,0],[1.5,1.2,4.7,1],[0,2.4,4.3,2]].forEach(([x,y,z,i])=>{const f=FIRE[i];f.position.set(x,y,z);f.visible=true})};G.d4wreck=()=>{G.details();G.gore();buildRed();RED.visible=true;G.goreVis&&G.goreVis(true);setWreck(true)};G.d4find=()=>{ci2=0;mkFire();return startFind()};G.d4driver=async()=>{ci2=0;mkFire();await startFind();ci2=FIND.length;G.state='d4_driver';objT('Someone is crying behind you');driverSpawn()};
 WPS.d4_find={get x(){return FIND[Math.min(ci2,FIND.length-1)].m[0]},get z(){return FIND[Math.min(ci2,FIND.length-1)].m[1]},r:.65,go:1,get fn(){return findRun}};
@@ -176,7 +176,7 @@ async function driverReveal(){if(drvRev||G.state!=='d4_driver')return;drvRev=tru
   const y0=F.rotation.y,y1=Math.atan2(P.x-F.position.x,P.z-F.position.z),d=Math.atan2(Math.sin(y1-y0),Math.cos(y1-y0));
   await tween(k=>{DRV.rotation.y=y0+d*k*k*(3-2*k)},1400);
   await csleep(600);
-  await say(sp('DRIVER','...maaf.'),2600);
+  await say(sp('DRIVER','...sorry.'),2600);
   await csleep(900);
   DRV.visible=false;A.tone(90,40,.5,.2,'sine');drvOn=false;
   await csleep(1400);

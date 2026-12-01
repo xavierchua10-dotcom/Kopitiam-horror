@@ -74,20 +74,20 @@ const CUP={tehc:[0xe6c8a0,.13],tarik:[0xd9b88a,.1],kopio:[0x2a1a10,.09],kopi:[0x
 const LAST=[
  {obj:'Take Ah Seng\'s order',m:[-2.15,-.85],c:0,pit:-.4,clk:'7:40 AM',cup:'tehc',cp:[-3.12,-1.5],it:'watch',nm:'AH SENG',
   L:[['AH SENG','"Boy. Teh-C peng. You already know how I take it, right?"'],['YOU','Cold, and you pretend you do not want sugar.'],
-     ['AH SENG','"Hah! Eleven years, and nobody noticed. Only you."'],
+     ['AH SENG','"Ha! Eleven years, and nobody noticed. Only you."'],
      ['AH SENG','"That evening I was looking at my watch. 5:48. I thought, I will be late for nothing."'],
      ['AH SENG','"You made my mornings not so lonely, boy. Thank you."'],
      ['YOU','I do not want you to go, Ah Seng.'],
      ['AH SENG','"Eh, do not cry. Old man like me, I had enough time. Go and wake up. Live for me, ya?"']]},
  {obj:'Take Mak Cik\'s order',m:[-2.2,-2.6],c:1,pit:-.4,clk:'8:30 AM',cup:'tarik',cp:[-2.85,-2.1],it:'glass',nm:'MAK CIK',
-  L:[['MAK CIK','"Adik! Teh tarik, panas-panas, macam biasa."'],['YOU','Mak Cik, you say hot, then you blow on it for ten minutes.'],
+  L:[['MAK CIK','"Boy! Teh tarik, nice and hot, like always."'],['YOU','Mak Cik, you say hot, then you blow on it for ten minutes.'],
      ['MAK CIK','"Hahaha! You remember. My own children do not remember how I take my tea."'],
-     ['MAK CIK','"Every morning you ask, Mak Cik, sudah makan? Nobody asks me that at home, adik."'],
+     ['MAK CIK','"Every morning you ask, Mak Cik, have you eaten? Nobody asks me that at home, boy."'],
      ['MAK CIK','"That evening I ran out the back. I was not afraid for me. I was afraid you were still inside."'],
      ['YOU','I am sorry I could not carry you out.'],
-     ['MAK CIK','"Aiyoh, adik. You carried me every single morning. ...It is not hot anymore. Go home, sayang."']]},
+     ['MAK CIK','"Oh, boy. You carried me every single morning. ...It is not hot anymore. Go home, sweetheart."']]},
  {obj:'Take Raj\'s order',m:[-2.15,.45],c:2,pit:-.4,clk:'9:20 AM',cup:'kopio',cp:[-3.0,.95],it:'shoe',nm:'RAJ',
-  L:[['RAJ','"Bro! Kopi-O kurang manis. Same as always."'],['YOU','Same as always, Raj. The fan is still running?'],
+  L:[['RAJ','"Bro! Black coffee, less sugar. Same as always."'],['YOU','Same as always, Raj. The fan is still running?'],
      ['RAJ','"Still running, thanks to you. Remember my first day? I was so nervous. You said, bro, just drink your kopi first."'],
      ['RAJ','"I got that job because of that morning. I only came for a coffee before work. I am glad it was yours."'],
      ['RAJ','"Hey. Tell my mum I had my kopi. Tell her I was happy. Okay, bro?"'],
@@ -99,7 +99,7 @@ const LAST=[
      ['PAK HASSAN','"I turned page seven, finally. Nothing on it. Funny. All these years I was only afraid of a white page."'],
      ['PAK HASSAN','"You were sitting right beside me the whole time, cucu."'],
      ['YOU','I will read the next one for you.'],
-     ['PAK HASSAN','"Read it loud. I will be listening. ...Terima kasih for all my mornings."']]},
+     ['PAK HASSAN','"Read it loud. I will be listening. ...Thank you for all my mornings."']]},
  {obj:'Take Mei Ling\'s order',m:[.1,.75],c:4,pit:-.3,clk:'11:00 AM',cup:'milo',cp:[-.7,.25],it:'card',nm:'MEI LING',
   L:[['MEI LING','"Boy. One milo dinosaur. My daughter always asks if you put the extra milo on top."'],['YOU','Extra, always. She is turning twelve next week.'],
      ['MEI LING','"You are the only one who remembers. Next week. ...It was always next week."'],
@@ -160,7 +160,7 @@ async function atukLast(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   G.pose(DR,0,'stand');drWalk=false;
   await camTo(P.x,P.z,yawTo(DR.position.x,DR.position.z),.08,700);
   const dm=t=>Math.max(2800,Math.min(6600,t.length*60)),dsay=t=>say(sp('DRIVER',t),dm(t)),ysay=t=>say(sp('YOU>DRIVER',t),Math.max(2200,t.length*70));
-  await dsay('...Maaf. Maaf, adik. I do not know how to say it enough.');
+  await dsay('...I am sorry. I am so sorry, boy. I do not know how to say it enough.');
   await dsay('I was driving since four in the morning. Two jobs. Ice in the day, vegetables at night.');
   await dsay('My wife kept saying, abang, rest. But the school fees... and my little boy was turning seven that week.');
   await dsay('I promised I would come home early, just once.');
@@ -180,7 +180,7 @@ async function atukLast(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await csleep(1200);
   await ysay('Go home to your boy. Tell him happy birthday.');
   const dfd=tween(k=>{fadeP(DR,1-k)},3600);
-  await dsay('Terima kasih... terima kasih, adik. ...He will have his father tonight.');
+  await dsay('Thank you... thank you, boy. ...He will have his father tonight.');
   await dfd;DR.visible=false;drOn=false;
   /* Atuk's goodbye */
   await camTo(P.x,P.z,yawTo(CA.position.x,CA.position.z),.02,1100);
@@ -294,9 +294,9 @@ async function hospital(w){
   await lids(1,1300);
   songIn();bp=false;
   const sw=(t,ms)=>say(t,ms);
-  await vsay(MA,'MAMA','Sayang...? Can you hear Mama?',3000,1.3,.88);
+  await vsay(MA,'MAMA','My love...? Can you hear Mama?',3000,1.3,.88);
   await vsay(PA,'PAPA','He is awake. Look... he is really awake.',3200,.65,.85);
-  await vsay(MA,'MAMA','Four days. You slept four days, sayang.',3200,1.3,.88);
+  await vsay(MA,'MAMA','Four days. You slept four days, my love.',3200,1.3,.88);
   await sw(sp('YOU','...Mama?'),2000);
   await vsay(MA,'MAMA','Shh. Do not talk. Mama is here. Papa is here.',3200,1.3,.85);
   await sw(sp('YOU','Atuk...?'),2200);
@@ -312,7 +312,7 @@ async function hospital(w){
   await csleep(900);
   HOSP.papa.position.set(X+.85,0,-2.0);await camTo(X,-.8,G.yawFrom(X,-.8,X-.75,-1.9),.42,1800);
   await say(sp('YOU','...I was there.'),2400);
-  songTo(.45,2800);await vsay(MA,'MAMA','You were. And you came back to us, sayang. That is enough.',3600,1.3,.85);
+  songTo(.45,2800);await vsay(MA,'MAMA','You were. And you came back to us, my love. That is enough.',3600,1.3,.85);
   await csleep(900);
   songOut(3000);$('fade').style.transition='opacity 2.8s';$('fade').style.opacity=1;await sleep(3200);
   scene.fog.density=.012;CINE.noclip=false;EYE.y=1.6;await cineOut()}

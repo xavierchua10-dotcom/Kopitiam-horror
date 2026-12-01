@@ -135,7 +135,7 @@ async function centreRun(){
   A.nz(.6,600,300,.12,'bandpass',1);G.SFX&&G.SFX.play('yell_far',{g:.5,lp:1800,wet:.6});
   await say(sp('MEI LING','Panas! Please! Somebody!'),2000);
   await say(sp('RAJ','We cannot get out!'),1800);
-  await say(sp('ATUK','Cucu... tolong...'),2200);
+  await say(sp('ATUK','Cucu... help me...'),2200);
   await say(sp('YOU','...Who is that?'),1800);
   /* the wrong beat: every sound cuts at once and everyone freezes mid-motion; half a second of dead silence, then the flash */
   beep=false;CROWD.forEach(cc=>{cc.userData.noSway=true});atuk.userData&&(atuk.userData.noSway=true);

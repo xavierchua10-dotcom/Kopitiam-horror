@@ -103,7 +103,7 @@ async function cineHome(){if(ZS.busy||ZS.CINE.on)return;ZS.busy=true;await ZS.ci
   atuk.visible=true;atuk.position.set(6.1,0,15.85);atuk.rotation.y=0;pose(atuk,0,'stand');
   await ZS.tween(k=>{dg.rotation.y=-1.25*k},900);
   await ZS.camTo(6.4,12.4,ZS.yawFrom(6.4,12.4,6.1,15.8),-.03,900);
-  await say(ZS.sp('ATUK','Three knock. Okay. Masuk.'),2400);
+  await say(ZS.sp('ATUK','Three knocks. Okay. Come in.'),2400);
   await ZS.camTo(6.1,15.4,Math.PI,0,900);
   {let cx=6.1,cz=15.85;for(const [tx,tz] of [[6.1,17.0],[6.5,20.5],[7.2,20.5],[9.1,20.4],[9.1,19.4],[9.1,18.3]]){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz),x0=cx,z0=cz,ry=atuk.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
     await ZS.tween(k=>{atuk.position.set(x0+dx*k,0,z0+dz*k);atuk.rotation.y=ry+dyy*Math.min(1,k*6);pose(atuk,performance.now()/170,'walk');
@@ -115,7 +115,7 @@ async function cineHome(){if(ZS.busy||ZS.CINE.on)return;ZS.busy=true;await ZS.ci
   flicker([.45,1,.3,.8],90);await ZS.csleep(900);
   FEET.visible=true;await ZS.csleep(2000);
   A.knock();await ZS.tween(k=>{P.pitch=-.42+Math.sin(k*18)*.012*(1-k)},320);await ZS.csleep(1500);
-  await say(ZS.sp('ATUK','Jangan buka. Go sleep.'),2600);await ZS.csleep(600);
+  await say(ZS.sp('ATUK','Do not open it. Go to sleep.'),2600);await ZS.csleep(600);
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=1;await sleep(1800);
   FEET.visible=false;await ZS.cineOut();
   if(ZS.SCONLY){ZS.busy=false;return}
@@ -163,7 +163,7 @@ async function midnightDoor(){
 async function houseAct(){
   if(/^d[1-5]_go$/.test(ZS.state)){const i=AABB.indexOf(DOORBLK);if(i>=0)AABB.splice(i,1);doorSeen[ZS.state]=1;return doorOut()}
   ZS.busy=true;A.click();
-  if(ZS.state==='d1_home'){await say('The door is locked. Atuk is already home.',2200);ZS.handAct('knock',2300);for(let i=0;i<3;i++){A.knock();await sleep(650)}await say(ZS.sp('ATUK','Three knock. Okay. Masuk.'),2400);$('endh').textContent='END OF DAY 1';$('endp').textContent='Nothing strange happened today. Remember the rule: three knocks.';$('endl').textContent='Kopitiam Horror · Day 2 is coming'}
+  if(ZS.state==='d1_home'){await say('The door is locked. Atuk is already home.',2200);ZS.handAct('knock',2300);for(let i=0;i<3;i++){A.knock();await sleep(650)}await say(ZS.sp('ATUK','Three knocks. Okay. Come in.'),2400);$('endh').textContent='END OF DAY 1';$('endp').textContent='Nothing strange happened today. Remember the rule: three knocks.';$('endl').textContent='Kopitiam Horror · Day 2 is coming'}
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=1;await sleep(1800);$('end').style.display='flex';ZS.busy=false;ZS.state='end'}
 Object.assign(ZS,{P,objT,npcTick,say,ITS,lab,it,MAN,TFOOD,tableOn,DOORBLK,doScare,cineLock,FEET,cineHome,midnight});
 }

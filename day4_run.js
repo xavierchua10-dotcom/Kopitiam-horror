@@ -23,7 +23,7 @@ async function collapseRun(){
   clearInterval(fl);dust.forEach(d=>scene.remove(d));
   hz(255,120,40,.18,.6);
   for(const c of CROWD){c.userData.f0&&0;const dx=P.x-c.position.x,dz=P.z-c.position.z;A.tone(300,120,.2,.08,'sawtooth');c.visible=false;await csleep(420)}
-  await say(sp('ATUK','Balik rumah. Lock the door. Atuk... follow.'),2400);
+  await say(sp('ATUK','Go home. Lock the door. Atuk... will follow.'),2400);
   atuk.visible=false;A.tone(260,60,.7,.15,'sawtooth');await csleep(700);
   await say(sp('YOU','RUN.'),1200);
   /* hand the controls back: the chase */
@@ -49,7 +49,7 @@ G.tick.push(dt=>{if(!chase)return;const FIG=G.FIG,t=performance.now()/1000;
   G.haze.style.opacity=.8+near*.2+Math.sin(t*(6+near*8))*.08;
   hb-=dt;if(hb<=0){hb=1.1-near*.6;A.tone(70,45,.14,.18+near*.15,'sine')}
   if(near>.85&&Math.random()<dt*.8)A.nz&&A.nz(.3,500,300,.1,'bandpass',1.2);
-  if(G.state==='d4_run'&&RT===0&&Math.random()<dt*.05)say('"maaf... maaf..."',1500)});
+  if(G.state==='d4_run'&&RT===0&&Math.random()<dt*.05)say('"sorry... sorry..."',1500)});
 
 async function finish(){await cineIn();FIG0();await bedroom()}
 function FIG0(){G.FIG.visible=false;FIRE.forEach(f=>f.visible=false);G.busy=true}
@@ -66,10 +66,10 @@ async function bedroom(){
   await csleep(1400);
   /* the banging: slow, then frantic */
   const rattle=async(n,gap)=>{for(let i=0;i<n;i++){A.knock();if(dg2)dg2.rotation.y=(i%2?.02:-.02);await csleep(gap);if(dg2)dg2.rotation.y=0}};
-  await say('A man outside, crying. "...maaf... tolong... buka pintu..."',3000);
+  await say('A man outside, crying. "...sorry... help me... open the door..."',3000);
   await rattle(3,700);await csleep(500);
   say('"Open the door!"',1100);await rattle(5,330);
-  say('"BUKA! BUKA PINTU!"',1100);await rattle(7,200);
+  say('"OPEN! OPEN THE DOOR!"',1100);await rattle(7,200);
   say('"Can you hear me?! Wake up!"',1300);
   await tween(k=>{P.pitch=Math.sin(k*80)*.025;P.yaw=Math.PI+Math.sin(k*65)*.01},1300);
   for(let i=0;i<9;i++){A.knock();await csleep(150)}
@@ -91,7 +91,7 @@ async function bedroom(){
   await csleep(900);
   /* the screams: they are not banging to hurt you */
   A.nz(.6,600,300,.12,'bandpass',1);G.SFX&&G.SFX.play('yell_far',{g:.45,lp:1800,wet:.6});
-  await say(sp('ATUK','Cucu! Tolong! TOLONG!'),2200);
+  await say(sp('ATUK','Cucu! Help! HELP!'),2200);
   await say(sp('MEI LING','Panas! Please! Somebody!'),2200);
   await say(sp('RAJ','We cannot get out!'),2000);
   await say(sp('YOU','That is not the man at the door. That is Atuk.'),3000);

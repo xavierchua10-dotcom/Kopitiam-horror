@@ -263,7 +263,7 @@ async function bathScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
 /* ---------- chores: soot, drinks (make, serve, ask), the gas tank ---------- */
 let ci=0;
 const Y=t=>say(sp('YOU',t),2200);
-const DR=[DRINKS[0],DRINKS[1],DRINKS[3]].map((d,i)=>({...d,line:['Panas-panas, adik. Terima kasih.','Kopi susu. Same as always.','Extra Milo, boy. Thank you.'][i]}));
+const DR=[DRINKS[0],DRINKS[1],DRINKS[3]].map((d,i)=>({...d,line:['Nice and hot, boy. Thank you.','Kopi susu. Same as always.','Extra Milo, boy. Thank you.'][i]}));
 const TANK=new THREE.Group();TANK.visible=false;scene.add(TANK);
 {const cm=M(0xb02a22);const b=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.55,10),cm);b.position.y=.28;TANK.add(b);const t=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.1,8),M(0x777777));t.position.y=.6;TANK.add(t)}
 async function chGasStock(){
@@ -335,7 +335,7 @@ async function tvScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await camTo(3.4,.5,yawFrom(3.4,.5,4.9,.5),.27,1200);
   tvSet('static');A.static(.2);await say('The TV turned itself on. Static.',2400);
   tvSet('news');A.static(.08);await csleep(600);
-  await say('"...sebuah lori hilang kawalan dan melanggar sebuah kedai kopi di Jalan—"',3400);
+  await say('"...a lorry lost control and crashed into a coffee shop on Jalan—"',3400);
   tvSet('static');A.static(.5);await csleep(500);
   tvSet('off');A.static(0);A.tone(60,40,.7,.1,'sine');await csleep(900);
   await camTo(3.4,.5,yawFrom(3.4,.5,atuk.position.x,atuk.position.z),0,1100);
@@ -351,7 +351,7 @@ async function atukTalk(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await pace(2.95,3.05);await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,500);
   await say(sp('YOU','The TV said "lorry". A kopitiam.'),2400);
   await csleep(900);
-  await say(sp('ATUK','TV rosak. Don\'t watch. Don\'t ask.'),2600);
+  await say(sp('ATUK','The TV is broken. Don\'t watch. Don\'t ask.'),2600);
   await say(sp('ATUK','Where you want to go? Everything is here.'),2800);
   $('fade').style.transition='opacity 1.4s';$('fade').style.opacity=1;await sleep(1600);
   showCrowd(false);atuk.visible=true;atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;
@@ -360,11 +360,11 @@ async function atukTalk(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   $('fade').style.opacity=0;G.state='d3_rule';objT('Talk to Atuk');G.busy=false;await cineOut()}
 async function atukRule(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await pace(2.95,3.05);await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,500);
-  await say(sp('ATUK','Dengar ah. Tonight, if anybody knock, three knock only.'),3000);
+  await say(sp('ATUK','Listen. Tonight, if anybody knocks, only three knocks.'),3000);
   await say(sp('YOU>ATUK','Even if somebody is crying outside?'),2200);
   await csleep(900);
   await say(sp('ATUK','...Especially if somebody is crying.'),2800);
-  await say(sp('ATUK','Atuk balik dulu. Before you lock: mop the floor, clear the cups, rubbish go out the back.'),3800);
+  await say(sp('ATUK','Atuk is going home now. Before you lock up: mop the floor, clear the cups, and take the rubbish out the back.'),3800);
   G.busy=false;atukLeave();
   if(G.closeInit){G.state='d3_close';G.closeInit(3)}else{G.state='d3_lock';objT('Lock up');setClock('6:00 PM')}
   await cineOut()}
@@ -404,7 +404,7 @@ async function homeNight(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await csleep(600);A.tone(170,110,.7,.05,'sawtooth');
   atuk.visible=true;atuk.position.set(6.1,0,15.85);atuk.rotation.y=0;pose(atuk,0,'stand');
   A.door();await tween(k=>{dg.rotation.y=-1.25*k},900);
-  await say(sp('ATUK','Three knock. Okay. Masuk. Tidur.'),2400);
+  await say(sp('ATUK','Three knocks. Okay. Come in. Go to sleep.'),2400);
   await camTo(6.1,15.4,Math.PI,0,900);
   atuk.visible=false;await camTo(6.1,16.3,Math.PI,0,700);
   await tween(k=>{dg.rotation.y=-1.25*(1-k)},700);A.tone(90,60,.25,.18,'sine');A.click();
@@ -417,7 +417,7 @@ async function homeNight(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await cry(3);
   try{G.score.cue('choir3')}catch(_){}await say('A man. Crying.',2200);
   await cry(3);
-  await say('"...maaf... maaf..."',3000);
+  await say('"...sorry... sorry..."',3000);
   await cry(4);
   await say(sp('YOU','...Atuk?'),1800);
   await csleep(1400);

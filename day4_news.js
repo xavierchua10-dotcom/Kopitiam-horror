@@ -101,7 +101,7 @@ async function newsScene(onFloor){
   await camTo(3.9,.5,yawFrom(3.9,.5,2.5,2.5),0,1100);
   await turnToYou(1300);
   await say(sp('ATUK','Yes, cucu. Atuk is sorry. Only you got out.'),3200);
-  await say(sp('ATUK','Dengar ah. Somebody keeps coming for you. Do not listen.'),3200);
+  await say(sp('ATUK','Careful. Somebody keeps coming for you. Do not listen.'),3200);
   await say(sp('ATUK','If you wake up... you go. Atuk not ready to be alone again.'),3600);
 
   await trapRun()}
@@ -114,7 +114,7 @@ async function trapRun(){
   await camTo(P.x,P.z,yawTo(0,5),0,900);
   await flicker([.1,0,.2]);applyLights(.12);bulbSet(.12);
   FIG.position.set(.3,0,6.3);FIG.rotation.y=Math.PI;FIG.visible=true;cry();
-  await say(sp('DRIVER','...maaf...'),1800);
+  await say(sp('DRIVER','...sorry...'),1800);
   await say(sp('ATUK','Cucu, go home. Sleep. Tomorrow everything normal again.'),3200);
   /* you run for the shutter; it comes down by itself and locks */
   const slam=(async()=>{await csleep(700);FIG.visible=false;
@@ -162,7 +162,7 @@ async function pryRun(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   FIG.position.set(.4,0,-.4);FIG.rotation.y=Math.atan2(P.x-.4,P.z+.4);FIG.visible=true;
   A.sting();A.tone(210,170,1.4,.09,'triangle');
   await camTo(P.x,P.z,yawFrom(P.x,P.z,.4,-.4),.02,500);
-  await say(sp('ATUK','Dia datang! LARI, cucu! LARI!'),1800);
+  await say(sp('ATUK','He is coming! RUN, cucu! RUN!'),1800);
   await S.collapseRun()}
 Object.assign(S,{newsScene});
 }

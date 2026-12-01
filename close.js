@@ -326,7 +326,7 @@ G.tick.push(dt=>{
     let b=Math.atan2(-(FX-P.x),-(FZ-P.z))-P.yaw;b=Math.abs(Math.atan2(Math.sin(b),Math.cos(b)));
     if(b<.5)cyLook+=dt;else cyLook=Math.max(0,cyLook-dt*.5);
     if(cyLook>.9||P.z>3.2||cyT>120){cyS=2;F.visible=false;F.userData.sit=false;F.userData.hunch=false;
-      if(cyLook>.9){G.busy=true;(async()=>{await csleep(500);await say('"...maaf..."',2400);G.busy=false})()}}}});
+      if(cyLook>.9){G.busy=true;(async()=>{await csleep(500);await say('"...sorry..."',2400);G.busy=false})()}}}});
 
 /* Day 3: right after the mop, someone is crying in the toilet. Go in: slow lean over the bowl, nothing there. Walk out and the figure is suddenly standing in the hall. */
 let wcShk=0,wcTurn=0,wcHeard=false,wcCry=0,wcLook=0,wcT=0,wcGlow=0;
