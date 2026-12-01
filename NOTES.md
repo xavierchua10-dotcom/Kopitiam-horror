@@ -384,3 +384,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 210 (202611300830): Day 2 blackout - torch search is manual again (walk to the store room yourself); he still says 'What happened?' when the lights go.
 - Build 211 (202611300840): Day 2 blackout lines trimmed - only 'What happened...?' added, then Atuk keeps a torch in the store room; breaker lines back to original.
 - Build 213 (202611300860): Day 2 - back to blackout + hide-and-seek right after the mop (undid the move to the end).
+- Build 214 (202611300870): shrine on the back wall of the shop (shrine.js): red cabinet, 福 plaque, incense, red electric candles, oranges; its red glow follows the shop power.
