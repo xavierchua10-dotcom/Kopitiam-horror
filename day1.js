@@ -13,7 +13,7 @@ const stT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;co
   x.strokeStyle='rgba(60,34,12,.4)';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(26,6);x.quadraticCurveTo(36,2,42,6);x.stroke();
   x.beginPath();x.arc(-6,-4,13,.2,4.8);x.strokeStyle='rgba(30,16,4,.28)';x.lineWidth=1.2;x.stroke();
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})();
-const stain=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:stT,transparent:true,opacity:.85,depthWrite:false}));stain.rotation.x=-Math.PI/2;stain.rotation.z=.35;stain.position.set(-3,.786,1.2);scene.add(stain);
+const stain=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:stT,transparent:true,opacity:.85,depthWrite:false}));stain.rotation.x=-Math.PI/2;stain.rotation.z=.35;stain.position.set(2.8,.786,-1.8);scene.add(stain);
 const cupsD=[[-3.2,-1.7],[-2.75,-1.95],[-3.0,-1.55]].map(([x,z])=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.09,6),M(0xe4e0d2));m.position.set(x,.83,z);scene.add(m);return m});
 const jar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.2,7),M(0xcfe0e8,{transparent:true,opacity:.42}));jar.position.set(4.2,1.15,.3);scene.add(jar);
 const jarTop=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.02,7),M(0x555a60));jarTop.position.set(4.2,1.26,.3);scene.add(jarTop);
@@ -26,7 +26,7 @@ const CLK=['7:20 AM','8:05 AM','9:10 AM','10:05 AM'];
 /* ---- chores = automatic close-up mini playthroughs ---- */
 const CH=[
  {k:'sugar',x:3.1,z:.3,tx:4.2,tz:.3,obj:'Refill the sugar',fn:()=>runChore(0)},
- {k:'wipe',x:-2.0,z:1.2,tx:-3,tz:1.2,obj:'Wipe the table',fn:()=>runChore(1)},
+ {k:'wipe',x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',fn:()=>runChore(1)},
  {k:'cups',x:-2.0,z:-1.8,tx:-3,tz:-1.8,obj:'Clear the cups',fn:()=>runChore(2)},
  {k:'kopi',x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Make the kopi',fn:()=>runChore(3)},
  {k:'serve',x:-2.45,z:1.75,tx:-3,tz:.95,obj:'Serve the kopi',fn:()=>runChore(4)}];
@@ -97,7 +97,7 @@ async function chSugar(){
   await tween(k=>{jarTop.position.set(4.48-.28*k,1.06+.2*k,.45-.15*k)},350);A.click();
   await say('The jar was nearly empty. It never runs out, somehow.',2400)}
 async function chWipe(){
-  const wy=yawFrom(-2.05,1.2,-3,1.2);await Promise.all([camTo(-2.05,1.2,wy,-.95,1100),tween(k=>{ZS.EYE.y=1.6-.38*k},1100)]);
+  const wy=0;await Promise.all([camTo(2.8,-1.3,wy,-.95,1100),tween(k=>{ZS.EYE.y=1.6-.38*k},1100)]);
   ZS.handAct('wipe',3800);const t0=performance.now();let nx=0;
   await tween(k=>{stain.material.opacity=.85*Math.max(0,1-k*1.15);P.yaw=wy+Math.sin(k*20)*.06;if((performance.now()-t0)/430>nx){nx++;A.nz(.3,900,500,.1)}},3500);
   stain.visible=false;P.yaw=wy;await tween(k=>{ZS.EYE.y=1.22+.38*k},500);ZS.EYE.y=1.6;

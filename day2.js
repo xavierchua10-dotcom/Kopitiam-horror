@@ -78,7 +78,7 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
 
 WPS.d2_go={x:2.8,z:3.05,r:.6,go:1,fn:greet};
 /* chores today: wipe the table, clear the cups */
-const CH=[{x:-2.0,z:1.2,tx:-3,tz:1.2,obj:'Wipe the table',run:async()=>{await chWipe()}},
+const CH=[{x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',run:async()=>{await chWipe()}},
           {x:-2.0,z:-1.8,tx:-3,tz:-1.8,obj:'Clear the cups',run:async()=>{await chCups();
             await say('Cold. A skin on top. Still full from yesterday.',2600);await say(sp('YOU','Nobody ever touches the kopi.'),2200);
             await say(sp('ATUK','Just fill the machine, cucu.'),2400)}},
