@@ -38,7 +38,8 @@ async function say(t,ms=2600,who){const s=$('sub');{const w=t.startsWith('ATUK:'
   const tr=transOf(body),esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;'),col=nme&&(NCOL[nme]||'var(--acc)'),tl=tgt==='YOU'?'you':tgt==='ALL'?'everyone':tgt?tgt.toLowerCase().replace(/(^|\s)\w/g,m=>m.toUpperCase()):'';
   if(nme&&nme!=='YOU'&&nme!=='ATUK'&&NAMEOF.size&&[...NAMEOF.values()].includes(nme)){lastNpc=nme;lastNpcT=performance.now()}
   s.className='';s.classList.toggle('nar',!nme);s.classList.toggle('self',self);
-  s.innerHTML=(nme&&!self?'<b style="color:'+col+'">'+nme+(tl?'<span class="to"> to '+tl+'</span>':'')+'</b>':'')+(self?'<span class="sf">('+esc(body)+')</span>':esc(body))+(tr?'<i>'+esc(tr)+'</i>':'');s.dataset.k=t;s.classList.add('on');if(tr)ms+=900;await(ZS.CINE.on?ZS.csleep(ms):sleep(ms));if(s.dataset.k===t)s.classList.remove('on')}
+  const hi=x=>esc(x).replace(/\b(kopi[- ]?[OC]?(?: (?:kurang manis|gao|siew dai|kosong|peng))*|teh[- ]?[OC]?(?: (?:kurang manis|gao|siew dai|kosong|peng))*|milo(?: dinosaur)?)/gi,'<span class="kw">$1</span>'),nmT=nme&&nme.toLowerCase().replace(/(^|\s)\w/g,m=>m.toUpperCase());
+  s.innerHTML=(nme&&!self?'<span class="nm">'+nmT+': </span>':'')+(self?'<span class="sf">('+hi(body)+')</span>':hi(body))+(nme?'<span class="ar">\u25BC</span>':'')+(tr?'<i>'+esc(tr)+'</i>':'');s.dataset.k=t;s.classList.add('on');if(tr)ms+=900;await(ZS.CINE.on?ZS.csleep(ms):sleep(ms));if(s.dataset.k===t)s.classList.remove('on')}
 const ITS=[];const lab=o=>typeof o.label==='function'?o.label():o.label;
 function it(id,pos,label,enabled,act,meshes){const o={id,pos:new THREE.Vector3(...pos),label,enabled,act};for(const m of meshes)m.traverse(n=>{if(n.isMesh)n.userData.it=o});ITS.push(o);return o}
 it('radio',[4.15,1.2,-.2],'Turn off the radio',()=>ZS.state==='lit1',radioAct,[radio]);
