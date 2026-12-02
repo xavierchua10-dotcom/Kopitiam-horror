@@ -35,7 +35,7 @@ async function begin(){gearOn(false);goFull();$('title').style.display='none';in
 const qqs=[...document.querySelectorAll('#qq button')];
 const qMark=()=>qqs.forEach(x=>x.classList.toggle('on',x.dataset.q===ZS.QM));
 qqs.forEach(x=>x.addEventListener('click',()=>{ZS.QM=x.dataset.q;try{localStorage.lo_q=ZS.QM}catch(_){}
-  if(ZS.QM==='high'){ZS.RES=1;ZS.FXM='full'}else if(ZS.QM==='low'){ZS.RES=.6;ZS.FXM='off'}else{ZS.RES=ZS.RES0;ZS.FXM='auto';try{localStorage.removeItem('lo_res')}catch(_){}}
+  if(ZS.QM==='high'){ZS.RES=1;ZS.FXM='full'}else if(ZS.QM==='low'){ZS.RES=.6;ZS.FXM='off'}else{ZS.RES=1;ZS.FXM='auto';try{localStorage.removeItem('lo_res')}catch(_){}}
   window.__lite=0;resize();qMark();fxMark()}));
 const gqs=[...document.querySelectorAll('#gq button')];
 const gqMark=()=>gqs.forEach(x=>x.classList.toggle('on',Math.abs(parseFloat(x.dataset.r)-ZS.RES)<.16));gqMark();

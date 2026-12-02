@@ -1,5 +1,5 @@
 /* Newest files when online, saved copy when offline. */
-const CACHE='lastorder-202611301000';
+const CACHE='lastorder-202611301010';
 const FILES=['./','index.html','style.css','game.js','core.js','shop.js','people.js','world.js','fx.js','story.js','cine.js','day1.js','controls.js','bridge.js','look.js','start.js','dev.js','day2.js','day3.js','day4.js','day4_red.js','day4_flash.js','day4_news.js','day4_run.js','day4_find.js','day5.js','close.js','store.js','sfx.js','watch.js','dread.js','shrine.js','fps.js','photo.png','photos/p1.png','photos/p2.png','photos/p3.png','photos/p4.png','photos/p5.png','sfx/forgotten_memories.mp3','sfx/title_theme.mp3','news0.jpg','cover.jpg','cards/title.jpg','cards/d1.jpg','cards/d2.jpg','cards/d3.jpg','cards/d4.jpg','cards/d5.jpg','news1.jpg','news2.jpg','three.module.min.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));

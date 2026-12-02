@@ -4,8 +4,8 @@ export default function install(ZS){
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const cv=$('c');
 ZS.renderer;
-try{ZS.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!matchMedia('(pointer:coarse)').matches,powerPreference:'low-power'})}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="card"><p>This game needs WebGL, which your browser did not start.</p></div>');throw e}
-ZS.RES0=matchMedia('(pointer:coarse)').matches?.8:1;ZS.RES=ZS.RES0;try{if(localStorage.lo_res_v!=='3'){localStorage.removeItem('lo_res');localStorage.lo_res_v='3'}const v=parseFloat(localStorage.lo_res);if(v>=.4&&v<=1)ZS.RES=v}catch(_){}
+try{ZS.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'})}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="card"><p>This game needs WebGL, which your browser did not start.</p></div>');throw e}
+ZS.RES=1;try{if(localStorage.lo_res_v!=='3'){localStorage.removeItem('lo_res');localStorage.lo_res_v='3'}const v=parseFloat(localStorage.lo_res);if(v>=.4&&v<=1)ZS.RES=v}catch(_){}
 ZS.QM='auto';try{const v=localStorage.lo_q;if(v==='high'||v==='low')ZS.QM=v}catch(_){}if(ZS.QM==='high')ZS.RES=1;else if(ZS.QM==='low')ZS.RES=.6;
 function resize(){ZS.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));ZS.renderer.setSize(Math.max(120,Math.round(innerWidth*ZS.RES)),Math.max(200,Math.round(innerHeight*ZS.RES)),false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect>1?68:88;camera.updateProjectionMatrix()}
 const isLand=()=>innerWidth>innerHeight*1.1;
