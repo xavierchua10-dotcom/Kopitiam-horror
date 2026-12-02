@@ -143,3 +143,7 @@ body.cine #sub{bottom:calc(12% + 12px)!important;z-index:8}
 #dday .ln{width:clamp(140px,24vw,240px);height:2px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden;transition:opacity .4s}
 #dday .ln i{display:block;height:100%;width:0;background:#d23a3a;transition:width 2.1s linear}
 @keyframes ddp{0%,100%{opacity:.45}50%{opacity:1}}
+
+/* laptop / PC: no touch controls */
+body.pc #stick{display:none!important}
+body.pc #prompt{background:none;border:0;pointer-events:none;cursor:default;text-shadow:0 1px 3px #000}

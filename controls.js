@@ -6,6 +6,7 @@ const ray=new THREE.Raycaster();ZS.look=null;ZS.stk=null;
 const stickEl=$('stick'),knobEl=$('knob'),SR=52;
 const cap=(e)=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}};
 cv.addEventListener('pointerdown',e=>{if(ZS.state==='title'||ZS.state==='end')return;if(CINE.on){CINE.skip();return}
+  if(ZS.PC){if(document.pointerLockElement!==cv){try{cv.requestPointerLock()}catch(_){}}else tap(innerWidth/2,innerHeight/2);return}
   if(isLand()&&e.clientX<innerWidth*.45&&!ZS.stk){ZS.stk={id:e.pointerId,ox:e.clientX,oy:e.clientY,vx:0,vy:0};stickEl.style.left=e.clientX+'px';stickEl.style.top=e.clientY+'px';stickEl.style.display='block';knobEl.style.transform='';P.tx=null;cap(e);return}
   if(!ZS.look){ZS.look={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now(),drag:false};cap(e)}});
 cv.addEventListener('pointermove',e=>{
@@ -16,13 +17,14 @@ cv.addEventListener('pointermove',e=>{
 const up=e=>{if(ZS.stk&&e.pointerId===ZS.stk.id){ZS.stk=null;stickEl.style.display='none';return}
   if(!ZS.look||e.pointerId!==ZS.look.id)return;const p=ZS.look;ZS.look=null;if(!p.drag&&performance.now()-p.t<400)tap(e.clientX,e.clientY)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+addEventListener('mousemove',e=>{if(ZS.PC&&document.pointerLockElement===cv&&!CINE.on){P.tx=null;P.fy=null;P.yaw-=e.movementX*.0024;P.pitch=Math.max(-.85,Math.min(.85,P.pitch-e.movementY*.0024))}});
 const keys={};addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 function tap(x,y){if(ZS.state==='title'||ZS.state==='end')return;
   ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),camera);
   const hits=ray.intersectObjects(scene.children.filter(o=>o===floor||o.userData.it||o.isGroup&&o!==fan&&o!==fig||o===shutter||o===ledge||o===cup||o===slip),true);
   for(const h of hits){const o=h.object.userData.it;
-    if(o){const d=Math.hypot(P.x-o.pos.x,P.z-o.pos.z);if(o.enabled()&&d<3.4&&!ZS.busy){go(o);return}if(d>=3.4&&!isLand()){const dx=o.pos.x-P.x,dz=o.pos.z-P.z,L=Math.hypot(dx,dz);P.tx=o.pos.x-dx/L*1.6;P.tz=o.pos.z-dz/L*1.6;return}return}
-    if(h.object===floor){if(isLand())return;P.tx=h.point.x;P.tz=h.point.z;return}}}
+    if(o){const d=Math.hypot(P.x-o.pos.x,P.z-o.pos.z);if(o.enabled()&&d<3.4&&!ZS.busy){go(o);return}if(d>=3.4&&!isLand()&&!ZS.PC){const dx=o.pos.x-P.x,dz=o.pos.z-P.z,L=Math.hypot(dx,dz);P.tx=o.pos.x-dx/L*1.6;P.tz=o.pos.z-dz/L*1.6;return}return}
+    if(h.object===floor){if(isLand()||ZS.PC)return;P.tx=h.point.x;P.tz=h.point.z;return}}}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='e'||e.key==='Enter'){const c=ZS.cur;if(c&&!ZS.busy)go(c)}});
 const prompt=$('prompt');ZS.cur=null;
 prompt.addEventListener('pointerdown',e=>{e.stopPropagation()});
@@ -84,7 +86,7 @@ function update(dt){
   if(/^d[2-5]_go$/.test(ZS.state)&&!doorSeen[ZS.state]&&AABB.indexOf(DOORBLK)<0)AABB.push(DOORBLK)
   {const dg=window.__doorG;if(dg){const shut=Math.abs(dg.rotation.y)<.3,i=AABB.indexOf(DOORBLK);if(shut&&i<0)AABB.push(DOORBLK);else if(!shut&&i>=0)AABB.splice(i,1)}}   /* a shut front door is solid both ways; an open one lets you through */
   let moving=false;
-  if(CINE.on){P.tx=null;ZS.stk=null;ZS.look=null}
+  if(CINE.on){P.tx=null;ZS.stk=null;ZS.look=null;if(ZS.PC&&document.pointerLockElement)document.exitPointerLock()}
   if(P.tx!==null&&ZS.state!=='end'){const dx=P.tx-P.x,dz=P.tz-P.z,d=Math.hypot(dx,dz);
     if(d<.12)P.tx=null;else{const sp=1.9*dt*(ZS.G.spd||1),k=Math.min(1,sp/d);const ox=P.x,oz=P.z;P.x+=dx*k;P.z+=dz*k;collide();moving=true;
       if(Math.hypot(P.x-ox,P.z-oz)<sp*.2)P.tx=null;
@@ -114,7 +116,7 @@ function update(dt){
   let best=null,bd=9;const fw=new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw));
   if(!ZS.busy)for(const o of ITS){if(!o.enabled())continue;const dx=o.pos.x-P.x,dz=o.pos.z-P.z,d=Math.hypot(dx,dz);if(d<3.4&&(dx*fw.x+dz*fw.z)/d>.1&&d<bd){bd=d;best=o}}
   if(best!==ZS.cur){ZS.cur=best;prompt.style.display=ZS.cur?'flex':'none'}
-  if(ZS.cur){const l=lab(ZS.cur);if(prompt.textContent!==l)prompt.textContent=l;const k=icOf(ZS.cur);if(prompt.dataset.ic!==k){prompt.dataset.ic=k;prompt.style.setProperty('--ic',iconSvg(k))}}
+  if(ZS.cur){const l=(ZS.PC?'[E]  ':'')+lab(ZS.cur);if(prompt.textContent!==l)prompt.textContent=l;const k=icOf(ZS.cur);if(prompt.dataset.ic!==k){prompt.dataset.ic=k;prompt.style.setProperty('--ic',iconSvg(k))}}
   /* scare trigger: look at the figure, or get close */
   if(ZS.state==='lit2'&&!ZS.scareDone&&!ZS.busy&&fig.visible&&ZS.lightsOn){const dx=fig.position.x-P.x,dz=fig.position.z-P.z,d=Math.hypot(dx,dz);const vis=(dx*fw.x+dz*fw.z)/d;
     if(vis>.8&&d<7)ZS.lookT+=dt;else ZS.lookT=Math.max(0,ZS.lookT-dt*.5);

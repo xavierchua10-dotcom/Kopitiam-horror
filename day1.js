@@ -302,7 +302,7 @@ async function beginDay1(){
   window.__doorG.rotation.y=0;if(AABB.indexOf(DOORBLK)<0)AABB.push(DOORBLK);
   ZS.state='d1_intro';await ZS.dayCard(1,'6:30 AM',2800);
   if(/[?&]skipwake/.test(location.search)){setClock('6:55 AM');$('fade').style.transition='opacity 1.6s';$('fade').style.opacity=0;P.x=13.1;P.z=18.2;P.yaw=Math.PI}else await wakeUp();
-  ZS.state='d1_go';objT('Go to the kopitiam');$('hint').textContent=isLand()?'Left thumb: move · Right thumb: look':'Tap the floor to walk · drag to look';$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),8000);
+  ZS.state='d1_go';objT('Go to the kopitiam');$('hint').textContent=ZS.PC?'WASD: move · Mouse: look · E: interact · Esc: free the mouse':isLand()?'Left thumb: move · Right thumb: look':'Tap the floor to walk · drag to look';$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),8000);
   setTimeout(()=>{if(ZS.state==='d1_go')say("Atuk's bed is empty. He always opens the shop early.",3200)},1500)}
 const CHAT=[
  ["Petrol went up again, you know?","Last night's football, you didn't watch?","My knee hurts when it rains.","These drivers go too fast on this road.","My wife says I drink too much kopi.","Same seat, every morning. Thirty years already."],

@@ -9,6 +9,7 @@ ZS.RES=1;try{if(localStorage.lo_res_v!=='3'){localStorage.removeItem('lo_res');l
 ZS.QM='auto';try{const v=localStorage.lo_q;if(v==='high'||v==='low')ZS.QM=v}catch(_){}if(ZS.QM==='high')ZS.RES=1;else if(ZS.QM==='low')ZS.RES=.6;
 function resize(){ZS.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));ZS.renderer.setSize(Math.max(120,Math.round(innerWidth*ZS.RES)),Math.max(200,Math.round(innerHeight*ZS.RES)),false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect>1?68:88;camera.updateProjectionMatrix()}
 const isLand=()=>innerWidth>innerHeight*1.1;
+ZS.PC=matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches&&!/[?&]touch/.test(location.search);if(ZS.PC)document.body.classList.add('pc');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05070a);scene.fog=new THREE.FogExp2(0x05070a,.075);
 const camera=new THREE.PerspectiveCamera(88,1,.12,160);camera.rotation.order='YXZ';scene.add(camera);
 addEventListener('resize',resize);

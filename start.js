@@ -30,7 +30,7 @@ async function begin(){gearOn(false);goFull();$('title').style.display='none';in
   P.x=0;P.z=3;P.yaw=0;P.pitch=0;P.tx=null;applyLights(0);objT('');
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=1;await sleep(300);
   ZS.state='intro';ZS.lightsOn=true;applyLights(.0);await lightsOnNow();$('fade').style.opacity=0;
-  ZS.state='lit1';objT('Close up for the night');$('hint').textContent=isLand()?'Left thumb: move · Right thumb: look':'Tap the floor to walk · drag to look';$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),8000);
+  ZS.state='lit1';objT('Close up for the night');$('hint').textContent=ZS.PC?'WASD: move · Mouse: look · E: interact · Esc: free the mouse':isLand()?'Left thumb: move · Right thumb: look':'Tap the floor to walk · drag to look';$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),8000);
   A.static(.04);setTimeout(()=>A.static(0),2500)}
 const qqs=[...document.querySelectorAll('#qq button')];
 const qMark=()=>qqs.forEach(x=>x.classList.toggle('on',x.dataset.q===ZS.QM));

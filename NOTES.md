@@ -398,3 +398,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 225 (202611300980): Day 1-3 closing mop path moved away from the tables (z 0.9 -> 1.9, shorter run) so the mop no longer overlaps the table.
 - Build 226 (202611300990): closing chores more manual - mop by swiping left/right (progress bar, mop sways with finger), cups by walking to each table and tapping every cup (gold rings show where); touches go to the chore while it runs.
 - Build 228 (202611301010): reverted Build 227 (phone smoothness defaults) - no visible difference; back to full-res start, edge smoothing on, auto step-down 1.8s.
+- Build 229 (202611301020): laptop/PC mode (mouse + keyboard detected): no joystick, WASD move, mouse look (click to lock, Esc to free), E or click to interact, interact button becomes a plain '[E] label' text; phones unchanged. Add ?touch to force phone controls.
