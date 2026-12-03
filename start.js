@@ -59,6 +59,6 @@ function themeTo(v,ms,done){clearInterval(thT);if(!theme)return;const v0=__aud.g
 function showLT(){gearOn(true);goFull();$('title').style.display='none';LT.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{LT.style.opacity=1}));ltAt=performance.now();
   try{theme=new Audio('./sfx/title_theme.mp3');theme.loop=true;if(!__aud.can()){theme=null;return}__aud.set(theme,0);const p=theme.play();if(p&&p.catch)p.catch(()=>{});themeTo(.55,3500)}catch(_){theme=null}}
 LT.addEventListener('click',()=>{if(ltBusy||performance.now()-ltAt<900)return;ltBusy=true;gearOn(false);themeTo(0,1400,()=>{try{theme.pause()}catch(_){}theme=null});LT.style.opacity=0;setTimeout(()=>{LT.style.display='none'},800);begin()});
-$('begin').addEventListener('click',()=>{if(ZS.SCQ){gearOn(false);ZS.playScene(ZS.SCQ)}else if(/[?&](day[2-5]|skiptitle)/.test(location.search)){gearOn(false);begin()}else showLT()});
+$('begin').addEventListener('click',()=>{if(ZS.FREE){gearOn(false);ZS.freeStart()}else if(ZS.SCQ){gearOn(false);ZS.playScene(ZS.SCQ)}else if(/[?&](day[2-5]|skiptitle)/.test(location.search)){gearOn(false);begin()}else showLT()});
 Object.assign(ZS,{goFull,begin});
 }

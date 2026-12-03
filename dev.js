@@ -109,5 +109,11 @@ window.__lo={rnd:ZS.renderer,chapter,G,day5:()=>G.day5&&G.day5(),day4:()=>G.day4
  const rail=new THREE.Mesh(mg,rm);rail.userData.noSoot=1;rail.name='ceilrail';scene.add(rail)}
 /* sign glow only while the shutter is down: raised, it washed red over the doorway and sky */
 G.tick.push(()=>{if(window.__sg)window.__sg.visible=shutter.position.y<2.6});
-Object.assign(ZS,{SCQ,playScene});
+/* free explore (explore.html): the shop, the street and the house, no story, no objectives */
+ZS.FREE=!!window.__FREE;
+function freeStart(){goFull();$('title').style.display='none';initAudio();if(ZS.ac&&ZS.ac.state==='suspended')ZS.ac.resume();
+  document.body.classList.add('free');dayBase('dusk','6:30 PM');ZS.state='free';objT('');
+  window.__doorG.rotation.y=-1.25;P.x=.3;P.z=5.6;P.yaw=yawFrom(.3,5.6,0,3.9);P.pitch=0;
+  $('hint').textContent=ZS.PC?'WASD: move · Mouse: look · Esc: free the mouse':isLand()?'Left thumb: move · Right thumb: look':'Tap the floor to walk · drag to look';$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),8000)}
+Object.assign(ZS,{SCQ,playScene,freeStart});
 }

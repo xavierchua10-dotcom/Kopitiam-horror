@@ -155,3 +155,6 @@ body.pc #prompt{background:none;border:0;pointer-events:none;cursor:default;text
 #sub .ar{display:inline-block;margin-left:9px;font-size:10px;vertical-align:1px;color:#ebe6d7}
 #sub.nar{background:rgba(0,0,0,.58);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;font-style:italic;font-weight:400;font-size:15px;color:#afaaa0}
 #sub.self .sf{font-style:italic;color:#bfe3ff}
+
+/* free explore: no clock, no objective */
+body.free #top{display:none!important}
