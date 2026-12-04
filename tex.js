@@ -359,6 +359,13 @@ try{
     cy(.065,.065,.3,0xd4506a,11.3,y+.15,21.15,scene,14);cy(.05,.06,.06,0x999999,11.3,y+.33,21.15,scene,14);cy(.065,.065,.02,0xf4e4a0,11.3,y+.07,21.15,scene,14);
     cy(.04,.035,.07,0xffffff,11,y+.035,21.62,scene,10);cy(.04,.035,.07,0xffffff,11.12,y+.035,21.62,scene,10)}
    n.hdress=1}
+  /* night sky: deep blue-black dome with town glow, clouds, stars and a crescent moon (only shown at night; day/dusk keep the plain colours) */
+  {const sk=await load('tex/sky_night.jpg');
+   if(sk&&ZS.camera){const t=new THREE.Texture(sk);t.needsUpdate=true;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;
+    const m=new THREE.Mesh(new THREE.SphereGeometry(140,48,24),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false}));m.renderOrder=-10;m.rotation.y=2.2;m.frustumCulled=false;m.userData.noSoot=1;scene.add(m);
+    (ZS.G||ZS).tick.push(()=>{m.visible=ZS.TIME==='night';if(m.visible){m.position.copy(ZS.camera.position);if(ZS.STARS)ZS.STARS.visible=false;if(ZS.MOON)ZS.MOON.visible=false}});n.sky=1}
+   /* the flat pale rectangle painted as the lit upstairs window read as a glowing square sticker: hidden */
+   scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.geometry.parameters.width-.8)<.01&&Math.abs(o.geometry.parameters.height-.65)<.01&&Math.abs(o.position.z-14.93)<.02)o.visible=false})}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }

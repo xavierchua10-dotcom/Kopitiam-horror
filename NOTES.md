@@ -435,3 +435,5 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 263 (202612041930): house floors — cream ceramic tiles in living room + back hall, dark wood planks in the bedroom (Atuk's room unchanged) (tex.js, tex/floor_tile.jpg, tex/floor_wood.jpg).
 - Build 264 (202612041945): house dressing — slow-turning ceiling fan in living room, shoe rack by front door, bedroom wardrobe, food cover + thermos on dining table (tex.js; rack + wardrobe have collision).
 - Build 265 (202612041955): removed the street tree at x=14 whose crown poked through the front wall into the bedroom (tex.js).
+- Build 266 (202612042020): night sky dome (tex/sky_night.jpg: town glow, clouds, stars, crescent moon, night only) + removed the pasted paper notice from the street-lamp pole picture (tex.js, tex/st_lamp.png).
+  (Build 266 also hides the flat pale 'lit window' rectangle on the house front, the glowing square sticker.)
