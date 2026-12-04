@@ -121,6 +121,34 @@ try{
       m.customProgramCacheKey=()=>'fc1';m.needsUpdate=true;n.fc=(n.fc||0)+1;
     });
   }
+
+  /* price board + shop sign: Gemini pictures of a chalkboard and a weathered signboard, with the writing drawn on top so it is sharp and correct */
+  {const [bi,sgi]=await Promise.all([load('tex/boardraw.jpg'),load('tex/signraw.jpg')]);
+   const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;return t};
+   let q=5;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+   if(bi){const W=512,H=bi.height;
+    const mt=cvs(W,H,g=>{g.drawImage(bi,0,0,W,H);
+     const L=W*.15,R=W*.85,T=H*.11;g.textAlign='center';g.shadowColor='rgba(255,255,255,.35)';g.shadowBlur=3;
+     g.fillStyle='#efe9d2';g.font='bold 50px serif';g.fillText('咖啡 · 茶 · 美禄',W/2,T+44);
+     g.font='bold 26px sans-serif';g.fillStyle='#e8c35a';g.fillText('ATUK KOPITIAM',W/2,T+82);
+     g.strokeStyle='rgba(239,233,210,.55)';g.lineWidth=2.5;g.beginPath();g.moveTo(L,T+100);g.lineTo(R,T+100);g.stroke();
+     [['咖啡','KOPI','2.20'],['茶','TEH','2.00'],['美禄','MILO','2.80'],['烤面包','ROTI BAKAR','3.50']].forEach(([cn,en,p],i)=>{const y=T+170+i*88;g.textAlign='left';g.fillStyle='#efe9d2';g.font='bold 38px serif';g.fillText(cn,L,y);g.font='bold 24px sans-serif';g.fillStyle='#d9ceaa';g.fillText(en,L,y+31);
+      g.textAlign='right';g.fillStyle='#ffd55a';g.font='bold 46px sans-serif';g.fillText(p,R,y+10);
+      g.strokeStyle='rgba(239,233,210,.25)';g.setLineDash([3,6]);g.beginPath();g.moveTo(L,y+46);g.lineTo(R,y+46);g.stroke();g.setLineDash([])});
+     g.shadowBlur=0;g.textAlign='center';g.fillStyle='rgba(239,233,210,.7)';g.font='italic 22px serif';g.fillText('Hot / Ais +0.30',W/2,H*.9);
+     g.globalCompositeOperation='destination-out';for(let i=0;i<1600;i++){g.fillStyle='rgba(0,0,0,'+(r()*.5)+')';g.fillRect(L+(R-L)*r(),T+r()*(H*.82-T),1+r()*2,1+r()*2)}});
+    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.geometry.parameters.width-.9)<.01&&Math.abs(o.geometry.parameters.height-1.1)<.01&&Math.abs(o.position.x-2)<.05&&Math.abs(o.position.z+3.97)<.05){
+      o.geometry=new THREE.PlaneGeometry(.9,.9*H/W);o.material.map=mt;o.material.needsUpdate=true;n.menu=1;
+      const wm=new THREE.MeshLambertMaterial({color:0x222222});for(const dx of[-.32,.32]){const wr=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,3-(o.position.y+.45*H/W),5),wm);wr.position.set(o.position.x+dx,(3+o.position.y+.45*H/W)/2,o.position.z+.01);scene.add(wr)}}})}
+   if(sgi){const SW=1280,SH=sgi.height;
+    const stt=cvs(SW,SH,g=>{g.drawImage(sgi,0,0,SW,SH);
+     g.textBaseline='middle';g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=5;g.shadowOffsetY=3;
+     g.fillStyle='#e8bf58';g.textAlign='left';g.font='bold '+Math.round(SH*.56)+'px serif';g.fillText('阿叔茶室',SW*.17,SH/2+2);
+     g.textAlign='right';g.font='bold '+Math.round(SH*.30)+'px serif';g.fillStyle='#f0d890';g.fillText('ATUK KOPITIAM',SW*.83,SH*.36);
+     g.font='bold '+Math.round(SH*.15)+'px sans-serif';g.fillStyle='#d8aa48';g.fillText('KOPI  ·  TEH  ·  ROTI BAKAR',SW*.83,SH*.68);
+     g.shadowColor='transparent';g.globalCompositeOperation='destination-out';for(let i=0;i<500;i++){g.fillStyle='rgba(0,0,0,'+(r()*.5)+')';g.fillRect(SW*.05+SW*.9*r(),SH*.2+SH*.6*r(),1+r()*4,1+r()*2)}});
+    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.geometry.parameters.width-4.4)<.01&&Math.abs(o.geometry.parameters.height-.6)<.01&&Math.abs(o.position.z-4.07)<.05&&o.material&&o.material.isMeshBasicMaterial){
+      o.geometry=new THREE.PlaneGeometry(4.6,4.6*SH/SW);o.material.map=stt;o.material.needsUpdate=true;n.sign=1}})}}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
