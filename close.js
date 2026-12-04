@@ -209,12 +209,6 @@ async function blkRun(i){if(G.busy||CINE.on||i!==bi)return;G.busy=true;A.click()
       sfx('injured',{g:.4,rate:.82,wet:.6,lp:2600});await csleep(1800);
       await say('...Someone is crying out there.',2400);
       sfx('injured',{g:.5,rate:.78,wet:.6,lp:2400});await csleep(1500)}
-    else if(bt===2){
-      sfx('jiggle',{g:.9});await csleep(400);
-      try{G.AMB.duck(4000)}catch(_){}
-      sfx('breath_slow',{g:.9,wet:.5,lp:3200});sfx('injured',{g:.35,rate:.8,wet:.6,lp:2400});
-      await torchFlick([0,6,0,9,3,9]);
-      await say('...Something is right behind the door.',2600)}
     else{
       A.click();await csleep(1400);
       sfx('door_squeak',{g:.9});
