@@ -196,6 +196,18 @@ try{
    /* family photo: the frame at (9.5, 15.04) in the house gets the real photo, sized to its shape */
    if(mT)scene.traverse(o=>{if(!o.isGroup||Math.abs(o.position.x-9.5)>.02||Math.abs(o.position.z-15.04)>.02)return;
      o.children.forEach(c=>{if(!c.geometry)return;if(c.geometry.type==='PlaneGeometry'){c.geometry=new THREE.PlaneGeometry(.33,.41);const nm=new THREE.MeshLambertMaterial({map:mT,flatShading:true});c.material=nm}else if(c.geometry.type==='BoxGeometry')c.geometry=new THREE.BoxGeometry(.38,.46,.04)});n.fam=1})}
+
+  /* counter + menu board: Gemini pictures. Counter front/top wood, register and biscuit jar as cut-outs; the back-wall chalk menu is the real painted board */
+  {const [cf,ct,cp,mb]=await Promise.all([load('tex/counter_front.jpg'),load('tex/counter_top.jpg'),load('tex/counter_props.png'),load('tex/menuboard.jpg')]);
+   const tx=(i,rep)=>{const t=new THREE.Texture(i);t.needsUpdate=true;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t};
+   if(cf&&ct){const front=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.0*.99),new THREE.MeshLambertMaterial({map:tx(cf)}));front.rotation.y=-Math.PI/2;front.position.set(3.697,.5,.5);scene.add(front);
+    const top=new THREE.Mesh(new THREE.PlaneGeometry(1.06,3.06),new THREE.MeshLambertMaterial({map:tx(ct,1)}));top.rotation.x=-Math.PI/2;top.position.set(4.2,1.052,.5);scene.add(top);
+    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry'&&Math.abs(o.position.x-4.2)<.01&&Math.abs(o.position.z-.5)<.01&&Math.abs(o.geometry.parameters.depth-3)<.01&&Math.abs(o.geometry.parameters.height-1)<.01&&!Array.isArray(o.material)){o.material=o.material.clone();o.material.color.set(0x5a3f28)}});n.counter=1}
+   if(cp){const H=.52,W=H*cp.width/cp.height,pm=new THREE.MeshLambertMaterial({map:tx(cp),transparent:true,alphaTest:.3,side:THREE.DoubleSide});
+    for(const ry of[-Math.PI/2,0]){const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),pm);m.rotation.y=ry;m.position.set(4.0,1.052+H/2,1.1);scene.add(m)}
+    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry'&&Math.abs(o.position.x-4.2)<.01&&Math.abs(o.position.y-1.19)<.01&&Math.abs(o.position.z-1.3)<.01)o.visible=false});n.props=1}
+   if(mb){const mw=1.2,mh=mw*mb.height/mb.width;scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.x-2)<.05&&Math.abs(o.position.z+3.97)<.05&&Math.abs(o.geometry.parameters.width-.9)<.01){
+     o.geometry=new THREE.PlaneGeometry(mw,mh);o.material=new THREE.MeshLambertMaterial({map:tx(mb),color:0xe8e8e8});o.position.y=1.85;n.menu2=1}})}}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
