@@ -39,7 +39,8 @@ function polishPerson(P_,shirt,skin,hair,o){try{const T=THREE;
   add(PSH.buckG,PSH.buckM,[0,.89,.162],body);
   if(o.sleeve!==0){add(PSH.cuffG,dark,[0,-.2,0],aL.fo);add(PSH.cuffG,dark,[0,-.2,0],aR.fo)}
   add(PSH.soleG,PSH.soleM,[0,-.43,.07],L.sh);add(PSH.soleG,PSH.soleM,[0,-.43,.07],R.sh);
-  for(const q of[-1,1])add(PSH.eyeG,PSH.eyeM,[q*.05,.036,.1695],head);
+// eye shine removed (Build 269)
+  //for(const q of[-1,1])add(PSH.eyeG,PSH.eyeM,[q*.05,.036,.1695],head);
   if(!o.tudung&&!o.long){const hs=new T.Mesh(new T.SphereGeometry(.178,10,5,0,6.283,0,.9),new T.MeshLambertMaterial({color:new T.Color(hair).multiplyScalar(1.5)}));hs.position.set(0,.05,-.03);hs.scale.set(1,.86,1.03);hs.material.transparent=true;hs.material.opacity=.35;head.add(hs)}
   const sh=new T.Mesh(PSH.shG,PSH.shM);sh.rotation.x=-Math.PI/2;sh.position.y=.055;sh.userData.footShadow=1;body.parent.add(sh)
 }catch(e){console.warn('polish',e)}}
