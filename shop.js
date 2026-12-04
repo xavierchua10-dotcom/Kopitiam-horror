@@ -21,9 +21,24 @@ const clock=new THREE.Mesh(new THREE.CircleGeometry(.24,20),new THREE.MeshBasicM
 const TABLES=[[-3,-1.8],[-3,1.2],[2.8,-1.8],[-.7,-.1]],AABB=[];
 const stools=[];
 const tm=M(0x6b5a3a),lm=M(0x3a301f),sm=M(0x8a2f2f);
-for(const [x,z] of TABLES){box(1.2,.06,.8,tm,x,.75,z);for(const dx of[-.52,.52])for(const dz of[-.32,.32])box(.06,.75,.06,lm,x+dx,.37,z+dz);
-  for(const dz of[-.8,.8]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.2,.17,.45,6),sm);s.position.set(x,.23,z+dz);scene.add(s);stools.push(s)}
-  AABB.push([x-.65,x+.65,z-.45,z+.45])}
+/* real kopitiam furniture: round marble-top tables on a cast-iron pedestal, red moulded plastic stools */
+const marbleT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#d8d4c8';g.fillRect(0,0,128,128);
+  let q=7;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+  for(let i=0;i<7;i++){g.strokeStyle='rgba(95,100,105,'+(.12+r()*.18)+')';g.lineWidth=.8+r()*1.4;g.beginPath();let x=r()*128,y=0;g.moveTo(x,y);for(let k=0;k<6;k++){x+=(r()-.5)*40;y+=22+r()*10;g.lineTo(x,y)}g.stroke()}
+  for(let i=0;i<30;i++){g.fillStyle='rgba(120,118,108,'+(r()*.08)+')';g.beginPath();g.arc(r()*128,r()*128,2+r()*7,0,7);g.fill()}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const marbleM=M(0xffffff,{map:marbleT,flatShading:false}),ironM=M(0x1c1c20,{flatShading:false}),apronM=M(0x3a2a1c,{flatShading:false});
+const V2=(a)=>a.map(p=>new THREE.Vector2(p[0],p[1]));
+const pedG=new THREE.LatheGeometry(V2([[0,0],[.27,0],[.27,.02],[.22,.045],[.09,.1],[.05,.17],[.045,.3],[.05,.55],[.09,.62],[.2,.7],[.2,.72],[0,.72]]),16);
+const topG=new THREE.CylinderGeometry(.45,.45,.04,28),apG=new THREE.CylinderGeometry(.4,.4,.05,20);
+const stoolG=new THREE.LatheGeometry(V2([[0,.45],[.2,.45],[.207,.435],[.195,.415],[.17,.395],[.16,.33],[.172,.31],[.16,.29],[.16,.2],[.18,.12],[.2,.04],[.205,0],[.17,0]]),14);stoolG.translate(0,-.225,0);
+sm.side=THREE.DoubleSide;sm.flatShading=false;sm.needsUpdate=true;
+for(const [x,z] of TABLES){
+  const top=new THREE.Mesh(topG,marbleM);top.position.set(x,.76,z);scene.add(top);
+  const ap=new THREE.Mesh(apG,apronM);ap.position.set(x,.715,z);scene.add(ap);
+  const pd=new THREE.Mesh(pedG,ironM);pd.position.set(x,0,z);scene.add(pd);
+  for(const dz of[-.8,.8]){const s=new THREE.Mesh(stoolG,sm);s.position.set(x,.23,z+dz);scene.add(s);stools.push(s)}
+  AABB.push([x-.5,x+.5,z-.5,z+.5])}
 const seat=stools[5]; /* table 3, south stool: z -1.0 */
 box(1.0,1.0,3.0,M(0x4a3d27),4.2,.5,.5);box(1.04,.06,3.04,M(0x7a6745),4.2,1.02,.5);AABB.push([3.65,4.75,-1.05,2.05]);
 /* ---------- kitchen, hall, bathroom ---------- */
