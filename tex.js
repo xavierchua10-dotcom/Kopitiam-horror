@@ -264,6 +264,49 @@ try{
     scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&!Array.isArray(o.material)&&Math.abs(o.position.x+8.25)<.05&&Math.abs(o.position.z-2.5)<.05&&o.position.y<.1&&Math.abs(o.geometry.parameters.width-2.5)<.05){const m=o.material.clone();m.map=ct;m.color.set(0xd0d0d0);m.needsUpdate=true;o.material=m;n.bathFloor=1}})}
    if(mb){const mw=1.2,mh=mw*mb.height/mb.width;scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.x-2)<.05&&Math.abs(o.position.z+3.97)<.05&&Math.abs(o.geometry.parameters.width-.9)<.01){
      o.geometry=new THREE.PlaneGeometry(mw,mh);o.material=new THREE.MeshLambertMaterial({map:tx(mb),color:0xe8e8e8});o.position.y=1.85;n.menu2=1}})}}
+
+   { /* street: photo shop lots, road + drain, rain trees, street lamps, five-foot-way mosaic */
+    const [sup,sgr,srd,str,slp,ska]=await Promise.all([load('tex/st_shop_up.png'),load('tex/st_shop_gr.jpg'),load('tex/st_road.jpg'),load('tex/st_tree.png'),load('tex/st_lamp.png'),load('tex/st_kaki.jpg')]);
+    const mk=(img,mir)=>{if(!img)return null;const t=new THREE.Texture(img);t.needsUpdate=true;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;if(mir)t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;return t};
+    const tU=mk(sup),tG=mk(sgr),tR=mk(srd,1),tT=mk(str),tL=mk(slp),tK=mk(ska,1);
+    const lam=(map,c)=>new THREE.MeshLambertMaterial({map,transparent:true,alphaTest:.5,color:c||0xd8d8d8});
+    const all=[];scene.traverse(o=>all.push(o));const hide=o=>{o.visible=false;n.stHide=(n.stHide||0)+1};
+    const flip=(t,i)=>{if(i%2){t.repeat.x=-1;t.offset.x=1;t.wrapS=THREE.RepeatWrapping}};
+    all.forEach(o=>{
+      if(!o.isMesh||Array.isArray(o.material))return;
+      const g=o.geometry,p=g.parameters||{},x=o.position.x,y=o.position.y,z=o.position.z;
+      if(g.type==='PlaneGeometry'){
+        if(Math.abs(o.rotation.x)<.01&&Math.abs(x)>5){
+          const i=Math.round((x+65)/10);
+          if(tU&&Math.abs(p.width-10)<.01&&Math.abs(p.height-3.7)<.01&&Math.abs(z-6.56)<.05){o.geometry=new THREE.PlaneGeometry(10,4.4);o.position.y=5.2;const t=tU.clone();t.needsUpdate=true;flip(t,i);o.material=lam(t);n.stUp=(n.stUp||0)+1}
+          else if(tG&&Math.abs(p.width-10)<.01&&Math.abs(p.height-3)<.01&&Math.abs(z-4.03)<.05){const t=tG.clone();t.needsUpdate=true;flip(t,i);o.material=lam(t);o.position.z=4.05;n.stGr=(n.stGr||0)+1}
+          else if(tG&&((Math.abs(p.width-4.2)<.01&&Math.abs(p.height-2.4)<.01&&Math.abs(z-4.04)<.05)||(Math.abs(p.width-3.4)<.01&&Math.abs(p.height-.55)<.01&&Math.abs(z-4.06)<.05)))hide(o);
+        }
+        if(Math.abs(o.rotation.x+Math.PI/2)<.01&&y<.05){
+          if(tR&&p.width===120&&Math.abs(p.height-6.5)<.01){const t=tR.clone();t.needsUpdate=true;t.repeat.set(120/3.5,1);o.material=new THREE.MeshLambertMaterial({map:t});n.stRoad=1}
+          else if(tR&&p.width===120&&Math.abs(p.height-.3)<.01)hide(o);
+          else if(tK&&(p.width===52||p.width===40)&&Math.abs(p.height-2.5)<.1&&o.material.map){const t=tK.clone();t.needsUpdate=true;t.repeat.set(p.width/2.2,p.height/1.5);o.material=new THREE.MeshLambertMaterial({map:t,color:0xd8d8d8});n.stKaki=(n.stKaki||0)+1}
+        }
+      }
+      if(tU&&(g.type==='BoxGeometry'||g.type==='CylinderGeometry')&&Math.abs(x)>5&&z>5.4&&z<7&&y>3.2&&y<9&&o.visible)hide(o);
+    });
+    const SP=[];
+    all.forEach(o=>{
+      if(!o.isMesh||Array.isArray(o.material))return;const g=o.geometry,p=g.parameters||{};
+      if(tT&&g.type==='CylinderGeometry'&&Math.abs(p.height-2.4)<.01&&Math.abs(p.radiusTop-.14)<.01){
+        const tx=o.position.x,tz=o.position.z;hide(o);
+        all.forEach(q=>{if(q.isMesh&&q.geometry.type==='SphereGeometry'&&Math.abs(q.position.x-tx)<1.2&&Math.abs(q.position.z-tz)<1.2&&q.position.y>2.4&&q.geometry.parameters.radius>.5)hide(q)});
+        const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tT,alphaTest:.4}));s.center.set(.5,0);s.scale.set(7.07,6.2,1);s.position.set(tx,0,tz);scene.add(s);SP.push(s);n.stTree=(n.stTree||0)+1}
+      if(tL&&g.type==='BoxGeometry'&&Math.abs(p.width-.12)<.01&&Math.abs(p.height-3.6)<.01&&Math.abs(o.position.z-13.6)<.05){
+        const lx=o.position.x;hide(o);
+        all.forEach(q=>{if(q.isMesh&&q.geometry.type==='BoxGeometry'&&Math.abs(q.position.x-lx)<.01&&q.position.z>13.2&&q.position.z<13.5&&q.position.y>3.4&&q.position.y<3.7)hide(q)});
+        const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tL,alphaTest:.4}));s.center.set(.42,0);s.scale.set(2.23,5.0,1);s.position.set(lx,0,13.6);scene.add(s);SP.push(s);n.stLamp=(n.stLamp||0)+1}
+    });
+    if(SP.length){ /* sprites are unlit: dim them with the time of day */
+      let last='';const tint=()=>{const T=ZS.TIME||'day';if(T===last)return;last=T;const c=T==='night'?.38:T==='dusk'?.65:1;SP.forEach(s=>s.material.color.setRGB(c,c,c))};
+      tint();setInterval(tint,700);
+    }
+   }
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
