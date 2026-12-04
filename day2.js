@@ -84,7 +84,7 @@ const CH=[{x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',run:async()=>{await c
             await say(sp('ATUK','Just fill the machine, cucu.'),2400)}},
           {x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get kopi powder from the store room',run:async()=>{await chStock();
             await say(sp('YOU','Already the last bag? I filled the shelf yesterday.'),2800)}},
-          {x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Refill the machine',run:async()=>{await chRefill();
+          {x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,obj:'Refill the machine',run:async()=>{await chRefill();
             await say(sp('ATUK','The kopi powder runs out fast, does it not? Atuk makes extra every night.'),3200);
             await say(sp('YOU','Extra? For who? Nobody drinks it.'),2400);
             await csleep(700);

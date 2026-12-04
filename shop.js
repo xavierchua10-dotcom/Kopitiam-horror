@@ -31,14 +31,14 @@ function flo(x0,x1,z0,z1,ca,cb){const t=ctex(16,16,c=>{c.fillStyle=ca;c.fillRect
   const c=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),M(0x2a2d3a));c.rotation.x=Math.PI/2;c.position.set((x0+x1)/2,3,(z0+z1)/2);scene.add(c)}
 const steel=M(0x9aa0a6),dsteel=M(0x6b7075);
 /* kitchen: x -2.5..5, z -7..-4 */
-flo(-2.5,5,-7,-4,'#8a928c','#6d7570');wall(7.5,3,1.25,1.5,-7,0);wall(3,3,-2.5,1.5,-5.5,Math.PI/2);wall(3,3,5,1.5,-5.5,-Math.PI/2);
-box(4.4,.9,.6,dsteel,-.2,.45,-6.65);box(4.5,.05,.65,steel,-.2,.92,-6.65);
-{const u=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.55,6),M(0xb9bec4));u.position.set(-1.4,1.22,-6.65);scene.add(u);const k=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.2,6),M(0x7a7f85));k.position.set(.3,1.05,-6.65);scene.add(k)}
-box(1.2,.9,.6,M(0x3a3d42),3.2,.45,-6.65);for(const x of[2.9,3.5]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.02,8),M(0x111214));b.position.set(x,.92,-6.65);scene.add(b)}
-box(.9,.9,.6,dsteel,4.5,.45,-6.65);box(.7,.04,.4,M(0x0e1113),4.5,.93,-6.65);box(.04,.3,.04,steel,4.5,1.08,-6.9);
+flo(-2.5,5,-9,-4,'#8a928c','#6d7570');wall(7.5,3,1.25,1.5,-9,0);wall(3,3,-2.5,1.5,-5.5,Math.PI/2);wall(3,3,5,1.5,-5.5,-Math.PI/2);wall(2,3,-2.49,1.5,-8,Math.PI/2);wall(2,3,4.98,1.5,-8,-Math.PI/2);
+box(4.4,.9,.6,dsteel,-.2,.45,-8.65);box(4.5,.05,.65,steel,-.2,.92,-8.65);
+{const u=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.55,6),M(0xb9bec4));u.position.set(-1.4,1.22,-8.65);scene.add(u);const k=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.2,6),M(0x7a7f85));k.position.set(.3,1.05,-8.65);scene.add(k)}
+box(1.2,.9,.6,M(0x3a3d42),3.2,.45,-8.65);for(const x of[2.9,3.5]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.02,8),M(0x111214));b.position.set(x,.92,-8.65);scene.add(b)}
+box(.9,.9,.6,dsteel,4.5,.45,-8.65);box(.7,.04,.4,M(0x0e1113),4.5,.93,-8.65);box(.04,.3,.04,steel,4.5,1.08,-8.9);
 box(1.4,.06,.7,steel,.8,.9,-5.1);for(const dx of[-.62,.62])for(const dz of[-.28,.28])box(.05,.9,.05,dsteel,.8+dx,.45,-5.1+dz);
-box(1.6,.05,.3,M(0x5a4a30),-1.2,1.9,-6.85);box(1.6,.05,.3,M(0x5a4a30),-1.2,2.35,-6.85);
-AABB.push([-2.4,2.0,-7,-6.3],[2.6,3.8,-7,-6.3],[4.05,4.95,-7,-6.3],[.05,1.55,-5.5,-4.7]);
+box(1.6,.05,.3,M(0x5a4a30),-1.2,1.9,-8.85);box(1.6,.05,.3,M(0x5a4a30),-1.2,2.35,-8.85);
+AABB.push([-2.4,2.0,-9,-8.3],[2.6,3.8,-9,-8.3],[4.05,4.95,-9,-8.3],[.05,1.55,-5.5,-4.7]);
 /* hall: x -7..-5, z 2..3 */
 flo(-7,-5,2,3,'#6a6a70','#55555b');wall(2,3,-6,1.5,2,0);wall(2,3,-6,1.5,3,Math.PI);
 /* bathroom: x -9.5..-7, z 1..4 */

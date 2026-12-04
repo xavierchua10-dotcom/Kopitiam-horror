@@ -77,7 +77,7 @@ let ci=0,CLD=1;
 WPS.d1_close={get x(){return CL[ci].x},get z(){return CL[ci].z},get tx(){return CL[ci].tx},get tz(){return CL[ci].tz},get lab(){return CL[ci].obj},manual:true,r:.6,go:1,get fn(){return CL[ci].fn}};
 WPS.d2_close=WPS.d1_close;WPS.d3_close=WPS.d1_close;
 G.closeJump=n=>{ci=n;objT(CL[n].obj)};
-G.closeInit=(dn=1)=>{CLD=dn;wcOff();wcTurn=0;wcHeard=false;cyS=0;lkDone=false;lnS=0;lnLook=0;lnSide=0;lnPrev=null;dsShut=false;ci=0;CFALL.position.set(3.3,.97,-6.45);CFALL.rotation.set(0,0,0);CFALL.scale.setScalar(1.7);CFALL.visible=true;dAt(0);if(AABB.indexOf(doorBlock)<0)AABB.push(doorBlock);SBIN.visible=true;CUPS2.forEach(m=>m.visible=true);BAGW.visible=false;setClock('6:05 PM');objT(CL[0].obj)};
+G.closeInit=(dn=1)=>{CLD=dn;wcOff();wcTurn=0;wcHeard=false;cyS=0;lkDone=false;lnS=0;lnLook=0;lnSide=0;lnPrev=null;dsShut=false;ci=0;CFALL.position.set(3.3,.97,-8.45);CFALL.rotation.set(0,0,0);CFALL.scale.setScalar(1.7);CFALL.visible=true;dAt(0);if(AABB.indexOf(doorBlock)<0)AABB.push(doorBlock);SBIN.visible=true;CUPS2.forEach(m=>m.visible=true);BAGW.visible=false;setClock('6:05 PM');objT(CL[0].obj)};
 async function run(i){if(G.busy||CINE.on||i!==ci)return;G.busy=true;A.click();await cineIn();
   await [mop,cups,bagUp,backDoor,throwBag][i]();
   setClock(['6:12 PM','6:20 PM','6:24 PM','6:27 PM','6:36 PM'][i]);ci++;if(ci>=CL.length){G.state='d'+CLD+'_lock';objT('Lock up')}else if(CLD===3&&i===0){wcCue()}else if(CLD===2&&i===0){await blkStart()}else objT(CL[ci].obj);
@@ -326,12 +326,12 @@ async function throwBag(){
   /* back inside: the door stays open, a cup rolls off the counter by itself */
   await pace(6.4,-5.1,1500);await camTo(P.x,P.z,yawFrom(P.x,P.z,5.1,-5.1),0,500);
   await pace(4.1,-5.1,1800);
-  await camTo(P.x,P.z,yawFrom(P.x,P.z,3.2,-6.2),-.3,800);
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,3.2,-8.2),-.3,800);
   await csleep(900);
-  if(CLD===1){await tween(k=>{CFALL.position.set(3.3,.97,-6.45+.1*k);CFALL.rotation.x=k*.45},500);
+  if(CLD===1){await tween(k=>{CFALL.position.set(3.3,.97,-8.45+.1*k);CFALL.rotation.x=k*.45},500);
    A.tone(900,700,.03,.03);
-   camTo(P.x,P.z,yawFrom(P.x,P.z,3.2,-6.0),-.55,900);await tween(k=>{CFALL.position.set(3.3-.05*k,.97-.9*k*k,-6.35+.25*k);CFALL.rotation.x=.45+k*2.4},420);
-   A.clink();await tween(k=>{CFALL.position.set(3.25-.35*k,.08+Math.sin(k*Math.PI)*.06,-6.1+.2*k);CFALL.rotation.x=Math.PI/2;CFALL.rotation.z=k*2.4},560);A.clink()}
+   camTo(P.x,P.z,yawFrom(P.x,P.z,3.2,-8.0),-.55,900);await tween(k=>{CFALL.position.set(3.3-.05*k,.97-.9*k*k,-8.35+.25*k);CFALL.rotation.x=.45+k*2.4},420);
+   A.clink();await tween(k=>{CFALL.position.set(3.25-.35*k,.08+Math.sin(k*Math.PI)*.06,-8.1+.2*k);CFALL.rotation.x=Math.PI/2;CFALL.rotation.z=k*2.4},560);A.clink()}
   if(CLD===1){await csleep(1200);
   await say('A cup rolls off the counter. Nobody touched it.',2400)}
   await camTo(P.x,P.z,yawFrom(P.x,P.z,5.1,-5.1),0,700);

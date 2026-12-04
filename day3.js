@@ -175,13 +175,13 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
 const SMK=[];{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(200,200,200,.5)');gr.addColorStop(1,'rgba(200,200,200,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const tx=new THREE.CanvasTexture(cv);
   for(let i=0;i<6;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:0}));s.userData.p=i/6;s.visible=false;scene.add(s);SMK.push(s)}}
 let smkOn=false;const smoke=v=>{smkOn=v;SMK.forEach(s=>s.visible=v)};
-G.tick.push(dt=>{if(!smkOn)return;const t=performance.now()/1000;SMK.forEach((s,i)=>{s.userData.p=(s.userData.p+dt*.18)%1;const p=s.userData.p;s.position.set(2.9+.55*(i%2)+Math.sin(t*.8+i)*.08,.95+p*1.5,-6.45);const w=.3+p*.7;s.scale.set(w,w,1);s.material.opacity=Math.sin(p*Math.PI)*.55})});
-WPS.d3_kitchen={x:3.2,z:-5.5,r:.7,go:1,fn:kitchenScene};
+G.tick.push(dt=>{if(!smkOn)return;const t=performance.now()/1000;SMK.forEach((s,i)=>{s.userData.p=(s.userData.p+dt*.18)%1;const p=s.userData.p;s.position.set(2.9+.55*(i%2)+Math.sin(t*.8+i)*.08,.95+p*1.5,-8.45);const w=.3+p*.7;s.scale.set(w,w,1);s.material.opacity=Math.sin(p*Math.PI)*.55})});
+WPS.d3_kitchen={x:3.2,z:-7.5,r:.7,go:1,fn:kitchenScene};
 async function kitchenScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
-  await camTo(3.2,-5.5,yawFrom(3.2,-5.5,3.2,-6.65),-.1,1100);
+  await camTo(3.2,-7.5,yawFrom(3.2,-7.5,3.2,-8.65),-.1,1100);
   smoke(true);A.nz(1.2,500,300,.04,'bandpass');
   await say('A thin grey thread of smoke curls off the stove.',2800);
-  await camTo(3.2,-5.5,yawFrom(3.2,-5.5,2.9,-6.65),-.4,900);
+  await camTo(3.2,-7.5,yawFrom(3.2,-7.5,2.9,-8.65),-.4,900);
   await say('The burners are black. Burnt black, like something was cooking when it all stopped.',3400);
   await say(sp('YOU','The gas is off. Nothing is on.'),2400);
   await csleep(800);
@@ -303,13 +303,13 @@ G.tick.push(dt=>{
     if(cupH>1.3||near){cupS=3;FIG.visible=false;if(cupH>1.3){G.busy=true;(async()=>{await csleep(700);await say(sp('YOU','...What do you want from me.'),2800);G.busy=false})()}}
     else if(cupT>10){cupS=3;FIG.visible=false}}});
 async function chGasSwap(){
-  await camTo(3.2,-5.55,yawFrom(3.2,-5.55,3.2,-6.65),-.3,1100);
-  TANK.visible=true;TANK.position.set(3.75,0,-6.05);await csleep(300);
-  handAct('reach',3000);A.click();await tween(k=>{TANK.position.set(3.75-.1*k,0,-6.05)},600);
+  await camTo(3.2,-7.55,yawFrom(3.2,-7.55,3.2,-8.65),-.3,1100);
+  TANK.visible=true;TANK.position.set(3.75,0,-8.05);await csleep(300);
+  handAct('reach',3000);A.click();await tween(k=>{TANK.position.set(3.75-.1*k,0,-8.05)},600);
   A.nz(1.6,2600,1800,.05,'highpass');await csleep(1400);A.click();
   smoke(false);await say('The new tank clicks in. The hiss stops and the smoke thins out.',3000);
   await say('The smoke is gone. The smell is not.',2400);TANK.visible=false}
-const KIT={x:-1.4,z:-5.7,tx:-1.4,tz:-6.4};
+const KIT={x:-1.4,z:-7.7,tx:-1.4,tz:-8.4};
 const servC=(d,c)=>({x:d.px,z:d.pz,tx:d.sx,tz:d.sz,c});
 const CH=[
  {x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',clk:'7:30 AM',run:async()=>{await chWipe();await say('The cloth comes away black. Soot.',2400);await Y('Soot? In here?')}},
@@ -320,7 +320,7 @@ const CH=[
  {...KIT,obj:'Make Milo ais',clk:'9:20 AM',run:()=>mkDrink(DR[2])},
  {...servC(DR[2],4),obj:'Serve Mei Ling',clk:'9:50 AM',run:async()=>{await svDrink(DR[2]);const c=CROWD[4];await Y('Mei Ling, how is your daughter?');await say('"Her birthday is next week. I must buy a cake..."',3000,c);await say('She said "next week" yesterday too.',2600);await say(sp('YOU','It is just a bad dream. It has to be.'),2600)}},
  {x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get the gas tank from the store room',clk:'10:20 AM',run:chGasStock},
- {x:3.2,z:-5.55,tx:3.2,tz:-6.65,obj:'Change the gas tank',clk:'10:40 AM',run:chGasSwap}];
+ {x:3.2,z:-7.55,tx:3.2,tz:-8.65,obj:'Change the gas tank',clk:'10:40 AM',run:chGasSwap}];
 const cc=()=>CH[Math.min(ci,CH.length-1)];
 WPS.d3_chores={get x(){return cc().x},get z(){return cc().z},get tx(){return cc().tx},get tz(){return cc().tz},get lab(){return cc().obj},manual:true,r:.6,go:1,get fn(){return choreRun}};
 async function choreRun(){if(G.busy||CINE.on)return;G.busy=true;const k=CH[ci];A.click();await cineIn();

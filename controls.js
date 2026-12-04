@@ -102,7 +102,7 @@ function update(dt){
    if(P.z>4.2&&P.z<14.8&&(P.z>14.2?!(P.x>3&&P.x<15.2):true)){let lx=LAMPS[0];for(const l of LAMPS)if(Math.abs(l-P.x)<Math.abs(lx-P.x))lx=l;zx=lx;zy=3.5;zz=10.5;zk=ZS.SK}
    else if(P.z>=14.8&&P.x>3&&P.x<15.2){zk=({day:3.8,dusk:5.5,night:4.2})[ZS.TIME];zy=2.3;if(P.x<7.2){zx=5.2;zz=19}else if(P.z<19.4){zx=P.x<11.2?9.1:13.1;zz=17.2}else{zx=11;zz=21.2}}
    else if(P.x<-5){zx=-8.25;zz=2.5;zk=6}   /* corridor + bathroom */
-   else if(P.x<7.2&&P.z>-7&&P.z<4.5){zx=1.25;zz=-5.5;zk=7}   /* shop + kitchen: the kitchen light stays on, so it never pops when you walk in */
+   else if(P.x<7.2&&P.z>-9&&P.z<4.5){zx=1.25;zz=-5.5;zk=7}   /* shop + kitchen: the kitchen light stays on, so it never pops when you walk in */
    {const cp=LZ.position,dd=Math.hypot(zx-cp.x,zz-cp.z)+Math.abs(zy-cp.y);
     if(dd>1.5){ZS.ZKc+=(0-ZS.ZKc)*Math.min(1,dt*9);if(ZS.ZKc<.06){cp.set(zx,zy,zz)}}
     else{const a=Math.min(1,dt*6);cp.x+=(zx-cp.x)*a;cp.y+=(zy-cp.y)*a;cp.z+=(zz-cp.z)*a;ZS.ZKc+=(zk-ZS.ZKc)*a}

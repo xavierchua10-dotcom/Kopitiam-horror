@@ -28,7 +28,7 @@ const CH=[
  {k:'sugar',x:3.1,z:.3,tx:4.2,tz:.3,obj:'Refill the sugar',fn:()=>runChore(0)},
  {k:'wipe',x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',fn:()=>runChore(1)},
  {k:'cups',x:-2.0,z:-1.8,tx:-3,tz:-1.8,obj:'Clear the cups',fn:()=>runChore(2)},
- {k:'kopi',x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Make the kopi',fn:()=>runChore(3)},
+ {k:'kopi',x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,obj:'Make the kopi',fn:()=>runChore(3)},
  {k:'serve',x:-2.45,z:1.75,tx:-3,tz:.95,obj:'Serve the kopi',fn:()=>runChore(4)}];
 let ci=0;
 /* more drinks: every customer orders something different, you make it, then walk it over */
@@ -42,8 +42,8 @@ const DRINKS=[
  {k:'xmei',who:'MEI LING',col:0x6a4630,name:'Milo ais',mk:'Milo ais. Scoop, stir, ice, a little extra Milo on top.',sx:-.7,sz:.7,px:0.0,pz:.7,cz:-.1,cx:-.7,line:'You look tired, boy. Not sleeping? Eat first, then work. Your mama will scold me if you faint.'},
  {k:'xraj',who:'RAJ',col:0x2a1a10,name:'kopi-O kurang manis',mk:'Kopi-O kurang manis. Black, a little less sugar.',sx:-3,sz:.4,px:-2.05,pz:.5,cz:1.62,cx:-3,line:'Bro, the usual. Black coffee, less sugar. Eh, the fan you fixed for me last week, still running good.'}];
 async function mkDrink(d){
-  await camTo(-.95,-5.7,yawFrom(-.95,-5.7,-1.4,-6.4),-.5,1100);
-  KLIQ.material.color.setHex(d.col);KST.material.color.setHex(d.col);KC.position.set(-1.4,.95,-6.36);KC.scale.setScalar(1.4);KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
+  await camTo(-.95,-7.7,yawFrom(-.95,-7.7,-1.4,-8.4),-.5,1100);
+  KLIQ.material.color.setHex(d.col);KST.material.color.setHex(d.col);KC.position.set(-1.4,.95,-8.36);KC.scale.setScalar(1.4);KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
   ZS.handAct('reach',3000);A.nz(2.8,700,400,.07,'bandpass');kStream(true,1.1,1.04);
   await tween(k=>{KLIQ.scale.y=.01+.99*k;kStream(true,1.1,.96+.0875*k)},2500);
   kStream(false);A.click();await csleep(250);await say(d.mk,2600);
@@ -53,7 +53,7 @@ async function svDrink(d){
   const cup=drinkCup(d.col);cup.position.set(d.sx+(d.cx-d.sx)*.45,.78,d.sz+(d.cz-d.sz)*.45);cup.visible=false;SERVED.push(cup);
   ZS.handAct('serve',1);A.tone(2400,1800,.06,.05);await csleep(350);cup.visible=true;await csleep(450);
   await say(sp(d.who,d.line),Math.max(3000,Math.min(6500,d.line.length*70)))}
-DRINKS.forEach(d=>{const i=CH.length;CH.push({k:d.k+'m',x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Make '+d.name,fn:()=>runChore(i),run:()=>mkDrink(d)});const j=CH.length;CH.push({k:d.k+'s',x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+d.who.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase()),fn:()=>runChore(j),run:()=>svDrink(d)})});
+DRINKS.forEach(d=>{const i=CH.length;CH.push({k:d.k+'m',x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,obj:'Make '+d.name,fn:()=>runChore(i),run:()=>mkDrink(d)});const j=CH.length;CH.push({k:d.k+'s',x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+d.who.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase()),fn:()=>runChore(j),run:()=>svDrink(d)})});
 const KBAG=new THREE.Group();KBAG.visible=false;scene.add(KBAG);box(.15,.22,.08,M(0x5a3a22),0,0,0,KBAG);box(.155,.07,.085,M(0xc8a050),0,.02,0,KBAG);
 async function chStock(){
   await camTo(-3.45,-5.55,yawFrom(-3.45,-5.55,-3.75,-6.6),-.12,1100);
@@ -63,26 +63,26 @@ async function chStock(){
   await say('Taped to the sack, in Atuk\'s writing: "Driver always tired. Give him free kopi."',3800);
   KBAG.visible=false}
 async function chRefill(){
-  await camTo(-.95,-5.7,yawFrom(-.95,-5.7,-1.4,-6.4),-.35,1100);
+  await camTo(-.95,-7.7,yawFrom(-.95,-7.7,-1.4,-8.4),-.35,1100);
   GRAN.forEach(g=>g.material.color.setHex(0x2a1608));
-  KBAG.visible=true;KBAG.rotation.set(0,0,0);await tween(k=>{KBAG.position.set(-1.1-.3*k,1.2+.3*k,-6.0-.4*k)},500);
+  KBAG.visible=true;KBAG.rotation.set(0,0,0);await tween(k=>{KBAG.position.set(-1.1-.3*k,1.2+.3*k,-8.0-.4*k)},500);
   ZS.handAct('reach',3000);A.nz(2.3,2600,1800,.05,'highpass');
   const t0=performance.now();let gi=0;
   await tween(k=>{KBAG.rotation.z=1.0*Math.min(1,k*4);KBAG.position.y=1.5+Math.sin(k*20)*.01;
     if((performance.now()-t0)/70>gi){const g=GRAN[gi%GRAN.length];g.visible=true;g.userData.t=performance.now();g.userData.x=-1.4+(Math.random()-.5)*.03;gi++}
-    for(const g of GRAN)if(g.visible){const a=(performance.now()-g.userData.t)/260;if(a>=1)g.visible=false;else g.position.set(g.userData.x,1.45-.3*a*a,-6.4)}},2300);
+    for(const g of GRAN)if(g.visible){const a=(performance.now()-g.userData.t)/260;if(a>=1)g.visible=false;else g.position.set(g.userData.x,1.45-.3*a*a,-8.4)}},2300);
   GRAN.forEach(g=>{g.visible=false;g.material.color.setHex(0xffffff)});KBAG.visible=false;A.click();
   await say('Full again. The machine never runs dry, somehow.',2600)}
-{const i=CH.length;CH.push({k:'xstk',x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get kopi powder from the store room',fn:()=>runChore(i),run:chStock});const j=CH.length;CH.push({k:'xrf',x:-1.4,z:-5.7,tx:-1.4,tz:-6.4,obj:'Refill the kopi machine',fn:()=>runChore(j),run:chRefill})}
+{const i=CH.length;CH.push({k:'xstk',x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get kopi powder from the store room',fn:()=>runChore(i),run:chStock});const j=CH.length;CH.push({k:'xrf',x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,obj:'Refill the kopi machine',fn:()=>runChore(j),run:chRefill})}
 WPS.d1_chores={get x(){return CH[ci].x},get z(){return CH[ci].z},get tx(){return CH[ci].tx},get tz(){return CH[ci].tz},get lab(){return CH[ci].obj},manual:true,r:.6,go:1,get fn(){return CH[ci].fn}};
 const BAG=new THREE.Group();BAG.visible=false;scene.add(BAG);box(.14,.2,.07,M(0xe0d2a8),0,0,0,BAG);box(.15,.05,.075,M(0xb8452e),0,.06,0,BAG);
 const GRAN=[];for(let i=0;i<18;i++){const g=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.012),B(0xffffff));g.visible=false;scene.add(g);GRAN.push(g)}
-const KC=new THREE.Group();KC.position.set(-1.4,.95,-6.36);KC.scale.setScalar(1.4);KC.visible=false;scene.add(KC);
+const KC=new THREE.Group();KC.position.set(-1.4,.95,-8.36);KC.scale.setScalar(1.4);KC.visible=false;scene.add(KC);
 const KLIQ=(()=>{const g=new THREE.CylinderGeometry(.052,.044,.085,8);g.translate(0,.0425,0);const m=new THREE.Mesh(g,M(0x4a2a14));m.position.y=.003;m.scale.y=.01;KC.add(m);return m})();
 {const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.09,8),M(0xe4e0d2,{transparent:true,opacity:.9}));c.position.y=.045;KC.add(c)}
-box(.035,.035,.1,M(0xb9bec4),-1.4,1.12,-6.42);
+box(.035,.035,.1,M(0xb9bec4),-1.4,1.12,-8.42);
 const KST=new THREE.Mesh(new THREE.BoxGeometry(.022,1,.022),B(0x3a2010));KST.visible=false;scene.add(KST);
-function kStream(on,top=1.1,bot=1.0){KST.visible=on;if(on){KST.scale.y=Math.max(.01,top-bot);KST.position.set(-1.4,(top+bot)/2,-6.37)}}
+function kStream(on,top=1.1,bot=1.0){KST.visible=on;if(on){KST.scale.y=Math.max(.01,top-bot);KST.position.set(-1.4,(top+bot)/2,-8.37)}}
 async function chSugar(){
   await camTo(3.45,.3,yawFrom(3.45,.3,4.2,.3),-.5,1000);
   A.click();await tween(k=>{jarTop.position.set(4.2+.28*k,1.26-.2*k,.3+.15*k)},350);
@@ -107,7 +107,7 @@ async function chCups(){
   for(const m of cupsD){const p0=m.position.clone();ZS.handAct('reach',800);await tween(k=>{m.position.set(p0.x+(-2.25-p0.x)*k,p0.y+.4*k,p0.z+(-1.8-p0.z)*k);m.scale.setScalar(1+.6*k)},520);A.clink();m.visible=false;m.position.copy(p0);m.scale.setScalar(1);await csleep(260)}
   await say('Three cups. Always the same table.',2400)}
 async function chKopi(){
-  await camTo(-.95,-5.7,yawFrom(-.95,-5.7,-1.4,-6.4),-.5,1100);
+  await camTo(-.95,-7.7,yawFrom(-.95,-7.7,-1.4,-8.4),-.5,1100);
   KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
   ZS.handAct('reach',3200);A.nz(2.8,700,400,.07,'bandpass');kStream(true,1.1,1.04);
   await tween(k=>{KLIQ.scale.y=.01+.99*k;kStream(true,1.1,.96+.0875*k)},2800);
