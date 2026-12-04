@@ -15,7 +15,7 @@ fl(-60,60,9.6,9.9,M(0xffffff,{map:ctex(32,2,c=>{c.fillStyle='#1c1d21';c.fillRect
 fl(-60,60,13,14.6,chk('#c9c3b4','#a7a090',100,2));
 /* neighbour shoplots: closed shutters, dark signs */
 const shutTex=(a='#5a5e64',b='#43474d')=>M(0xffffff,{map:ctex(8,16,c=>{c.fillStyle=a;c.fillRect(0,0,8,16);c.fillStyle=b;for(let y=0;y<16;y+=3)c.fillRect(0,y,8,1)},1,6)});
-function facade(cx,w,col){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,3),M(0xffffff,{map:ctex(32,24,c=>{c.fillStyle=col;c.fillRect(0,0,32,24);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,17,32,7);c.fillStyle='#fff';c.fillRect(0,0,32,2);c.fillStyle='rgba(255,255,255,.35)';for(let x=2;x<32;x+=8)c.fillRect(x,5,4,8)},1,1)}));m.position.set(cx,1.5,4.03);scene.add(m)}
+function facade(cx,w,col){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,3),M(0xffffff,{map:ctex(32,24,c=>{c.fillStyle=col;c.fillRect(0,0,32,24);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,17,32,7);c.fillStyle='#fff';c.fillRect(0,0,32,2);c.fillStyle='rgba(255,255,255,.35)';for(let x=2;x<32;x+=8)c.fillRect(x,5,4,8)},1,1)}));m.userData.fc=1;m.position.set(cx,1.5,4.03);scene.add(m)}
 function sign(txt,x,bg,fg){const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.55),M(0xffffff,{map:ctex(136,22,c=>{c.fillStyle=bg;c.fillRect(0,0,136,22);c.fillStyle=fg;c.font='bold 14px monospace';c.textAlign='center';c.fillText(txt,68,16)})}));m.position.set(x,2.78,4.06);scene.add(m)}
 {const t=ctex(256,35,c=>{c.fillStyle='#5a1414';c.fillRect(0,0,256,35);c.strokeStyle='#e8c35a';c.lineWidth=2;c.strokeRect(3,3,250,29);c.fillStyle='#ffe9a8';c.font='bold 21px monospace';c.textAlign='center';c.fillText('ATUK KOPITIAM',128,25)});
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(4.4,.6),new THREE.MeshBasicMaterial({map:t}));sg.position.set(0,2.7,4.07);scene.add(sg);
@@ -82,7 +82,7 @@ const SKYT={};ZS.DOME;
  const AC_TEX=ctex(56,36,c=>{c.fillStyle='#dfe3e8';c.fillRect(0,0,56,36);c.strokeStyle='#8d949c';c.lineWidth=1;c.strokeRect(1,1,54,34);c.fillStyle='#2a2e34';c.beginPath();c.arc(20,18,13,0,7);c.fill();c.strokeStyle='#6b727a';c.lineWidth=1;c.beginPath();c.arc(20,18,13,0,7);c.stroke();c.fillStyle='#9aa1a9';for(let a=0;a<4;a++){c.beginPath();c.moveTo(20,18);c.arc(20,18,11,a*1.57,a*1.57+.9);c.fill()}c.fillStyle='#c4c9cf';c.beginPath();c.arc(20,18,2.5,0,7);c.fill();c.fillStyle='#8d949c';for(let y=6;y<32;y+=4)c.fillRect(38,y,14,2)});
  const ext=[];for(let cx=-65;cx<=65;cx+=10){const i=Math.round((cx+65)/10),col=COLS[i%COLS.length];
    if(Math.abs(cx)>25){ext.push(cx);facade(cx,10,col);const sh=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.4),shutTex());sh.position.set(cx,1.2,4.04);scene.add(sh);sign(NAMES[i%NAMES.length],cx,'#1d4f86','#ffffff')}
-   const f=new THREE.Mesh(new THREE.PlaneGeometry(10,3.7),upTex(cx===0?'#f1deb0':col));f.position.set(cx,4.85,6.56);scene.add(f);
+   const f=new THREE.Mesh(new THREE.PlaneGeometry(10,3.7),upTex(cx===0?'#f1deb0':col));f.userData.fc=1;f.position.set(cx,4.85,6.56);scene.add(f);
    box(10,.5,.4,M(0xffffff),cx,6.8,6.55);{const am=M(0xe4e8ec),fm=M(0xffffff,{map:AC_TEX}),u=new THREE.Mesh(new THREE.BoxGeometry(.7,.45,.5),[am,am,am,am,fm,am]);u.position.set(cx-2.75,3.75,6.8);scene.add(u);box(.05,.55,.05,M(0x8a8f96),cx-2.55,3.4,6.62)}
    box(2,.04,.04,M(0x555555),cx+2.75,5.55,6.9);[0xe84a5f,0x2a9d8f,0xf4d35e].forEach((cc,k)=>box(.4,.55,.02,B(cc),cx+2.2+k*.5,5.25,6.9));
    if(i%2===0){const t=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,1.1,8),M(0x3a7bbf));t.position.set(cx+3,7.5,5.6);scene.add(t);box(.1,.5,.1,M(0x444444),cx+3,6.95,5.6)}}
@@ -103,12 +103,12 @@ const winTex=(rx,ry,col='#15171d')=>M(0xffffff,{map:ctex(16,16,c=>{c.fillStyle=c
  /* front row across the road: z 15..23, leaves the house gap alone */
  let x=-62;while(x<62){const w=5.5+R()*4,h=5+Math.floor(R()*5)*1.2,x0=x,x1=x+w;x=x1+.15;
    if(x1>1.5&&x0<16.5)continue;
-   const col=PAL[Math.floor(R()*PAL.length)],m=new THREE.Mesh(new THREE.BoxGeometry(w,h,8),winTex(w/2.5,h/2.5,col));m.position.set((x0+x1)/2,h/2,19);scene.add(m);
+   const col=PAL[Math.floor(R()*PAL.length)],m=new THREE.Mesh(new THREE.BoxGeometry(w,h,8),winTex(w/2.5,h/2.5,col));m.userData.fc=1;m.position.set((x0+x1)/2,h/2,19);scene.add(m);
    /* ground-floor shutter + awning facing the street */
    const sh=new THREE.Mesh(new THREE.PlaneGeometry(w*.7,2.3),shutTex());sh.position.set((x0+x1)/2,1.15,14.97);sh.rotation.y=Math.PI;scene.add(sh);
    const aw=new THREE.Mesh(new THREE.BoxGeometry(w*.85,.08,1.0),stripe(PAL[Math.floor(R()*PAL.length)]));aw.position.set((x0+x1)/2,2.75,14.5);aw.rotation.x=.3;scene.add(aw)}
  /* tall back row for a real skyline */
- x=-80;while(x<80){const w=7+R()*7,h=12+R()*14,x0=x,x1=x+w;x=x1+.2;const col=['#b9a99a','#9fb0b8','#c4b5a0','#a9a2b8','#b2b9a4'][Math.floor(R()*5)],m=new THREE.Mesh(new THREE.BoxGeometry(w,h,9),winTex(w/2.5,h/2.5,col));m.position.set((x0+x1)/2,h/2,29);scene.add(m)}
+ x=-80;while(x<80){const w=7+R()*7,h=12+R()*14,x0=x,x1=x+w;x=x1+.2;const col=['#b9a99a','#9fb0b8','#c4b5a0','#a9a2b8','#b2b9a4'][Math.floor(R()*5)],m=new THREE.Mesh(new THREE.BoxGeometry(w,h,9),winTex(w/2.5,h/2.5,col));m.userData.fc=1;m.position.set((x0+x1)/2,h/2,29);scene.add(m)}
 })();
 /* far hills */
 for(const [hx,hr,hh] of[[-110,40,26],[-60,34,20],[-10,46,30],[45,38,22],[100,44,28]]){const c=new THREE.Mesh(new THREE.ConeGeometry(hr,hh,7),M(0x5f8f84));c.position.set(hx,hh/2-2,125);scene.add(c)}
@@ -283,7 +283,7 @@ const BALC=[];
  const up=new THREE.Mesh(new THREE.BoxGeometry(12.1,3.2,8.1),[sideM,sideM,topM,topM,sideM,front]);up.position.set(9,4.6,19);scene.add(up);
  const rg=new THREE.ConeGeometry(1,2.3,4);rg.rotateY(Math.PI/4);
  const roof=new THREE.Mesh(rg,M(0xffffff,{map:ctex(16,16,c=>{c.fillStyle='#b5532f';c.fillRect(0,0,16,16);c.fillStyle='#8f3d20';for(let y=0;y<16;y+=4)c.fillRect(0,y,16,1);for(let x=0;x<16;x+=4)c.fillRect(x,0,1,16)},8,2)}));
- roof.scale.set(7.4/.7071,1,5.4/.7071);roof.position.set(9,7.35,19);scene.add(roof);
+ roof.userData.rf=1;roof.scale.set(7.4/.7071,1,5.4/.7071);roof.position.set(9,7.35,19);scene.add(roof);
  box(14.2,.25,10.2,M(0x8f3d20),9,6.25,19);
  /* balcony + railing */
  box(4.6,.18,1.0,M(0xd9c98a),9,3.1,14.55);for(let i=0;i<=8;i++)box(.06,.7,.06,M(0xffffff),6.95+i*.55,3.5,14.1);box(4.6,.06,.08,M(0xffffff),9,3.85,14.1);

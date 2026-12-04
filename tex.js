@@ -5,7 +5,7 @@ export default async function install(ZS){
 const {THREE,scene}=ZS;
 try{if(/[?&]notex\b/.test(location.search)||localStorage.lo_tex==='0')return}catch(_){}
 const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
-const [wi,fi,ri,ti,si,di]=await Promise.all([load('tex/wall.jpg'),load('tex/floor.jpg'),load('tex/road.jpg'),load('tex/tile.jpg'),load('tex/shutter.jpg'),load('tex/wood.jpg')]);
+const [wi,fi,ri,ti,si,di,wo,ci,ki,rfi]=await Promise.all([load('tex/wall.jpg'),load('tex/floor.jpg'),load('tex/road.jpg'),load('tex/tile.jpg'),load('tex/shutter.jpg'),load('tex/wood.jpg'),load('tex/wallout.jpg'),load('tex/ceil.jpg'),load('tex/kaki.jpg'),load('tex/roof.jpg')]);
 const aniso=ZS.SMOOTH?4:2;
 const prep=(t,rx,ry)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;t.repeat.set(rx,ry);return t};
 const base=(img)=>{const t=new THREE.Texture(img);t.needsUpdate=true;return prep(t,1,1)};
@@ -77,6 +77,47 @@ try{
       const m=o.isMesh&&o.material;if(!m||!m.isMeshLambertMaterial||m.map||done.has(m))return;
       if(!WOOD.has(m.color.getHex()))return;
       done.add(m);m.map=db.clone();m.map.needsUpdate=true;m.color.setHex(0xffffff);m.flatShading=false;m.needsUpdate=true;n.wood=(n.wood||0)+1;
+    });
+  }
+
+  if(ci){ /* ceilings: old stained panels */
+    const cb=base(ci);
+    scene.traverse(o=>{
+      if(!o.isMesh||o.geometry.type!=='PlaneGeometry'||!o.material||Math.abs(o.rotation.x-Math.PI/2)>.01||Math.abs(o.position.y-3)>.05)return;
+      const p=o.geometry.parameters;if(p.width<1.8||p.width>15||p.height<1.8||p.height>10)return;
+      const t=cb.clone();t.needsUpdate=true;t.repeat.set(p.width/3.6,p.height/3.6);
+      o.material.map=t;o.material.color.setHex(0x74747c);o.material.needsUpdate=true;n.ceil=(n.ceil||0)+1;
+    });
+  }
+  if(ki){ /* five-foot-way floor outside the shops */
+    const kb=base(ki);
+    scene.traverse(o=>{
+      if(!o.isMesh||o.geometry.type!=='PlaneGeometry'||!o.material||!o.material.map)return;
+      const p=o.geometry.parameters;if(p.width!==52||Math.abs(p.height-2.5)>.01||o.position.y>.02)return;
+      const t=kb.clone();t.needsUpdate=true;t.repeat.set(p.width/1.8,p.height/1.8);
+      o.material.map=t;o.material.color.setHex(0xd4d0ca);o.material.needsUpdate=true;n.kaki=(n.kaki||0)+1;
+    });
+  }
+  if(rfi){ /* house roof */
+    const rb=base(rfi);
+    scene.traverse(o=>{
+      if(!o.isMesh||!o.userData.rf||!o.material||!o.material.map)return;
+      const t=rb.clone();t.needsUpdate=true;t.repeat.set(3,2);
+      o.material.map=t;o.material.color.setHex(0xffffff);o.material.needsUpdate=true;n.roof=(n.roof||0)+1;
+    });
+  }
+  if(wo){ /* street shop-front and building walls: keep the old colours + windows, add peeling plaster and mould on top (one extra texture lookup, no extra objects) */
+    const pt=base(wo),U={pm:{value:pt}},seen=new Set();
+    scene.traverse(o=>{
+      const m=o.isMesh&&o.userData.fc&&o.material;if(!m||seen.has(m))return;seen.add(m);
+      m.onBeforeCompile=sh=>{
+        sh.uniforms.pm=U.pm;
+        sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;')
+          .replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
+        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform sampler2D pm;')
+          .replace('#include <map_fragment>','#include <map_fragment>\n{vec2 pu=abs(vWN.z)>.5?vec2(vWP.x,vWP.y):vec2(vWP.z,vWP.y);pu/=4.5;vec3 pc=texture2D(pm,pu).rgb;diffuseColor.rgb*=mix(vec3(1.),pc*1.45,.85);}');
+      };
+      m.customProgramCacheKey=()=>'fc1';m.needsUpdate=true;n.fc=(n.fc||0)+1;
     });
   }
 }catch(e){console.warn('tex',e)}
