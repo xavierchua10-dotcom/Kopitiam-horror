@@ -299,7 +299,7 @@ try{
       if(tT&&g.type==='CylinderGeometry'&&Math.abs(p.height-2.4)<.01&&Math.abs(p.radiusTop-.14)<.01){
         const tx=o.position.x,tz=o.position.z;hide(o);
         all.forEach(q=>{if(q.isMesh&&q.geometry.type==='SphereGeometry'&&Math.abs(q.position.x-tx)<1.2&&Math.abs(q.position.z-tz)<1.2&&q.position.y>2.4&&q.geometry.parameters.radius>.5)hide(q)});
-        cross(tT,7.07,6.2,.5,3,tx,tz,.3);n.stTree=(n.stTree||0)+1}
+        if(tz>13.5){cross(tT,7.07,6.2,.5,3,tx,tz,.3);n.stTree=(n.stTree||0)+1}}   /* the tree at x=14 stood at z 12.9 and its crown poked through the front wall into the bedroom: dropped */
       if(tL&&g.type==='BoxGeometry'&&Math.abs(p.width-.12)<.01&&Math.abs(p.height-3.6)<.01&&Math.abs(o.position.z-13.6)<.05){
         const lx=o.position.x;hide(o);
         all.forEach(q=>{if(q.isMesh&&q.geometry.type==='BoxGeometry'&&Math.abs(q.position.x-lx)<.01&&q.position.z>13.2&&q.position.z<13.5&&q.position.y>3.4&&q.position.y<3.7)hide(q)});
