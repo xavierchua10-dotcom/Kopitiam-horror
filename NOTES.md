@@ -440,3 +440,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 267 (202612042035): street walk limit cut from 24.5 m to 14 m each way (world.js ZONES); street ends fade into thick dark mist (tex.js fog ramp). DESIGN NOTE (Xavier): this is a confined horror game, NOT open world — keep spaces tight, no extra roaming room.
 - Build 268 (202612042050): parked cars are proper sedans (extruded profile, glass cabin, roof, wheel arches, lights, bumpers) instead of stacked boxes (world.js).
 - Build 269 (202612042110): removed the white eye-shine dots from all people (people.js).
+- Build 270 (202612042215): indoor distance darkness (shop, kitchen, house): fog goes near-black so far corners sink into the dark and brighten as you walk toward them, plus a faint warm glow around the player. Streets unchanged. Off during Day 4/5 scripted fog. ?nodark turns it off (tex.js).
