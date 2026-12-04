@@ -31,7 +31,15 @@ const marbleM=M(0xffffff,{map:marbleT,flatShading:false}),ironM=M(0x1c1c20,{flat
 const V2=(a)=>a.map(p=>new THREE.Vector2(p[0],p[1]));
 const pedG=new THREE.LatheGeometry(V2([[0,0],[.27,0],[.27,.02],[.22,.045],[.09,.1],[.05,.17],[.045,.3],[.05,.55],[.09,.62],[.2,.7],[.2,.72],[0,.72]]),16);
 const topG=new THREE.CylinderGeometry(.45,.45,.04,28),apG=new THREE.CylinderGeometry(.4,.4,.05,20);
-const stoolG=new THREE.LatheGeometry(V2([[0,.45],[.2,.45],[.207,.435],[.195,.415],[.17,.395],[.16,.33],[.172,.31],[.16,.29],[.16,.2],[.18,.12],[.2,.04],[.205,0],[.17,0]]),14);stoolG.translate(0,-.225,0);
+const stoolG=(()=>{const gs=[];const add=(g,x,y,z,rx=0,rz=0)=>{g=g.toNonIndexed();const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,0,rz));m.setPosition(x,y,z);g.applyMatrix4(m);gs.push(g)};
+  add(new THREE.CylinderGeometry(.21,.21,.05,18),0,.425,0);add(new THREE.CylinderGeometry(.19,.21,.03,18),0,.39,0);   /* seat + lip */
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,sx=Math.cos(a),sz=Math.sin(a),sp=.075;
+    const g=new THREE.CylinderGeometry(.018,.014,.4,6);g.translate(0,-.2,0);
+    const gg=g.toNonIndexed();const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(sz*sp*1.0,0,-sx*sp*1.0));m.setPosition(sx*.135,.38,sz*.135);gg.applyMatrix4(m);gs.push(gg)}
+  const ring=new THREE.TorusGeometry(.15,.01,5,14);ring.rotateX(Math.PI/2);add(ring,0,.17,0);
+  let n=0;gs.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;
+  gs.forEach(g=>{P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.translate(0,-.225,0);return G})();
 sm.side=THREE.DoubleSide;sm.flatShading=false;sm.needsUpdate=true;
 for(const [x,z] of TABLES){
   const top=new THREE.Mesh(topG,marbleM);top.position.set(x,.76,z);scene.add(top);
