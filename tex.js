@@ -290,17 +290,20 @@ try{
       }
       if(tU&&(g.type==='BoxGeometry'||g.type==='CylinderGeometry')&&Math.abs(x)>5&&z>5.4&&z<7&&y>3.2&&y<9&&o.visible)hide(o);
     });
-    const SP=[];
+    const SP=[]; /* trees + lamps: flat pictures crossed in an X and fixed in place (billboards swung round and vanished when you looked up) */
+    const cross=(map,w,h,cx,cnt,px,pz,rot)=>{const grp=new THREE.Group();grp.position.set(px,0,pz);const m=new THREE.MeshBasicMaterial({map,alphaTest:.4,side:THREE.DoubleSide});
+      for(let i=0;i<cnt;i++){const g=new THREE.PlaneGeometry(w,h);g.translate((.5-cx)*w,h/2,0);const q=new THREE.Mesh(g,m);q.rotation.y=i*Math.PI/cnt+rot;q.userData.noSoot=1;grp.add(q)}
+      scene.add(grp);SP.push({material:m})};
     all.forEach(o=>{
       if(!o.isMesh||Array.isArray(o.material))return;const g=o.geometry,p=g.parameters||{};
       if(tT&&g.type==='CylinderGeometry'&&Math.abs(p.height-2.4)<.01&&Math.abs(p.radiusTop-.14)<.01){
         const tx=o.position.x,tz=o.position.z;hide(o);
         all.forEach(q=>{if(q.isMesh&&q.geometry.type==='SphereGeometry'&&Math.abs(q.position.x-tx)<1.2&&Math.abs(q.position.z-tz)<1.2&&q.position.y>2.4&&q.geometry.parameters.radius>.5)hide(q)});
-        const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tT,alphaTest:.4}));s.center.set(.5,0);s.scale.set(7.07,6.2,1);s.position.set(tx,0,tz);scene.add(s);SP.push(s);n.stTree=(n.stTree||0)+1}
+        cross(tT,7.07,6.2,.5,3,tx,tz,.3);n.stTree=(n.stTree||0)+1}
       if(tL&&g.type==='BoxGeometry'&&Math.abs(p.width-.12)<.01&&Math.abs(p.height-3.6)<.01&&Math.abs(o.position.z-13.6)<.05){
         const lx=o.position.x;hide(o);
         all.forEach(q=>{if(q.isMesh&&q.geometry.type==='BoxGeometry'&&Math.abs(q.position.x-lx)<.01&&q.position.z>13.2&&q.position.z<13.5&&q.position.y>3.4&&q.position.y<3.7)hide(q)});
-        const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tL,alphaTest:.4}));s.center.set(.42,0);s.scale.set(2.23,5.0,1);s.position.set(lx,0,13.6);scene.add(s);SP.push(s);n.stLamp=(n.stLamp||0)+1}
+        cross(tL,2.23,5.0,.42,2,lx,13.6,0);n.stLamp=(n.stLamp||0)+1}
     });
     if(SP.length){ /* sprites are unlit: dim them with the time of day */
       let last='';const tint=()=>{const T=ZS.TIME||'day';if(T===last)return;last=T;const c=T==='night'?.38:T==='dusk'?.65:1;SP.forEach(s=>s.material.color.setRGB(c,c,c))};
