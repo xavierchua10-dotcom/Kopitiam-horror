@@ -171,6 +171,22 @@ try{
       if(bandTex&&o.isMesh&&o.geometry.type==='BoxGeometry'&&Math.abs(o.geometry.parameters.width-10)<.01&&Math.abs(o.geometry.parameters.height-.5)<.01&&Math.abs(o.geometry.parameters.depth-.4)<.01&&!Array.isArray(o.material)){
         const bm=new THREE.MeshLambertMaterial({map:bandTex});o.material=[o.material,o.material,o.material,o.material,bm,o.material];n.band=(n.band||0)+1}
     })}}
+
+  /* five Gemini pictures: panelled wood door, floral sofa fabric, framed family photo, neighbour sign strips (bathroom stays as it was) */
+  {const im=k=>load('tex/'+k+'.jpg');const [dp,fb,fm,sp,sg,sb]=await Promise.all([im('doorpanel'),im('fabric'),im('family'),im('sign_pink'),im('sign_green'),im('sign_blue')]);
+   const st=(i,rx,ry)=>{const t=new THREE.Texture(i);t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;if(rx)t.repeat.set(rx,ry);return t};
+   const SG={'-20':[sb,'KEDAI RUNCIT','#ffffff','rgba(10,30,60,.9)'],'-10':[sg,'FARMASI','#0c3524','rgba(255,255,255,.9)'],'10':[sp,'GUNTING RAMBUT','#3a1226','rgba(255,255,255,.9)']};
+   const dT=dp?st(dp):null,fT=fb?st(fb,1.2,1.2):null,mT=fm?st(fm):null,bb=new THREE.Box3(),sz=new THREE.Vector3(),gp=new THREE.Vector3();
+   scene.traverse(o=>{if(!o.isMesh||!o.material||o.geometry.type!=='BoxGeometry'&&o.geometry.type!=='PlaneGeometry')return;
+     const m0=Array.isArray(o.material)?o.material[0]:o.material,hx=m0.color?m0.color.getHex():-1;o.getWorldPosition(gp);const p=o.geometry.parameters;
+     if(dT&&o.geometry.type==='BoxGeometry'&&o.parent!==scene&&Math.abs(p.height-2.1)<.01&&Math.abs(p.depth-.05)<.01){const nm=m0.clone();nm.map=dT;nm.color.set(0xffffff);nm.needsUpdate=true;o.material=nm;n.door=(n.door||0)+1;return}
+     if(fT&&o.geometry.type==='BoxGeometry'&&(hx===0x6a5a7a||hx===0x5a4a6a||hx===0x7a6a8a)&&gp.x>3&&gp.x<6&&gp.z>17&&gp.z<20){const nm=m0.clone();nm.map=fT;nm.color.set(0xd8c8b8);nm.needsUpdate=true;o.material=nm;n.sofa=(n.sofa||0)+1;return}
+     if(o.geometry.type==='PlaneGeometry'&&Math.abs(p.width-3.4)<.01&&Math.abs(p.height-.55)<.01&&Math.abs(gp.y-2.78)<.05){const e=SG[Math.round(gp.x)];if(!e||!e[0])return;
+       const c=document.createElement('canvas');c.width=1280;c.height=206;const x=c.getContext('2d');x.drawImage(e[0],0,0,1280,206);x.font='bold 96px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=14;x.strokeStyle=e[3];x.strokeText(e[1],640,104);x.fillStyle=e[2];x.fillText(e[1],640,104);
+       const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;const nm=o.material.clone();nm.map=t;nm.color.setRGB(1.7,1.7,1.7);nm.needsUpdate=true;o.material=nm;n.sign2=(n.sign2||0)+1}});
+   /* family photo: the frame at (9.5, 15.04) in the house gets the real photo, sized to its shape */
+   if(mT)scene.traverse(o=>{if(!o.isGroup||Math.abs(o.position.x-9.5)>.02||Math.abs(o.position.z-15.04)>.02)return;
+     o.children.forEach(c=>{if(!c.geometry)return;if(c.geometry.type==='PlaneGeometry'){c.geometry=new THREE.PlaneGeometry(.33,.41);const nm=new THREE.MeshLambertMaterial({map:mT,flatShading:true});c.material=nm}else if(c.geometry.type==='BoxGeometry')c.geometry=new THREE.BoxGeometry(.38,.46,.04)});n.fam=1})}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }

@@ -413,3 +413,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 241 (202611301220): price board (Gemini chalkboard, tex/boardraw.jpg) and shopfront sign (Gemini red signboard, tex/signraw.jpg) with sharp text drawn on top; off with ?notex.
 - Build 242 (202611301230): shop walls and street buildings use the clean plaster (smooth, light marks); kitchen, store room, bathroom, hall stay dirty.
 - Build 243 (202611301240): street upper floors use a real louvre window with open shutters (tinted per building, tex/facewin.jpg) and a plain plaster parapet band (tex/parapet.jpg); old white window trims hidden. Off with ?notex.
+- Build 244 (202611301250): panelled wood door (all door leaves), floral fabric on the house sofa, real family photo in one house frame, neighbour signs use pink/green/blue strips with drawn names (tex/doorpanel, fabric, family, sign_*.jpg). Bathroom unchanged. Off with ?notex.
