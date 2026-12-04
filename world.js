@@ -141,10 +141,11 @@ const D_ATUK=doorLeaf(8.6,19.4,1.45,1.0),D_ME=doorLeaf(12.6,19.4,1.45,1.0);doorL
 const RLGT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,240,190,.9)');g.addColorStop(.4,'rgba(255,225,150,.28)');g.addColorStop(1,'rgba(255,225,150,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
 const ROOMLAMPS=[];
 function roomLamp(x,z){const g=new THREE.Group();g.position.set(x,2.97,z);scene.add(g);
- box(.012,.34,.012,M(0x222222),0,-.17,0,g);
- const sh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.24,.17,12,1,true),new THREE.MeshLambertMaterial({color:0xe6dcc4,side:THREE.DoubleSide,flatShading:true}));sh.position.y=-.43;g.add(sh);
- const bb=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),B(0xfff0c0,{fog:false}));bb.position.y=-.5;g.add(bb);
- const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:RLGT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));gl.scale.set(.55,.55,1);gl.material.opacity=.55;gl.position.y=-.52;g.add(gl);ROOMLAMPS.push(g);
+ /* Malaysian batten tube light, flat on the ceiling */
+ box(1.3,.035,.11,M(0xdedede),0,-.018,0,g);
+ const tb=new THREE.Mesh(new THREE.CylinderGeometry(.021,.021,1.2,10),B(0xf4faff,{fog:false}));tb.rotation.z=Math.PI/2;tb.position.y=-.052;g.add(tb);
+ box(.05,.03,.05,M(0x777777),-.62,-.04,0,g);box(.05,.03,.05,M(0x777777),.62,-.04,0,g);
+ const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:RLGT,color:0xd2ebff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));gl.scale.set(1.5,.7,1);gl.material.opacity=.45;gl.position.y=-.12;g.add(gl);ROOMLAMPS.push(g);
  lightPool(x,.04,z,2.6,.75,0);lightPool(x,2.94,z,1.9,.55,0,1)}
 roomLamp(5.2,19);roomLamp(9.1,17.2);roomLamp(13.1,17.2);roomLamp(11,21.2);
 fl(3,15,15,23,chk('#6b5a44','#5e4e3a',24,16));const HCEIL=new THREE.MeshBasicMaterial({color:0xcfc8b8});cl(3,15,15,23,HCEIL,2.97);

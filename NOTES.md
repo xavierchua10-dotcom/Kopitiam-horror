@@ -430,3 +430,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 258 (202612041720): trees + street lamps are now fixed crossed planes (3 for trees, 2 for lamps) instead of camera-facing sprites; edge colours cleaned (no white speckle).
 - Build 259 (202612041815): street decluttered — removed walkway plants, parked motorbikes, rubbish bags, crates, cardboard boxes and bottles (world.js, look.js).
 - Build 260 (202612041850): kitchen filled — exhaust hood + duct over stove, pan rail over counter, steel pot rack on west wall (AABB, clear of store-room door and bin corner), one gas cylinder in the counter/stove gap.
+- Build 261 (202612041905): house ceiling lights are now Malaysian batten tube lights (flat on ceiling, cool-white glow) instead of hanging bulbs (world.js).
