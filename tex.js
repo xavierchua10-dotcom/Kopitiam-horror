@@ -310,6 +310,33 @@ try{
       tint();setInterval(tint,700);
     }
    }
+
+   { /* kitchen fill: exhaust hood + duct over the stove, pan rail over the counter, steel pot rack on the west wall (clear of the store-room door and the bin corner), one gas cylinder beside the stove */
+    const stt=await load('tex/steel.jpg');
+    const mkS=(rx,ry,c)=>{const m=new THREE.MeshLambertMaterial({color:c||0xcfcfcf});if(stt){const t=new THREE.Texture(stt);t.needsUpdate=true;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);m.map=t}return m};
+    const L=c=>new THREE.MeshLambertMaterial({color:c});
+    const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.userData.noSoot=1;scene.add(o);return o};
+    const bx=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z),cy=(r1,r2,h,m,x,y,z,sg)=>add(new THREE.CylinderGeometry(r1,r2,h,sg||14),m,x,y,z);
+    /* hood + duct */
+    bx(1.05,.3,.62,mkS(1,.4,0xb8b8b8),3.2,1.95,-8.69);
+    const hd=add(new THREE.CylinderGeometry(.2,.46,.28,4,1,true),mkS(1,1,0xa8a8a8),3.2,2.2,-8.69);hd.rotation.y=Math.PI/4;hd.scale.set(1,1,.62);hd.material.side=THREE.DoubleSide;
+    cy(.11,.11,.7,mkS(1,2,0xa0a0a0),3.2,2.65,-8.75);bx(.4,.04,.4,L(0x55575a),3.2,2.99,-8.75);bx(.5,.02,.1,new THREE.MeshBasicMaterial({color:0xfff1c8}),3.2,1.795,-8.45);
+    /* pan rail over the counter */
+    bx(1.5,.03,.03,L(0x777a7d),-.4,1.95,-8.9);
+    [[-1,0x2b2b2e,.13],[-.55,0x2b2b2e,.11],[-.1,0x9a9ea3,.09],[.4,0x9a9ea3,.08],[.8,0x2b2b2e,.12]].forEach(([dx,c,r])=>{cy(r,r,.03,L(c),-.4+dx*.7,1.5,-8.88,16).rotation.x=Math.PI/2;bx(.02,.45,.02,L(0x777a7d),-.4+dx*.7,1.72,-8.9)});
+    /* pot rack on the west wall, facing east */
+    {const rx=-2.28,rz=-7.15,al=L(0xaab0b4),dk=L(0x2b2b2e),tin=L(0xb8892f),bl=L(0x2f5d8a),cr=L(0xc9c2a8);
+     for(const sz of[-.42,.42])for(const sx of[-.15,.15])bx(.04,1.75,.04,mkS(.2,3,0xb0b0b0),rx+sx,.875,rz+sz);
+     [.45,.85,1.25,1.65].forEach(y=>bx(.38,.03,.95,mkS(1,1,0xbdbdbd),rx,y,rz));
+     [[-.28,.2,al],[.12,.17,dk],[.34,.12,al]].forEach(([dz,r,m])=>cy(r,r,.4*(r/.2)+.1,m,rx,.5+.1,rz+dz,16));
+     [[-.3,.15,tin],[-.02,.15,tin],[.3,.17,bl]].forEach(([dz,r,m])=>cy(r,r,.3,m,rx,.9+.15,rz+dz,14));
+     [[-.26,.22],[.2,.19]].forEach(([dz,r])=>cy(r,r*.9,.22,al,rx,1.3+.11,rz+dz,16));
+     [-.33,-.1,.13,.36].forEach(dz=>cy(.09,.09,.2,cr,rx,1.7+.1,rz+dz,12));
+     if(ZS.AABB)ZS.AABB.push([-2.5,-2.02,-7.65,-6.65])}
+    /* one gas cylinder in the gap between counter and stove */
+    {const gx=2.3,c=0x6f7d78;cy(.17,.17,.5,L(c),gx,.25,-8.65,16);add(new THREE.SphereGeometry(.17,12,8,0,6.283,0,1.57),L(c),gx,.5,-8.65);cy(.05,.05,.1,L(0x333333),gx,.7,-8.65,8);cy(.19,.19,.04,L(0x333333),gx,.02,-8.65,16)}
+    n.kfill=1;
+   }
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }

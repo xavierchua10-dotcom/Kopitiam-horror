@@ -429,3 +429,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 257 (202612041700): street from user pictures — photo shop lots (upper storey + ground floor, neighbours only), road with centre line + drain, rain-tree and street-lamp cutout sprites (dimmed by ZS.TIME), five-foot-way mosaic floor. Hides old clutter boxes on the neighbour upper floors.
 - Build 258 (202612041720): trees + street lamps are now fixed crossed planes (3 for trees, 2 for lamps) instead of camera-facing sprites; edge colours cleaned (no white speckle).
 - Build 259 (202612041815): street decluttered — removed walkway plants, parked motorbikes, rubbish bags, crates, cardboard boxes and bottles (world.js, look.js).
+- Build 260 (202612041850): kitchen filled — exhaust hood + duct over stove, pan rail over counter, steel pot rack on west wall (AABB, clear of store-room door and bin corner), one gas cylinder in the counter/stove gap.
