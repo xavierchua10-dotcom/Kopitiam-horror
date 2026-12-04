@@ -243,6 +243,7 @@ import('./sfx.js'+V).then(m=>m.default(G)).catch(e=>console.warn('sfx not loaded
 import('./watch.js'+V).then(m=>m.default(G)).catch(e=>console.warn('watch not loaded',e));
 import('./dread.js'+V).then(m=>m.default(G)).catch(e=>console.warn('dread not loaded',e));
 import('./shrine.js'+V).then(m=>m.default(G)).catch(e=>console.warn('shrine not loaded',e));
+import('./pc.js'+V).then(m=>m.default(ZS)).catch(e=>console.warn('pc not loaded',e));
 import('./dressing.js'+V).then(m=>m.default(G)).catch(e=>console.warn('dressing not loaded',e));
 import('./fps.js'+V).then(m=>m.default(G)).catch(e=>console.warn('fps not loaded',e));
 }

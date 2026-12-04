@@ -99,8 +99,27 @@ flo(-7,-5,2,3,'#6a6a70','#55555b');wall(2,3,-6,1.5,2,0);wall(2,3,-6,1.5,3,Math.P
 /* bathroom: x -9.5..-7, z 1..4 */
 flo(-9.5,-7,1,4,'#cfd8dc','#aeb8bd');wall(3,3,-9.5,1.5,2.5,Math.PI/2);wall(2.5,3,-8.25,1.5,1,0);wall(2.5,3,-8.25,1.5,3.97,Math.PI);wall(1,3,-7,1.5,1.5,-Math.PI/2);wall(1,3,-7,1.5,3.5,-Math.PI/2);wall(1,.6,-7,2.7,2.5,-Math.PI/2);
 const por=M(0xdfe4e6);
-box(.4,.4,.55,por,-9.1,.2,1.35);box(.4,.55,.2,por,-9.1,.68,1.1);
-box(.5,.15,.4,por,-7.7,.85,1.25);box(.15,.8,.15,por,-7.7,.4,1.25);
+/* real toilet (oval bowl, closed lid, rounded cistern) and a round pedestal basin, in smooth porcelain */
+{const pm=new THREE.MeshLambertMaterial({color:0xd8dcd8,emissive:0x101210}),pd2=new THREE.MeshLambertMaterial({color:0xd8dcd8,emissive:0x101210,side:THREE.DoubleSide}),cm=new THREE.MeshPhongMaterial({color:0x8a9296,specular:0xffffff,shininess:90});
+ const V2=a=>a.map(p=>new THREE.Vector2(p[0],p[1])),ad=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);scene.add(o);return o};
+ const ell=(rx,rz,h)=>{const s=new THREE.Shape();s.absellipse(0,0,rx,rz,0,Math.PI*2,false);if(h){const p=new THREE.Path();p.absellipse(0,0,h[0],h[1],0,Math.PI*2,true);s.holes.push(p)}return s};
+ const flat=(sh,d,b)=>{const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:24});g.rotateX(-Math.PI/2);return g};
+ const rr=(w,h,r)=>{const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s};
+ const tx=-9.1,tz=1.0;
+ ad(new THREE.LatheGeometry(V2([[.001,0],[.07,0],[.11,.02],[.13,.12],[.15,.26],[.175,.34],[.19,.385],[.2,.4]]),32),pm,tx,0,tz+.40).scale.set(1,1,1.38);
+ ad(new THREE.LatheGeometry(V2([[.001,0],[.12,0],[.12,.05],[.09,.2],[.11,.3]]),20),pm,tx,0,tz+.2);
+ ad(flat(ell(.205,.28,[.135,.2]),.02,.012),pm,tx,.405,tz+.39);ad(flat(ell(.2,.275),.015,.01),pm,tx,.445,tz+.39);
+ ad(new THREE.ExtrudeGeometry(rr(.38,.44,.04),{depth:.14,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:3,curveSegments:10}),pm,tx,.72,tz+.02);
+ ad(new THREE.BoxGeometry(.41,.025,.19),pm,tx,.945,tz+.1);ad(new THREE.CylinderGeometry(.028,.028,.02,14),cm,tx,.96,tz+.1);
+ const sx=-7.7,sz=1.0;
+ ad(new THREE.SphereGeometry(1,32,14,0,Math.PI*2,Math.PI/2,Math.PI/2),pd2,sx,.86,sz+.22).scale.set(.27,.14,.2);
+ const rim=ad(new THREE.TorusGeometry(1,.06,8,40),pm,sx,.86,sz+.22);rim.rotation.x=Math.PI/2;rim.scale.set(.27,.2,.28);
+ ad(new THREE.ExtrudeGeometry(rr(.56,.12,.03),{depth:.12,bevelEnabled:true,bevelThickness:.01,bevelSize:.01,bevelSegments:2,curveSegments:8}),pm,sx,.86,sz+.06);
+ ad(new THREE.LatheGeometry(V2([[.001,0],[.085,0],[.07,.06],[.05,.2],[.045,.5],[.06,.66],[.001,.7]]),20),pm,sx,0,sz+.1);
+ ad(new THREE.CylinderGeometry(.03,.03,.01,14),cm,sx,.8,sz+.22);
+ ad(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(0,.12,0),new THREE.Vector3(0,.18,.04),new THREE.Vector3(0,.17,.1),new THREE.Vector3(0,.13,.13)]),20,.011,8),cm,sx,.95,sz+.03);
+ ad(new THREE.CylinderGeometry(.03,.034,.03,14),cm,sx,.97,sz+.03);
+ for(const d of[-1,1]){ad(new THREE.CylinderGeometry(.009,.009,.06,8),cm,sx+d*.055,1.0,sz+.03).rotation.z=Math.PI/2;ad(new THREE.SphereGeometry(.018,10,8),cm,sx+d*.09,1.0,sz+.03)}}
 box(.68,.88,.02,M(0x444a4f),-7.7,1.65,1.02);{const mr=new THREE.Mesh(new THREE.PlaneGeometry(.6,.8),B(0x182126));mr.position.set(-7.7,1.65,1.035);scene.add(mr)}
 box(.05,1.9,1.1,M(0x8a9aa2),-8.5,.95,1.55);
 AABB.push([-9.45,-8.75,1,1.7],[-8.55,-8.45,1,2.1],[-8.0,-7.4,1,1.5]);
@@ -108,7 +127,7 @@ const bulbM=B(0xfff0c0,{fog:false}),BULB=new THREE.Group();BULB.position.set(-8.
 {box(.012,.62,.012,M(0x222222),0,-.31,0,BULB);const bb=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),bulbM);bb.position.y=-.68;BULB.add(bb);box(.2,.02,.2,M(0x888888),0,-.005,0,BULB)}
 const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,240,190,.95)');g.addColorStop(.35,'rgba(255,230,160,.35)');g.addColorStop(1,'rgba(255,230,160,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));sp.scale.set(1.1,1.1,1);sp.position.y=-.68;BULB.add(sp);return sp})();
 function bulbSet(f){GLOW.material.opacity=f;bulbM.color.setRGB(1*f+.06*(1-f),.94*f+.06*(1-f),.75*f+.06*(1-f))}
-const tapM=M(0xb8c0c4);box(.04,.04,.16,tapM,-7.7,1.2,1.14);box(.05,.28,.05,tapM,-7.7,1.065,1.08);box(.12,.025,.025,tapM,-7.7,1.24,1.08);
+
 const STREAM=new THREE.Mesh(new THREE.BoxGeometry(.03,.26,.03),B(0xa8dcf0,{transparent:true,opacity:.75,fog:false}));STREAM.position.set(-7.7,1.06,1.21);STREAM.visible=false;scene.add(STREAM);
 let tapTI=0,tapN=null;
 /* running water: a steady soft band of sound plus little drips, not hissing bursts */
