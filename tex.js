@@ -5,21 +5,27 @@ export default async function install(ZS){
 const {THREE,scene}=ZS;
 try{if(/[?&]notex\b/.test(location.search)||localStorage.lo_tex==='0')return}catch(_){}
 const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
-const [wi,fi,ri]=await Promise.all([load('tex/wall.jpg'),load('tex/floor.jpg'),load('tex/road.jpg')]);
+const [wi,fi,ri,ti,si,di]=await Promise.all([load('tex/wall.jpg'),load('tex/floor.jpg'),load('tex/road.jpg'),load('tex/tile.jpg'),load('tex/shutter.jpg'),load('tex/wood.jpg')]);
 const aniso=ZS.SMOOTH?4:2;
 const prep=(t,rx,ry)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;t.repeat.set(rx,ry);return t};
 const base=(img)=>{const t=new THREE.Texture(img);t.needsUpdate=true;return prep(t,1,1)};
 /* walls: photo plaster on top, the old dado kept at the bottom (green tile in the shop, plain band in the house) */
 function wallBase(tint,dado){
-  const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
+  const S=512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
   const cut=dado==='tile'?Math.round(S*17/32):Math.round(S*10/16);
   g.drawImage(wi,0,0,wi.width,wi.height,0,0,S,S);
   g.globalCompositeOperation='multiply';g.fillStyle=tint;g.fillRect(0,0,S,S);g.globalCompositeOperation='source-over';
   if(dado==='tile'){
-    g.fillStyle='#3f5f55';g.fillRect(0,cut,S,S-cut);g.fillStyle='#2a4038';
-    for(let y=cut;y<S;y+=40)g.fillRect(0,y,S,6);for(let x=0;x<S;x+=64)g.fillRect(x,cut,6,S-cut);
-    g.globalAlpha=.35;g.globalCompositeOperation='multiply';g.drawImage(wi,0,0,wi.width,wi.height,0,cut,S,S-cut);g.globalAlpha=1;g.globalCompositeOperation='source-over';
-    g.fillStyle='#6b6553';g.fillRect(0,cut-16,S,16);
+    g.fillStyle='#3f5f55';g.fillRect(0,cut,S,S-cut);
+    if(ti){ /* real glazed tile, about 18 cm per tile on the wall */
+      const tw=Math.round(S/4.8*.18*12),th=Math.round(S/3*.18*12);
+      g.save();g.beginPath();g.rect(0,cut,S,S-cut);g.clip();
+      for(let y=cut;y<S;y+=th)for(let x=0;x<S;x+=tw)g.drawImage(ti,x,y,tw,th);
+      g.fillStyle='rgba(18,38,30,.38)';g.fillRect(0,cut,S,S-cut);g.restore();
+    }else{
+      g.fillStyle='#2a4038';for(let y=cut;y<S;y+=80)g.fillRect(0,y,S,12);for(let x=0;x<S;x+=128)g.fillRect(x,cut,12,S-cut);
+    }
+    g.fillStyle='#6b6553';g.fillRect(0,cut-24,S,24);
   }else{
     g.fillStyle='rgba(70,60,44,.55)';g.fillRect(0,cut,S,S-cut);g.fillStyle='#5a5446';g.fillRect(0,cut,S,6);
   }
@@ -53,6 +59,24 @@ try{
       const p=o.geometry.parameters;if(p.width!==120||Math.abs(p.height-6.5)>.01||o.position.y>.02)return;
       const t=rb.clone();t.needsUpdate=true;t.repeat.set(p.width/4,p.height/4);
       o.material.map=t;o.material.color.setHex(0xd8d8de);o.material.needsUpdate=true;n.road++;
+    });
+  }
+
+  if(si){
+    const sb=base(si);
+    scene.traverse(o=>{
+      if(!o.isMesh||o.geometry.type!=='PlaneGeometry'||!o.material||!o.material.map)return;
+      const r=o.material.map.repeat;if(r.x!==1||r.y!==6)return;
+      const p=o.geometry.parameters,t=sb.clone();t.needsUpdate=true;t.repeat.set(p.width/1.6,p.height/1.1);
+      o.material.map=t;o.material.color.setHex(0xffffff);o.material.needsUpdate=true;n.shutters=(n.shutters||0)+1;
+    });
+  }
+  if(di){
+    const WOOD=new Set([0x6b5a3a,0x3a301f,0x5a4a30,0x5a3a28,0x6a4630,0x6b4a30,0x4a3420,0x7a5a38,0x3a2a18,0x6b5a4a,0x6a5a44]),db=base(di),done=new Set();
+    scene.traverse(o=>{
+      const m=o.isMesh&&o.material;if(!m||!m.isMeshLambertMaterial||m.map||done.has(m))return;
+      if(!WOOD.has(m.color.getHex()))return;
+      done.add(m);m.map=db.clone();m.map.needsUpdate=true;m.color.setHex(0xffffff);m.flatShading=false;m.needsUpdate=true;n.wood=(n.wood||0)+1;
     });
   }
 }catch(e){console.warn('tex',e)}
