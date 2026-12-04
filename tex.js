@@ -36,12 +36,21 @@ let n={walls:0,floors:0,road:0};
 try{
   if(wi){
     const shopW=wallBase('#e6e2d4','tile',wc||wi),dirtyW=wallBase('#a4a29a','tile'),houseW=wallBase('#f2ede2','band',wc||wi);
-    scene.traverse(o=>{
-      if(!o.isMesh||!o.material||!o.material.map)return;
-      const u=o.userData,back=o.position.z<-4.2||o.position.x<-5.2,tw=u.wl?(back?dirtyW:shopW):u.hw?houseW:null;if(!tw)return;
-      const old=o.material.map,t=tw.clone();t.needsUpdate=true;t.repeat.set(old.repeat.x*.5,old.repeat.y);
-      o.material.map=t;o.material.color.setHex(0xffffff);o.material.needsUpdate=true;n.walls++;
+    const fixWalls=()=>scene.traverse(o=>{
+      if(!o.isMesh||!o.material||!o.material.map||o.userData.__wt)return;
+      const u=o.userData;let isW=!!u.wl||!!u.hw;
+      /* rear-room wall pieces (store room, kitchen doors, back door) are made without the wall flag: find them by shape, a vertical plane that stands on the floor or reaches the ceiling */
+      if(!isW&&o.geometry.type==='PlaneGeometry'&&!u.noSoot&&Math.abs(o.rotation.x)<.01&&Math.abs(o.rotation.z)<.01&&o.position.x>-10&&o.position.x<6&&o.position.z<-3.4&&o.position.z>-9.6){
+        const p=o.geometry.parameters,y0=o.position.y-p.height/2,y1=o.position.y+p.height/2;
+        if(p.width*p.height>=.4&&p.width>=.5&&p.height>=.8&&!o.material.transparent&&!Array.isArray(o.material)&&(Math.abs(y0)<.02||Math.abs(y1-3)<.02)&&o.material.map.image&&!(o.material.color&&o.material.color.getHex()!==0xffffff))isW=true}
+      if(!isW)return;
+      const back=o.position.x<-5.2,tw=u.hw?houseW:(back?dirtyW:shopW);
+      o.material=o.material.clone();const old=o.material.map,t=tw.clone();t.needsUpdate=true;t.repeat.set(old.repeat.x*.5,old.repeat.y);
+      /* map every wall piece by its place in the world (2.4 x 3 m per picture) so short pieces over doors and hatches show plaster, not the tile band, and neighbours line up */
+      if(o.geometry.type==='PlaneGeometry'){const p=o.geometry.parameters,ry=o.rotation.y,s0=o.position.x*Math.cos(ry)-o.position.z*Math.sin(ry)-p.width/2;t.repeat.set(p.width/4.8,p.height/3);t.offset.set(s0/4.8,(o.position.y-p.height/2)/3)}
+      o.material.map=t;o.material.color.setHex(0xffffff);o.material.needsUpdate=true;n.walls++;o.userData.__wt=1;
     });
+    fixWalls();setTimeout(fixWalls,2500);setTimeout(fixWalls,7000);setTimeout(fixWalls,15000);
   }
   if(fi){
     const fb=base(fi);
