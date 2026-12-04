@@ -337,6 +337,11 @@ try{
     {const gx=2.3,c=0x6f7d78;cy(.17,.17,.5,L(c),gx,.25,-8.65,16);add(new THREE.SphereGeometry(.17,12,8,0,6.283,0,1.57),L(c),gx,.5,-8.65);cy(.05,.05,.1,L(0x333333),gx,.7,-8.65,8);cy(.19,.19,.04,L(0x333333),gx,.02,-8.65,16)}
     n.kfill=1;
    }
+  /* house floors: cream ceramic tiles in the living room + back hall, old dark wood planks in the bedroom (Atuk's room keeps the old pattern) */
+  {const [ft,fw]=await Promise.all([load('tex/floor_tile.jpg'),load('tex/floor_wood.jpg')]);
+   if(ft&&fw){const mk=i=>{const t=new THREE.Texture(i);t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;return t};
+    const fp=(img,x0,x1,z0,z1,rep)=>{const t=mk(img);t.repeat.set((x1-x0)/rep,(z1-z0)/rep);const p=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),new THREE.MeshLambertMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));p.rotation.x=-Math.PI/2;p.position.set((x0+x1)/2,.006,(z0+z1)/2);scene.add(p)};
+    fp(ft,3,7.2,15,19.4,.9);fp(ft,3,15,19.4,23,.9);fp(fw,11.2,15,15,19.4,1);n.hfloor=1}}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
