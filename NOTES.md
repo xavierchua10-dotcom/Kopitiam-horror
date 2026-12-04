@@ -438,3 +438,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 266 (202612042020): night sky dome (tex/sky_night.jpg: town glow, clouds, stars, crescent moon, night only) + removed the pasted paper notice from the street-lamp pole picture (tex.js, tex/st_lamp.png).
   (Build 266 also hides the flat pale 'lit window' rectangle on the house front, the glowing square sticker.)
 - Build 267 (202612042035): street walk limit cut from 24.5 m to 14 m each way (world.js ZONES); street ends fade into thick dark mist (tex.js fog ramp). DESIGN NOTE (Xavier): this is a confined horror game, NOT open world — keep spaces tight, no extra roaming room.
+- Build 268 (202612042050): parked cars are proper sedans (extruded profile, glass cabin, roof, wheel arches, lights, bumpers) instead of stacked boxes (world.js).
