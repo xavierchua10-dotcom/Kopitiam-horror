@@ -411,3 +411,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 239 (202611301200): kitchen objects — kopi machine, steel sink with tap, cups on saucers, glasses, kettle, jars, plates (replaces two grey blocks).
 - Build 240 (202611301210): every cup (dirty cups on tables, served drinks, hatch cup, Day 3 moving cup) is now a proper cup on a saucer with a handle (ZS.mkCupG). First-person hand cup unchanged.
 - Build 241 (202611301220): price board (Gemini chalkboard, tex/boardraw.jpg) and shopfront sign (Gemini red signboard, tex/signraw.jpg) with sharp text drawn on top; off with ?notex.
+- Build 242 (202611301230): shop walls and street buildings use the clean plaster (smooth, light marks); kitchen, store room, bathroom, hall stay dirty.

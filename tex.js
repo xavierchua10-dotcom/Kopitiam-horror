@@ -35,10 +35,10 @@ function wallBase(tint,dado,src){const wi=src||WI0;
 let n={walls:0,floors:0,road:0};
 try{
   if(wi){
-    const shopW=wallBase('#a4a29a','tile'),houseW=wallBase('#f2ede2','band',wc||wi);
+    const shopW=wallBase('#e6e2d4','tile',wc||wi),dirtyW=wallBase('#a4a29a','tile'),houseW=wallBase('#f2ede2','band',wc||wi);
     scene.traverse(o=>{
       if(!o.isMesh||!o.material||!o.material.map)return;
-      const u=o.userData,tw=u.wl?shopW:u.hw?houseW:null;if(!tw)return;
+      const u=o.userData,back=o.position.z<-4.2||o.position.x<-5.2,tw=u.wl?(back?dirtyW:shopW):u.hw?houseW:null;if(!tw)return;
       const old=o.material.map,t=tw.clone();t.needsUpdate=true;t.repeat.set(old.repeat.x*.5,old.repeat.y);
       o.material.map=t;o.material.color.setHex(0xffffff);o.material.needsUpdate=true;n.walls++;
     });
@@ -108,7 +108,7 @@ try{
     });
   }
   if(wo){ /* street shop-front and building walls: keep the old colours + windows, add peeling plaster and mould on top (one extra texture lookup, no extra objects) */
-    const pt=base(wo),U={pm:{value:pt}},seen=new Set();
+    const pt=base(wc||wo),U={pm:{value:pt}},seen=new Set();
     scene.traverse(o=>{
       const m=o.isMesh&&o.userData.fc&&o.material;if(!m||seen.has(m))return;seen.add(m);
       m.onBeforeCompile=sh=>{
