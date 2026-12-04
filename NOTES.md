@@ -424,3 +424,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 252 (202611301410): Gemini kitchen stove (tiled splashback + wok) on cooker cabinet with steel front, marble table tops, scuffed dirt on stool seats; removed the two yellow talismans beside the altar and the white price-list notice on the west wall.
 - Build 253 (202611301415): removed no-smoking and ICE COLD notices on the west wall.
 - Build 254 (202611301425): stove rebuilt as real 3D cooker (box + burners + 3D wok, splashback flat on wall) instead of a flat card; ceiling rail pulled 4cm off the walls to stop z-fighting strip at the wall top.
+- Build 255 (202611301440): drinks fridge added (west wall, collision), ceiling fan rebuilt (shaped rusty blades, hub, dome, rod), TV glass sheen + standby LED, bathroom stained cement floor + painted rusty stall partition.

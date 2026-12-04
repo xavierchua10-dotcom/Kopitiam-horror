@@ -21,7 +21,7 @@ box(.08,.5,.78,M(0x1a1a1e),0,0,0,TV);
 {const scr=new THREE.Mesh(new THREE.PlaneGeometry(.68,.42),new THREE.MeshBasicMaterial({map:tvT,fog:false}));scr.rotation.y=-Math.PI/2;scr.position.x=-.045;TV.add(scr)}
 let tvMode='off',tvLast=0;
 function drawTV(){const c=tvX;
-  if(tvMode==='off'){c.fillStyle='#050607';c.fillRect(0,0,96,60)}
+  if(tvMode==='off'){const gr=c.createLinearGradient(0,0,96,60);gr.addColorStop(0,'#0d1116');gr.addColorStop(.55,'#05070a');gr.addColorStop(1,'#080b0f');c.fillStyle=gr;c.fillRect(0,0,96,60);c.fillStyle='rgba(190,205,225,.07)';c.beginPath();c.moveTo(8,0);c.lineTo(38,0);c.lineTo(10,60);c.lineTo(0,60);c.lineTo(0,30);c.fill();c.fillStyle='rgba(255,255,255,.035)';c.fillRect(0,0,96,2);c.fillStyle='#b8201a';c.fillRect(88,56,3,2)}
   else{
     if(tvMode==='news'){c.fillStyle='#12305c';c.fillRect(0,0,96,60);c.fillStyle='#c0272d';c.fillRect(0,6,96,10);c.fillStyle='#fff';c.font='bold 9px sans-serif';c.fillText('BERITA TERKINI',6,14);
       c.fillStyle='#e9e9e9';c.font='bold 8px sans-serif';c.fillText('LORI LANGGAR KEDAI',4,40);c.fillText('KOPI DI JALAN',4,50);
