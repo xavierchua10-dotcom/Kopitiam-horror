@@ -422,3 +422,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 250 (202611301350): Gemini counter (front/top wood, register + biscuit jar cut-outs) and real painted drinks-menu board on back wall (tex.js).
 - Build 251 (202611301400): register + biscuit jar rebuilt as real 3D pieces (was flat cut-out); counter top edge uses wood texture.
 - Build 252 (202611301410): Gemini kitchen stove (tiled splashback + wok) on cooker cabinet with steel front, marble table tops, scuffed dirt on stool seats; removed the two yellow talismans beside the altar and the white price-list notice on the west wall.
+- Build 253 (202611301415): removed no-smoking and ICE COLD notices on the west wall.

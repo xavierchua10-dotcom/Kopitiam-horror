@@ -85,8 +85,6 @@ try{const T=THREE,cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width
   const dr=new T.Mesh(new T.PlaneGeometry(52,.4),new T.MeshBasicMaterial({map:dt,polygonOffset:true,polygonOffsetFactor:-2}));dr.rotation.x=-Math.PI/2;dr.position.set(0,.02,6.7);scene.add(dr);
   /* notices on the shop's west wall */
   const wp=(w,h,y,z,f)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:cv2(160,Math.round(160*h/w),f),fog:true}));m.position.set(-4.93,y,z);m.rotation.y=Math.PI/2;scene.add(m)};
-  wp(.5,.34,1.9,-1.2,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.strokeStyle='#d01818';x.lineWidth=7;x.beginPath();x.arc(46,h/2,30,0,7);x.stroke();x.beginPath();x.moveTo(25,h/2+20);x.lineTo(67,h/2-20);x.stroke();x.fillStyle='#111';x.font='bold 17px Arial,sans-serif';x.fillText('JANGAN',92,h/2-4);x.fillText('MEROKOK',92,h/2+18)});
-  wp(.7,.45,1.5,-3.2,(x,w,h)=>{x.fillStyle='#103a8a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 22px Arial,sans-serif';x.textAlign='center';x.fillText('ICE COLD',w/2,48);x.fillText('KOPI  TEH  MILO',w/2,78);x.fillStyle='#ffd23a';x.font='bold 36px Arial,sans-serif';x.fillText('RM 1.50',w/2,126)})
 }catch(e){console.warn('street details',e)}
 /* ---- kopitiam tables on the five-foot way (three round tables with plastic stools; instanced so it is only a handful of draw calls) ---- */
 try{const T=THREE,TB=[-6.2,-4.7,-3.2,5.3,6.8,8.3],Z=5.2,L=new T.MeshLambertMaterial({color:0xffffff});
