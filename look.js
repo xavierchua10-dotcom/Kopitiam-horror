@@ -58,7 +58,7 @@ const {THREE,cv,scene,M,ctex,TABLES,AABB,L1,L2,LZ,applyLights,P,CINE,d1Lorry,G}=
     const bagM=new T.MeshLambertMaterial({color:0x0d0d10}),bagM2=new T.MeshLambertMaterial({color:0x2a3a2e}),crM=new T.MeshLambertMaterial({color:0x6a4a28}),cbM=new T.MeshLambertMaterial({color:0x8a6a44}),btM=new T.MeshLambertMaterial({color:0x3a7a5a});
     const put=(m,px,py,pz,ry)=>{m.position.set(px,py,pz);if(ry)m.rotation.y=ry;scene.add(m);return m};
     const bag=(px,pz,m)=>{const b=put(new T.Mesh(new T.SphereGeometry(.28,8,6),m),px,.2,pz);b.scale.set(1,.85,.9);put(new T.Mesh(new T.ConeGeometry(.06,.12,5),m),px,.46,pz)};
-    const spots=[-23,-19,-15.5,-12,-9.2,6.5,9.5,13,16.5,20,23.5];
+    const spots=[]; /* bags, crates and boxes on the walkway removed: street kept clean */
     spots.forEach((px,i)=>{const z=4.82+rnd(0,.25);
       if(i%3===0){bag(px,z,bagM);bag(px+.45,z+.1,bagM2)}
       else if(i%3===1){const k=put(new T.Mesh(new T.BoxGeometry(.5,.32,.38),crM),px,.16,z,rnd(-.3,.3));put(new T.Mesh(new T.BoxGeometry(.48,.3,.36),crM),px+.05,.48,z+.02,rnd(-.3,.3));put(new T.Mesh(new T.CylinderGeometry(.03,.03,.22,6),btM),px+.5,.11,z+.15)}

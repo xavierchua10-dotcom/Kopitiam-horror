@@ -52,7 +52,7 @@ for(const lx of[-1.9,1.9]){const L=new THREE.Mesh(new THREE.SphereGeometry(.22,8
 function plant(x,z){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.4,8),M(0xb85a3a));pot.position.set(x,.2,z);scene.add(pot);
   for(const [dx,dy,dz,r] of[[0,.75,0,.38],[.18,.6,.1,.28],[-.18,.62,-.08,.26]]){const l=new THREE.Mesh(new THREE.SphereGeometry(r,7,5),M(0x3da34f));l.position.set(x+dx,dy,z+dz);scene.add(l)}
   for(const [dx,dy,dz] of[[.12,.95,.2],[-.2,.8,.15],[.22,.7,-.1]]){const f=new THREE.Mesh(new THREE.SphereGeometry(.07,5,4),B(0xff6f91));f.position.set(x+dx,dy,z+dz);scene.add(f)}}
-for(const x of[-23,-17.5,-12.5,12.5,17.5,23])plant(x,5.6);
+/* walkway plants removed: street kept clean */
 function bike(x,z,col,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
   const dk=M(0x24262b);
   box(.2,.16,.6,dk,0,.34,.02,g);                                   /* floor board / frame */
@@ -64,7 +64,7 @@ function bike(x,z,col,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rota
   box(.07,.05,.04,B(0xd02020),0,.58,-.5,g);                        /* tail light */
   for(const zz of[-.42,.46]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.06,14),M(0x1a1a1a));w.rotation.z=Math.PI/2;w.position.set(0,.25,zz);g.add(w);
     const h=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.075,8),M(0xb8bcc2));h.rotation.z=Math.PI/2;h.position.set(0,.25,zz);g.add(h)}}
-bike(-14,7.6,0xd9382a,1.45);bike(-13.2,8.1,0x2a6fd0,1.6);bike(-3.5,7.5,0xf0b020,1.5);bike(12.5,7.6,0x2fae8a,1.55);bike(18,8,0xb23f64,1.4);
+/* parked motorbikes removed: street kept clean */
 function tree(x,z){const t=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,2.4,6),M(0x6b4a2e));t.position.set(x,1.2,z);scene.add(t);
   for(const [dx,dy,dz,r,c] of[[0,3.3,0,1.05,0x3f9a4a],[.75,2.85,.3,.8,0x4fae58],[-.75,2.9,-.2,.85,0x378a43],[.1,3.85,.1,.7,0x57b862],[-.3,2.6,.7,.6,0x2f7a3a],[.45,3.55,-.5,.6,0x46a552]]){const l=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),M(c));l.position.set(x+dx,dy,z+dz);scene.add(l)}}
 for(const x of[-26,-14,-1,14,26])tree(x,x===14?12.9:13.9);
