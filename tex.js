@@ -6,7 +6,7 @@ const {THREE,scene}=ZS;
 try{if(/[?&]notex\b/.test(location.search)||localStorage.lo_tex==='0')return}catch(_){}
 const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
 const [wi,fi,ri,ti,si,di,wo,ci,ki,rfi,wc,cc]=await Promise.all([load('tex/wall.jpg'),load('tex/floor.jpg'),load('tex/road.jpg'),load('tex/tile.jpg'),load('tex/shutter.jpg'),load('tex/wood.jpg'),load('tex/wallout.jpg'),load('tex/ceil.jpg'),load('tex/kaki.jpg'),load('tex/roof.jpg'),load('tex/wallclean.jpg'),load('tex/ceilclean.jpg')]);
-const WI0=wi;
+const WI0=wi,WINON=true;
 const aniso=ZS.SMOOTH?4:2;
 const prep=(t,rx,ry)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;t.repeat.set(rx,ry);return t};
 const base=(img)=>{const t=new THREE.Texture(img);t.needsUpdate=true;return prep(t,1,1)};
@@ -149,6 +149,28 @@ try{
      g.shadowColor='transparent';g.globalCompositeOperation='destination-out';for(let i=0;i<500;i++){g.fillStyle='rgba(0,0,0,'+(r()*.5)+')';g.fillRect(SW*.05+SW*.9*r(),SH*.2+SH*.6*r(),1+r()*4,1+r()*2)}});
     scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.geometry.parameters.width-4.4)<.01&&Math.abs(o.geometry.parameters.height-.6)<.01&&Math.abs(o.position.z-4.07)<.05&&o.material&&o.material.isMeshBasicMaterial){
       o.geometry=new THREE.PlaneGeometry(4.6,4.6*SH/SW);o.material.map=stt;o.material.needsUpdate=true;n.sign=1}})}}
+
+  /* street upper floors: smooth painted wall with a real louvre window (open shutters, grille) and a plain plaster parapet band, from two Gemini pictures */
+  if(/[?&]win\b/.test(location.search)||WINON){const [fw,pp]=await Promise.all([load('tex/facewin.jpg'),load('tex/parapet.jpg')]);
+   if(fw){const CW=768,CH=Math.round(768*3.7/10),cache={};
+    const bandTex=pp?base(pp):null;
+    /* turn the photo's peach wall into white, so multiplying it onto each building colour keeps the window + shutters but takes that building's paint colour */
+    const nc=document.createElement('canvas');nc.width=fw.width;nc.height=fw.height;const ng=nc.getContext('2d');ng.drawImage(fw,0,0);
+    {const id=ng.getImageData(0,0,nc.width,nc.height),dd=id.data,W0=nc.width;let r0=0,g0=0,b0=0,k=0;for(let y=2;y<10;y++)for(let x=2;x<10;x++){const i=(y*W0+x)*4;r0+=dd[i];g0+=dd[i+1];b0+=dd[i+2];k++}r0/=k;g0/=k;b0/=k;
+     for(let i=0;i<dd.length;i+=4){dd[i]=Math.min(255,dd[i]/r0*255);dd[i+1]=Math.min(255,dd[i+1]/g0*255);dd[i+2]=Math.min(255,dd[i+2]/b0*255)}ng.putImageData(id,0,0)}
+    scene.traverse(o=>{
+      if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.userData.fc&&Math.abs(o.geometry.parameters.width-10)<.01&&Math.abs(o.geometry.parameters.height-3.7)<.01&&o.material&&o.material.map&&o.material.map.image&&o.material.map.image.getContext){
+        let col;try{const d=o.material.map.image.getContext('2d').getImageData(1,10,1,1).data;col='rgb('+d[0]+','+d[1]+','+d[2]+')'}catch(_){return}
+        let t=cache[col];
+        if(!t){const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,CW,CH);
+          const gr=g.createLinearGradient(0,0,0,CH);gr.addColorStop(0,'rgba(255,255,255,.10)');gr.addColorStop(.12,'rgba(255,255,255,0)');gr.addColorStop(.85,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.14)');g.fillStyle=gr;g.fillRect(0,0,CW,CH);
+          const ww=1.83/10*CW,wh=2.4/3.7*CH;g.globalCompositeOperation='multiply';for(const u of[.225,.775])g.drawImage(nc,u*CW-ww/2,CH/2-wh/2,ww,wh);g.globalCompositeOperation='source-over';
+          t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;cache[col]=t}
+        o.material.map=t;o.material.needsUpdate=true;n.win=(n.win||0)+1}
+      if(o.isMesh&&o.name==='thick_win')o.visible=false;
+      if(bandTex&&o.isMesh&&o.geometry.type==='BoxGeometry'&&Math.abs(o.geometry.parameters.width-10)<.01&&Math.abs(o.geometry.parameters.height-.5)<.01&&Math.abs(o.geometry.parameters.depth-.4)<.01&&!Array.isArray(o.material)){
+        const bm=new THREE.MeshLambertMaterial({map:bandTex});o.material=[o.material,o.material,o.material,o.material,bm,o.material];n.band=(n.band||0)+1}
+    })}}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
