@@ -5,12 +5,13 @@ export default async function install(ZS){
 const {THREE,scene}=ZS;
 try{if(/[?&]notex\b/.test(location.search)||localStorage.lo_tex==='0')return}catch(_){}
 const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
-const [wi,fi,ri,ti,si,di,wo,ci,ki,rfi]=await Promise.all([load('tex/wall.jpg'),load('tex/floor.jpg'),load('tex/road.jpg'),load('tex/tile.jpg'),load('tex/shutter.jpg'),load('tex/wood.jpg'),load('tex/wallout.jpg'),load('tex/ceil.jpg'),load('tex/kaki.jpg'),load('tex/roof.jpg')]);
+const [wi,fi,ri,ti,si,di,wo,ci,ki,rfi,wc,cc]=await Promise.all([load('tex/wall.jpg'),load('tex/floor.jpg'),load('tex/road.jpg'),load('tex/tile.jpg'),load('tex/shutter.jpg'),load('tex/wood.jpg'),load('tex/wallout.jpg'),load('tex/ceil.jpg'),load('tex/kaki.jpg'),load('tex/roof.jpg'),load('tex/wallclean.jpg'),load('tex/ceilclean.jpg')]);
+const WI0=wi;
 const aniso=ZS.SMOOTH?4:2;
 const prep=(t,rx,ry)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;t.repeat.set(rx,ry);return t};
 const base=(img)=>{const t=new THREE.Texture(img);t.needsUpdate=true;return prep(t,1,1)};
 /* walls: photo plaster on top, the old dado kept at the bottom (green tile in the shop, plain band in the house) */
-function wallBase(tint,dado){
+function wallBase(tint,dado,src){const wi=src||WI0;
   const S=512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
   const cut=dado==='tile'?Math.round(S*17/32):Math.round(S*10/16);
   g.drawImage(wi,0,0,wi.width,wi.height,0,0,S,S);
@@ -34,7 +35,7 @@ function wallBase(tint,dado){
 let n={walls:0,floors:0,road:0};
 try{
   if(wi){
-    const shopW=wallBase('#a4a29a','tile'),houseW=wallBase('#d0cab8','band');
+    const shopW=wallBase('#a4a29a','tile'),houseW=wallBase('#f2ede2','band',wc||wi);
     scene.traverse(o=>{
       if(!o.isMesh||!o.material||!o.material.map)return;
       const u=o.userData,tw=u.wl?shopW:u.hw?houseW:null;if(!tw)return;
@@ -85,8 +86,8 @@ try{
     scene.traverse(o=>{
       if(!o.isMesh||o.geometry.type!=='PlaneGeometry'||!o.material||Math.abs(o.rotation.x-Math.PI/2)>.01||Math.abs(o.position.y-3)>.05)return;
       const p=o.geometry.parameters;if(p.width<1.8||p.width>15||p.height<1.8||p.height>10)return;
-      const t=cb.clone();t.needsUpdate=true;t.repeat.set(p.width/3.6,p.height/3.6);
-      o.material.map=t;o.material.color.setHex(0x74747c);o.material.needsUpdate=true;n.ceil=(n.ceil||0)+1;
+      const house=o.position.z>=14.9&&cc,t=(house?base(cc):cb.clone());t.needsUpdate=true;t.repeat.set(p.width/3.6,p.height/3.6);
+      o.material.map=t;o.material.color.setHex(house?0xffefd8:0x74747c);o.material.needsUpdate=true;n.ceil=(n.ceil||0)+1;
     });
   }
   if(ki){ /* five-foot-way floor outside the shops */
