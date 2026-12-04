@@ -17,7 +17,7 @@ const {THREE,cv,scene,M,ctex,TABLES,AABB,L1,L2,LZ,applyLights,P,CINE,d1Lorry,G}=
     o.receiveShadow=true;if(sy<2.1&&sx<2.8&&sz<2.8&&sy>.05)o.castShadow=true;m.needsUpdate=true})};
   G.tick.push(dt=>{if(!SH)return;shT-=dt;if(shT<=0){shT=3.5;flag()}
     const cs=ZS.FXM!=='off'&&!(window.__lite&&ZS.FXM==='auto')&&!/^d4_/.test(ZS.state);if(SH.castShadow!==cs)SH.castShadow=cs;const near=cs&&P.x>-10&&P.x<7&&P.z>-5&&P.z<16?1:0;SH.userData.z=(SH.userData.z||0)+(near-(SH.userData.z||0))*Math.min(1,dt*2.5);SH.intensity=SH.userData.z*Math.min(1,ZS.lightF)*({day:16,dusk:28,night:52})[ZS.TIME||'night']});
-  document.head.insertAdjacentHTML('beforeend','<style>#grade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,50,80,.10),rgba(70,35,5,.08))}#grain{position:fixed;inset:0;pointer-events:none;opacity:.025;background-size:96px 96px}</style>');
+  document.head.insertAdjacentHTML('beforeend','<style>#grade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,4,8,.5) 100%),linear-gradient(180deg,rgba(20,50,80,.10),rgba(70,35,5,.08))}#grain{position:fixed;inset:0;pointer-events:none;opacity:.025;background-size:96px 96px}</style>');
   try{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),d=x.createImageData(96,96);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);
     cv.insertAdjacentHTML('afterend','<div id="grade"></div><div id="grain"></div>');document.getElementById('grain').style.backgroundImage='url('+c.toDataURL()+')'}catch(e){}
 }
@@ -243,5 +243,6 @@ import('./sfx.js'+V).then(m=>m.default(G)).catch(e=>console.warn('sfx not loaded
 import('./watch.js'+V).then(m=>m.default(G)).catch(e=>console.warn('watch not loaded',e));
 import('./dread.js'+V).then(m=>m.default(G)).catch(e=>console.warn('dread not loaded',e));
 import('./shrine.js'+V).then(m=>m.default(G)).catch(e=>console.warn('shrine not loaded',e));
+import('./dressing.js'+V).then(m=>m.default(G)).catch(e=>console.warn('dressing not loaded',e));
 import('./fps.js'+V).then(m=>m.default(G)).catch(e=>console.warn('fps not loaded',e));
 }

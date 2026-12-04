@@ -414,3 +414,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 242 (202611301230): shop walls and street buildings use the clean plaster (smooth, light marks); kitchen, store room, bathroom, hall stay dirty.
 - Build 243 (202611301240): street upper floors use a real louvre window with open shutters (tinted per building, tex/facewin.jpg) and a plain plaster parapet band (tex/parapet.jpg); old white window trims hidden. Off with ?notex.
 - Build 244 (202611301250): panelled wood door (all door leaves), floral fabric on the house sofa, real family photo in one house frame, neighbour signs use pink/green/blue strips with drawn names (tex/doorpanel, fabric, family, sign_*.jpg). Bathroom unchanged. Off with ?notex.
+- Build 245 (202611301300): vignette on the grade; from Day 2 the shop gets yellow talismans, corner cobwebs and joss paper on the floor (dressing.js, dims with shop power). No hanging rope strings. Off with ?nodress.
