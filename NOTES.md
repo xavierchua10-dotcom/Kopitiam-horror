@@ -401,3 +401,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 229 (202611301020): laptop/PC mode (mouse + keyboard detected): no joystick, WASD move, mouse look (click to lock, Esc to free), E or click to interact, interact button becomes a plain '[E] label' text; phones unchanged. Add ?touch to force phone controls.
 - Build 230 (202611301030): new subtitle look - serif, soft dark strip, 'Speaker: line' on one row, teal drink names, small arrow on spoken lines; narration grey italic.
 - Build 231 (202611301040): explore.html - free explore page (shop, street, house; no story, clock or objectives; starts outside the shop at dusk, lights on, shutter and house door open).
+- Build 232 (202611301050): photo-style textures (wall plaster, kopitiam mosaic floor, wet road) from small 512px jpgs in tex/, applied by tex.js onto shop+house walls/floors and the road. No extra effects or draw calls. Off with ?notex or localStorage.lo_tex='0'.

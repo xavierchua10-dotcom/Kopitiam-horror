@@ -129,7 +129,7 @@ ZS.STARS;ZS.MOON;
  ZS.MOON=new THREE.Mesh(new THREE.SphereGeometry(4,8,6),new THREE.MeshBasicMaterial({color:0xcfd6e8,fog:false}));ZS.MOON.position.set(-55,45,95);scene.add(ZS.MOON)}
 /* your house: x 3..15, z 15..23 */
 const hwT=(w,h)=>M(0xffffff,{map:ctex(16,16,c=>{c.fillStyle='#b0a58c';c.fillRect(0,0,16,16);c.fillStyle='#8a8070';c.fillRect(0,10,16,6);c.fillStyle='#5a5446';c.fillRect(0,10,16,1)},w/2.4,1),side:THREE.DoubleSide});
-function hw(w,h,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),hwT(w,h));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m)}
+function hw(w,h,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),hwT(w,h));m.userData.hw=1;m.position.set(x,y,z);m.rotation.y=ry;scene.add(m)}
 hw(2.5,3,4.25,1.5,15,0);hw(8.3,3,10.85,1.5,15,0);hw(1.2,.8,6.1,2.6,15,0);hw(12,3,9,1.5,23,0);hw(8,3,3,1.5,19,Math.PI/2);hw(8,3,15,1.5,19,Math.PI/2);
 /* new layout: dining x3..7.2 | Atuk x7.2..11.2 + mine x11.2..15 (z15..19.4) | back hall z19.4..23 */
 hw(4.9,3,7.2,1.5,17.45,Math.PI/2);hw(1.9,3,7.2,1.5,22.05,Math.PI/2);hw(1.2,.8,7.2,2.6,20.5,Math.PI/2);
