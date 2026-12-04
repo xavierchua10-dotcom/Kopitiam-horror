@@ -425,3 +425,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 253 (202611301415): removed no-smoking and ICE COLD notices on the west wall.
 - Build 254 (202611301425): stove rebuilt as real 3D cooker (box + burners + 3D wok, splashback flat on wall) instead of a flat card; ceiling rail pulled 4cm off the walls to stop z-fighting strip at the wall top.
 - Build 255 (202611301440): drinks fridge added (west wall, collision), ceiling fan rebuilt (shaped rusty blades, hub, dome, rod), TV glass sheen + standby LED, bathroom stained cement floor + painted rusty stall partition.
+- Build 256 (202612041640): new ceilings from user pictures — tex/ceil_shop.jpg (kopitiam, kitchen, store room; mirrored repeat, color d0d0d0) and tex/ceil_home.jpg (house). Old ceil.jpg/ceilclean.jpg kept as fallback.

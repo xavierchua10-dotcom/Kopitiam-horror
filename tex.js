@@ -5,7 +5,7 @@ export default async function install(ZS){
 const {THREE,scene}=ZS;
 try{if(/[?&]notex\b/.test(location.search)||localStorage.lo_tex==='0')return}catch(_){}
 const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
-const [wi,fi,ri,ti,si,di,wo,ci,ki,rfi,wc,cc]=await Promise.all([load('tex/wall.jpg'),load('tex/floor.jpg'),load('tex/road.jpg'),load('tex/tile.jpg'),load('tex/shutter.jpg'),load('tex/wood.jpg'),load('tex/wallout.jpg'),load('tex/ceil.jpg'),load('tex/kaki.jpg'),load('tex/roof.jpg'),load('tex/wallclean.jpg'),load('tex/ceilclean.jpg')]);
+const [wi,fi,ri,ti,si,di,wo,ci,ki,rfi,wc,cc,cns,cnh]=await Promise.all([load('tex/wall.jpg'),load('tex/floor.jpg'),load('tex/road.jpg'),load('tex/tile.jpg'),load('tex/shutter.jpg'),load('tex/wood.jpg'),load('tex/wallout.jpg'),load('tex/ceil.jpg'),load('tex/kaki.jpg'),load('tex/roof.jpg'),load('tex/wallclean.jpg'),load('tex/ceilclean.jpg'),load('tex/ceil_shop.jpg'),load('tex/ceil_home.jpg')]);
 const WI0=wi,WINON=true;
 const aniso=ZS.SMOOTH?4:2;
 const prep=(t,rx,ry)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;t.repeat.set(rx,ry);return t};
@@ -90,13 +90,18 @@ try{
     });
   }
 
+  if(cns){ /* dev.js builds the named shop ceiling later or earlier than this block: let either side apply the picture */
+    ZS.ceilApply=o=>{const p=o.geometry.parameters,t=base(cns);t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;t.repeat.set(p.width/5.4,p.height/3.0);o.material.map=t;o.material.color.setHex(0xd0d0d0);o.material.flatShading=false;o.material.needsUpdate=true;n.ceil=(n.ceil||0)+1};
+    const c0=scene.getObjectByName('ceiling');if(c0)ZS.ceilApply(c0);
+  }
   if(ci){ /* ceilings: old stained panels */
     const cb=base(ci);
     scene.traverse(o=>{
       if(!o.isMesh||o.geometry.type!=='PlaneGeometry'||!o.material||Math.abs(o.rotation.x-Math.PI/2)>.01||Math.abs(o.position.y-3)>.05)return;
       const p=o.geometry.parameters;if(p.width<1.8||p.width>15||p.height<1.8||p.height>10)return;
-      const house=o.position.z>=14.9&&cc,t=(house?base(cc):cb.clone());t.needsUpdate=true;t.repeat.set(p.width/3.6,p.height/3.6);
-      o.material.map=t;o.material.color.setHex(house?0xffefd8:0x74747c);o.material.needsUpdate=true;n.ceil=(n.ceil||0)+1;
+      const house=o.position.z>=14.9&&cc,nw=house?cnh:cns,t=(house?base(nw||cc):(nw?base(nw):cb.clone()));t.needsUpdate=true;
+      if(nw){t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;t.repeat.set(house?p.width/8:p.width/5.4,house?p.height/6.67:p.height/3.0)}else t.repeat.set(p.width/3.6,p.height/3.6);
+      o.material.map=t;o.material.color.setHex(nw?(house?0xffffff:0xd0d0d0):(house?0xffefd8:0x74747c));o.material.needsUpdate=true;n.ceil=(n.ceil||0)+1;
     });
   }
   if(ki){ /* five-foot-way floor outside the shops */

@@ -100,7 +100,7 @@ window.__lo={rnd:ZS.renderer,chapter,G,day5:()=>G.day5&&G.day5(),day4:()=>G.day4
  x.fillStyle='rgba(55,48,36,.22)';x.fillRect(5,9,5,4);x.fillRect(6,8,3,1);x.fillRect(21,20,6,4);x.fillRect(22,24,3,1);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,3.2);t.magFilter=t.minFilter=THREE.NearestFilter;
  const ce=new THREE.Mesh(new THREE.PlaneGeometry(10,8),new THREE.MeshLambertMaterial({map:t,color:0xbcbcbc,flatShading:true}));
- ce.rotation.x=Math.PI/2;ce.position.set(0,3.0,0);ceil.visible=false;ce.userData.noSoot=1;ce.name='ceiling';scene.add(ce);
+ ce.rotation.x=Math.PI/2;ce.position.set(0,3.0,0);ceil.visible=false;ce.userData.noSoot=1;ce.name='ceiling';scene.add(ce);if(ZS.ceilApply)ZS.ceilApply(ce);
  const rm=new THREE.MeshLambertMaterial({color:0x6b6553,flatShading:true}),rl=[];
  const rb=(w,h,d,px,py,pz)=>{const b=new THREE.BoxGeometry(w,h,d);b.translate(px,py,pz);rl.push(b)};
  rb(9.94,.1,.1,0,2.95,3.91);rb(9.94,.1,.1,0,2.95,-3.91);rb(.1,.1,7.94,-4.91,2.95,0);rb(.1,.1,7.94,4.91,2.95,0);
