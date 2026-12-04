@@ -61,6 +61,13 @@ box(4.4,.9,.6,dsteel,-.2,.45,-8.65);box(4.5,.05,.65,steel,-.2,.92,-8.65);
  const steelO=SM({color:0xaab0b6,metalness:.9,roughness:.32}),dsteelO=SM({color:0x6a7076,metalness:.85,roughness:.4}),whiteO=SM({color:0xe9e6dc,roughness:.22}),glassO=SM({color:0xcfe4ea,roughness:.05,transparent:true,opacity:.42,depthWrite:false}),brewO=SM({color:0x2a1608,roughness:.3}),teaO=SM({color:0xb7864a,roughness:.3}),brassO=SM({color:0xb08a4a,metalness:.9,roughness:.35}),darkO=SM({color:0x151618,roughness:.5,metalness:.4});
  const put=(g,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.userData.noSoot=1;scene.add(o);return o};
  const Z=-8.65,Y=.945;
+ /* shared cup-and-saucer geometry for every cup in the game */
+ {const hs=[],mg=(g,rx=0,rz=0,x=0,y=0,z=0)=>{g=g.toNonIndexed();const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,0,rz));m.setPosition(x,y,z);g.applyMatrix4(m);hs.push(g)};
+  mg(new T.LatheGeometry(V([[0,0],[.035,0],[.04,.01],[.05,.045],[.055,.07],[.056,.075],[.05,.075],[.048,.07],[.04,.02],[0,.012]]),16),0,0,0,.012,0);
+  mg(new T.LatheGeometry(V([[0,0],[.06,0],[.08,.012],[.085,.016],[.08,.014],[.058,.006],[0,.006]]),16));
+  mg(new T.TorusGeometry(.02,.006,6,10,Math.PI),0,-Math.PI/2,.06,.057,0);
+  let n=0;hs.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;hs.forEach(g=>{P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count});
+  ZS.mkCupG=(sc=1.2,cy=.045)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P.slice(),3));g.setAttribute('normal',new T.BufferAttribute(N.slice(),3));g.scale(sc,sc,sc);g.translate(0,-cy,0);return g}}
  /* kopi machine (where the old grey block stood, x -1.4) */
  const MX=-1.4,MZ=Z+.05;put(new T.CylinderGeometry(.16,.16,.3,18),dsteelO,MX,Y+.15,MZ);put(new T.CylinderGeometry(.13,.16,.08,18),steelO,MX,Y+.34,MZ);put(new T.CylinderGeometry(.035,.035,.04,12),brassO,MX,Y+.4,MZ);put(new T.CylinderGeometry(.015,.015,.1,8),brassO,MX,Y+.12,MZ+.17,Math.PI/2);
  /* sink at x .95 */
@@ -134,7 +141,7 @@ const amb=new THREE.AmbientLight(0x6070a0,.02);scene.add(amb);
 const torch=new THREE.SpotLight(0xfff4d6,0,14,.45,.55,1.4);torch.position.set(.15,-.1,0);camera.add(torch);torch.target.position.set(0,0,-5);camera.add(torch.target);
 const dawn=new THREE.PointLight(0x7f9bff,0,10,2);dawn.position.set(0,1.6,4.6);scene.add(dawn);
 /* things revealed later */
-const cup=new THREE.Mesh(new THREE.CylinderGeometry(.07,.055,.11,7),M(0xd9d4c3));cup.position.set(0,1.09,-3.85);cup.visible=false;scene.add(cup);
+const cup=new THREE.Mesh(ZS.mkCupG(1.4,.055),M(0xe4e0d2,{flatShading:false}));cup.position.set(0,1.09,-3.85);cup.visible=false;scene.add(cup);
 const slip=box(.1,.005,.07,M(0xf1e9c8),.12,1.04,-3.78);slip.visible=false;
 const fig=new THREE.Group();fig.position.set(2.8,0,-1.0);scene.add(fig);
 const figM=M(0xc7c7d2,{emissive:0x15151c});box(.5,.62,.28,figM,0,.82,.02,fig);box(.46,.1,.46,figM,0,.52,-.12,fig);

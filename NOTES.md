@@ -409,3 +409,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 237 (202611301140): real kopitiam furniture — round marble-top tables on iron pedestals, moulded red stools; same spots, same stool objects, collision slightly smaller.
 - Build 238 (202611301150): stools redrawn as round red-seat stools on four splayed legs with a ring.
 - Build 239 (202611301200): kitchen objects — kopi machine, steel sink with tap, cups on saucers, glasses, kettle, jars, plates (replaces two grey blocks).
+- Build 240 (202611301210): every cup (dirty cups on tables, served drinks, hatch cup, Day 3 moving cup) is now a proper cup on a saucer with a handle (ZS.mkCupG). First-person hand cup unchanged.

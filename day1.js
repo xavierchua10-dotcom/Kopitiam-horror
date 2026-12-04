@@ -14,7 +14,7 @@ const stT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;co
   x.beginPath();x.arc(-6,-4,13,.2,4.8);x.strokeStyle='rgba(30,16,4,.28)';x.lineWidth=1.2;x.stroke();
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})();
 const stain=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:stT,transparent:true,opacity:.85,depthWrite:false}));stain.rotation.x=-Math.PI/2;stain.rotation.z=.35;stain.position.set(2.8,.786,-1.8);scene.add(stain);
-const cupsD=[[-3.2,-1.7],[-2.75,-1.95],[-3.0,-1.55]].map(([x,z])=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.09,6),M(0xe4e0d2));m.position.set(x,.83,z);scene.add(m);return m});
+const cupsD=[[-3.2,-1.7],[-2.75,-1.95],[-3.0,-1.55]].map(([x,z])=>{const m=new THREE.Mesh(ZS.mkCupG(1.2,.045),M(0xe4e0d2,{flatShading:false}));m.position.set(x,.83,z);scene.add(m);return m});
 const jar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.2,7),M(0xcfe0e8,{transparent:true,opacity:.42}));jar.position.set(4.2,1.15,.3);scene.add(jar);
 const jarTop=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.02,7),M(0x555a60));jarTop.position.set(4.2,1.26,.3);scene.add(jarTop);
 const noteM=new THREE.Mesh(new THREE.PlaneGeometry(.34,.46),M(0xffffff,{map:ctex(34,46,c=>{c.fillStyle='#e8dfb8';c.fillRect(0,0,34,46);c.fillStyle='#3a3020';for(let y=6;y<44;y+=6)c.fillRect(4,y,26-((y*7)%9),1);c.fillRect(4,3,18,2)}),side:THREE.DoubleSide}));noteM.position.set(-4.96,1.5,-2.2);noteM.rotation.y=Math.PI/2;scene.add(noteM);
@@ -33,7 +33,7 @@ const CH=[
 let ci=0;
 /* more drinks: every customer orders something different, you make it, then walk it over */
 const SERVED=[];
-function drinkCup(col){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.09,8,1,true),M(0xe4e0d2,{side:THREE.DoubleSide}));c.position.y=.045;g.add(c);
+function drinkCup(col){const g=new THREE.Group();const c=new THREE.Mesh(ZS.mkCupG(1.2,0),M(0xe4e0d2,{side:THREE.DoubleSide,flatShading:false}));c.position.y=0;g.add(c);
   const l=new THREE.Mesh(new THREE.CylinderGeometry(.054,.046,.075,8),M(col));l.position.y=.044;g.add(l);g.scale.setScalar(1.4);scene.add(g);return g}
 const DRINKS=[
  {k:'xmak',who:'MAK CIK',col:0xc08a52,name:'teh tarik',mk:'Teh tarik. Pull it high until the foam sits right.',sx:-3,sz:-2.6,px:-2.05,pz:-2.3,cz:-1.8,cx:-3,line:'Boy, teh tarik. Pull it high like Atuk does. Have you eaten yet? Today Mak Cik wants to go home early... something does not feel right.'},

@@ -269,7 +269,7 @@ const TANK=new THREE.Group();TANK.visible=false;scene.add(TANK);
 async function chGasStock(){
   await camTo(-3.45,-5.55,yawFrom(-3.45,-5.55,-3.75,-6.6),-.12,1100);
   /* a cup falls off the shelf behind the sacks; you pick it up */
-  {const T=THREE;if(!CUP){CUP=new T.Mesh(new T.CylinderGeometry(.07,.055,.12,12),new T.MeshLambertMaterial({color:0xe8e4da}));scene.add(CUP)}
+  {const T=THREE;if(!CUP){CUP=new T.Mesh(G.mkCupG?G.mkCupG(1.5,.056):new T.CylinderGeometry(.07,.055,.12,12),new T.MeshLambertMaterial({color:0xe8e4da}));scene.add(CUP)}
    CUP.visible=true;CUP.position.set(-3.95,1.15,-6.7);CUP.rotation.set(0,0,0);
    const x0=-3.95,z0=-6.7,x1=-3.35,z1=-5.95;
    await tween(k=>{CUP.position.set(x0+(x1-x0)*k,Math.max(.07,1.15*(1-k*k)),z0+(z1-z0)*k);CUP.rotation.set(k*5,0,k*3)},520);

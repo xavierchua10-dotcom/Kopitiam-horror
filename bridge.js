@@ -24,7 +24,7 @@ const G={torch,dayCard,KC,flo,wall,doorLeaf,regDoor,tm:nightClock,yawFrom,ZONES,
   showCrowd,drawBoard,day1Props,shutBlock,chWipe,chCups,chStock,chRefill,DRINKS,SERVED,mkDrink,svDrink,ctex,isLand,atukLeave,M,B,box,
   DOORS,AEV,AMBD,get ac(){return ZS.ac},get master(){return ZS.master},get ambG(){return ZS.ambG},
   get lightF(){return ZS.lightF},get state(){return ZS.state},set state(v){ZS.state=v},get busy(){return ZS.busy},set busy(v){ZS.busy=v},
-  setLights(v){ZS.lightsOn=v},setBlur(v){cv.style.transition='filter 1.4s';cv.style.filter=v?'blur(8px)':''}};
+  setLights(v){ZS.lightsOn=v},setBlur(v){cv.style.transition='filter 1.4s';cv.style.filter=v?'blur(8px)':''}};G.mkCupG=ZS.mkCupG;
 ZS.FXM=ZS.QM==='high'?'full':ZS.QM==='low'?'off':'auto';
 Object.assign(ZS,{doorTick,dayCard,G});
 }
