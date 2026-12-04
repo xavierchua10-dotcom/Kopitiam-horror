@@ -198,7 +198,7 @@ try{
      o.children.forEach(c=>{if(!c.geometry)return;if(c.geometry.type==='PlaneGeometry'){c.geometry=new THREE.PlaneGeometry(.33,.41);const nm=new THREE.MeshLambertMaterial({map:mT,flatShading:true});c.material=nm}else if(c.geometry.type==='BoxGeometry')c.geometry=new THREE.BoxGeometry(.38,.46,.04)});n.fam=1})}
 
   /* counter + menu board: Gemini pictures. Counter front/top wood, register and biscuit jar as cut-outs; the back-wall chalk menu is the real painted board */
-  {const [cf,ct,rb,rd,bi2,mb,ce,stv,mrb,stl,sdt]=await Promise.all([load('tex/counter_front.jpg'),load('tex/counter_top.jpg'),load('tex/reg_base.jpg'),load('tex/reg_body.jpg'),load('tex/biscuits.jpg'),load('tex/menuboard.jpg'),load('tex/counter_edge.jpg'),load('tex/stove.png'),load('tex/marble.jpg'),load('tex/steel.jpg'),load('tex/stool_dirt.png')]);
+  {const [cf,ct,rb,rd,bi2,mb,ce,stv,sfr,mrb,stl,sdt]=await Promise.all([load('tex/counter_front.jpg'),load('tex/counter_top.jpg'),load('tex/reg_base.jpg'),load('tex/reg_body.jpg'),load('tex/biscuits.jpg'),load('tex/menuboard.jpg'),load('tex/counter_edge.jpg'),load('tex/stove_splash.png'),load('tex/stove_front.jpg'),load('tex/marble.jpg'),load('tex/steel.jpg'),load('tex/stool_dirt.png')]);
    const tx=(i,rep)=>{const t=new THREE.Texture(i);t.needsUpdate=true;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t};
    if(cf&&ct){const front=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.0*.99),new THREE.MeshLambertMaterial({map:tx(cf)}));front.rotation.y=-Math.PI/2;front.position.set(3.697,.5,.5);scene.add(front);
     const top=new THREE.Mesh(new THREE.PlaneGeometry(1.06,3.06),new THREE.MeshLambertMaterial({map:tx(ct,1)}));top.rotation.x=-Math.PI/2;top.position.set(4.2,1.052,.5);scene.add(top);
@@ -218,7 +218,25 @@ try{
     scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry'&&Math.abs(o.position.x-4.2)<.01&&Math.abs(o.position.y-1.19)<.01&&Math.abs(o.position.z-1.3)<.01)o.visible=false;
       if(o.isMesh&&o.geometry.type==='BoxGeometry'&&Math.abs(o.position.x-4.2)<.01&&Math.abs(o.position.y-1.02)<.01&&Math.abs(o.geometry.parameters.depth-3.04)<.01&&!Array.isArray(o.material)){o.material=o.material.clone();if(ce){o.material.map=tx(ce);o.material.color.set(0xb8a898)}else o.material.color.set(0x4f3822);o.material.needsUpdate=true}});n.props=1}
    /* kitchen stove (tiled splashback, wok, ladles) on the cooker cabinet; marble table tops; scuffed dirt on the stool seats */
-   if(stv){const W=1.2,H=W*stv.height/stv.width,t=tx(stv);t.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.4}));sp.position.set(3.2,.9+H/2,-8.62);scene.add(sp);
+   if(stv&&sfr){const SX=3.2,Y0=.9,tmx=i=>{const t=tx(i);return t},
+     steel=new THREE.MeshLambertMaterial({color:0x8a8a88}),dk=new THREE.MeshLambertMaterial({color:0x222020}),
+     frontM=new THREE.MeshLambertMaterial({map:tmx(sfr)}),
+     body=new THREE.Mesh(new THREE.BoxGeometry(.5,.152,1.2),[steel,steel,steel,steel,steel,steel]);
+    body.rotation.y=Math.PI/2;body.position.set(SX,Y0+.076,-8.66);scene.add(body);
+    const fr=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.152),frontM);fr.position.set(SX,Y0+.076,-8.66+.251);scene.add(fr);
+    const top=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.5),new THREE.MeshLambertMaterial({map:(()=>{const t=tx(stl,1);t.repeat.set(2,2);return t})(),color:0x909090}));top.rotation.x=-Math.PI/2;top.position.set(SX,Y0+.153,-8.66);scene.add(top);
+    const TY=Y0+.155,SZ=-8.7;
+    /* splashback: flat on the wall behind the cooker, with rack and ladles */
+    const SW=1.063,SH=SW*stv.height/stv.width,sp=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),new THREE.MeshLambertMaterial({map:tx(stv),transparent:true,alphaTest:.4}));sp.position.set(SX,TY-.01+SH/2,-8.985);scene.add(sp);
+    /* burners */
+    const ring=new THREE.MeshLambertMaterial({color:0x2b2521});
+    const b2=new THREE.Mesh(new THREE.TorusGeometry(.085,.022,6,16),ring);b2.rotation.x=Math.PI/2;b2.position.set(SX+.306,TY+.012,SZ);scene.add(b2);
+    for(let k=0;k<3;k++){const g=new THREE.Mesh(new THREE.BoxGeometry(.24,.014,.014),ring);g.rotation.y=k*Math.PI/3;g.position.set(SX+.306,TY+.05,SZ);scene.add(g)}
+    const b1=new THREE.Mesh(new THREE.CircleGeometry(.13,18),dk);b1.rotation.x=-Math.PI/2;b1.position.set(SX-.317,TY+.002,SZ);scene.add(b1);
+    /* wok */
+    const wk=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.06,.004],[.13,.03],[.2,.078],[.235,.115],[.243,.12],[.236,.122],[.2,.085],[.13,.04],[.05,.012],[0,.01]].map(p=>new THREE.Vector2(p[0],p[1])),24),new THREE.MeshPhongMaterial({color:0x1b1918,shininess:35,side:THREE.DoubleSide}));
+    wk.position.set(SX-.317,TY+.045,SZ);scene.add(wk);
+    for(const sd of[-1,1]){const h=new THREE.Mesh(new THREE.TorusGeometry(.035,.008,6,10,Math.PI),new THREE.MeshPhongMaterial({color:0x1b1918}));h.rotation.set(0,sd>0?0:Math.PI,0);h.position.set(SX-.317+sd*.245,TY+.045+.115,SZ);scene.add(h)}
     scene.traverse(o=>{if(!o.isMesh)return;const p=o.position;
      if(Math.abs(p.y-.92)<.02&&Math.abs(p.z+8.65)<.02&&(Math.abs(p.x-2.9)<.02||Math.abs(p.x-3.5)<.02))o.visible=false;
      if(Math.abs(p.x-2.9)<.2&&p.y>.9&&p.y<1.3&&Math.abs(p.z+8.65)<.3&&o.geometry.type!=='BoxGeometry')o.visible=false;

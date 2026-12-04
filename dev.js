@@ -103,7 +103,7 @@ window.__lo={rnd:ZS.renderer,chapter,G,day5:()=>G.day5&&G.day5(),day4:()=>G.day4
  ce.rotation.x=Math.PI/2;ce.position.set(0,3.0,0);ceil.visible=false;ce.userData.noSoot=1;ce.name='ceiling';scene.add(ce);
  const rm=new THREE.MeshLambertMaterial({color:0x6b6553,flatShading:true}),rl=[];
  const rb=(w,h,d,px,py,pz)=>{const b=new THREE.BoxGeometry(w,h,d);b.translate(px,py,pz);rl.push(b)};
- rb(10,.1,.1,0,2.95,3.95);rb(10,.1,.1,0,2.95,-3.95);rb(.1,.1,8,-4.95,2.95,0);rb(.1,.1,8,4.95,2.95,0);
+ rb(9.94,.1,.1,0,2.95,3.91);rb(9.94,.1,.1,0,2.95,-3.91);rb(.1,.1,7.94,-4.91,2.95,0);rb(.1,.1,7.94,4.91,2.95,0);
  const pos=[],nor=[],idx=[];let o=0;rl.forEach(b=>{const p=b.attributes.position,n=b.attributes.normal;for(let i=0;i<p.count;i++){pos.push(p.getX(i),p.getY(i),p.getZ(i));nor.push(n.getX(i),n.getY(i),n.getZ(i))}b.index.array.forEach(i=>idx.push(i+o));o+=p.count});
  const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));mg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));mg.setIndex(idx);
  const rail=new THREE.Mesh(mg,rm);rail.userData.noSoot=1;rail.name='ceilrail';scene.add(rail)}
