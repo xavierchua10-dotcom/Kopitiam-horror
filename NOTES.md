@@ -421,3 +421,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 249 (202611301340): real Gemini bloody handprints + 救命 pictures used for Day 4 red-shop wall decals (other phrases stay drawn text) and for the Day 3 bathroom overflow (handprint on mirror, 救命 on east wall); images preloaded, vector fallback kept.
 - Build 250 (202611301350): Gemini counter (front/top wood, register + biscuit jar cut-outs) and real painted drinks-menu board on back wall (tex.js).
 - Build 251 (202611301400): register + biscuit jar rebuilt as real 3D pieces (was flat cut-out); counter top edge uses wood texture.
+- Build 252 (202611301410): Gemini kitchen stove (tiled splashback + wok) on cooker cabinet with steel front, marble table tops, scuffed dirt on stool seats; removed the two yellow talismans beside the altar and the white price-list notice on the west wall.

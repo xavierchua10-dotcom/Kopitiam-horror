@@ -13,7 +13,7 @@ const mats=[],mk=(t,o)=>{const m=new T.MeshBasicMaterial(Object.assign({map:t,tr
 const grp=new T.Group();grp.visible=false;S.add(grp);
 const add=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotation.y=ry||0;grp.add(m);return m};
 const tm=mk(tal),gm=geo=>geo;
-for(const [x,y,z,ry] of[[-4.2,2.0,-3.97,0],[-3.9,2.05,-3.97,0],[4.4,1.9,-3.97,0],[-4.97,1.9,.5,Math.PI/2],[-4.97,2.0,1.2,Math.PI/2],[4.97,2.0,-1.0,-Math.PI/2],[4.97,1.9,-.3,-Math.PI/2]])add(new T.Mesh(new T.PlaneGeometry(.13,.33),tm),x,y,z,ry);
+for(const [x,y,z,ry] of[[4.4,1.9,-3.97,0],[-4.97,1.9,.5,Math.PI/2],[-4.97,2.0,1.2,Math.PI/2],[4.97,2.0,-1.0,-Math.PI/2],[4.97,1.9,-.3,-Math.PI/2]])add(new T.Mesh(new T.PlaneGeometry(.13,.33),tm),x,y,z,ry);
 const wm=mk(web,{opacity:.8});
 for(const [x,y,z,ry,s] of[[-4.97,2.35,-3.97,0,.9],[4.97,2.35,-3.97,-Math.PI/2,.9],[-4.97,2.4,3.97,Math.PI/2,.8],[4.97,2.4,3.97,Math.PI,.8],[-2.5,2.4,-3.97,0,.6]]){const g=new T.PlaneGeometry(.6*s,.6*s);g.translate(.3*s,-.3*s,0);add(new T.Mesh(g,wm),x,y+.6*s,z,ry)}
 const jm=mk(joss),jg=new T.PlaneGeometry(.1,.12);let s=7;const rr=()=>(s=(s*16807)%2147483647)/2147483647;
