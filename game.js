@@ -1,6 +1,6 @@
 /* KOPITIAM HORROR: loader. The game lives in the parts listed below (one topic each).
    Every part adds to one shared object, so they must be installed in this order. */
-const V=new URL(import.meta.url).search,BUILD='202612041905';
+const V=new URL(import.meta.url).search,BUILD='202612041915';
 const PARTS=['core','shop','people','world','fx','story','cine','day1','controls','bridge','look','tex','start','dev'];
 const S={BUILD};
 const mods=await Promise.all(PARTS.map(n=>import('./'+n+'.js'+V)));
