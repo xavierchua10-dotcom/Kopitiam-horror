@@ -198,14 +198,25 @@ try{
      o.children.forEach(c=>{if(!c.geometry)return;if(c.geometry.type==='PlaneGeometry'){c.geometry=new THREE.PlaneGeometry(.33,.41);const nm=new THREE.MeshLambertMaterial({map:mT,flatShading:true});c.material=nm}else if(c.geometry.type==='BoxGeometry')c.geometry=new THREE.BoxGeometry(.38,.46,.04)});n.fam=1})}
 
   /* counter + menu board: Gemini pictures. Counter front/top wood, register and biscuit jar as cut-outs; the back-wall chalk menu is the real painted board */
-  {const [cf,ct,cp,mb]=await Promise.all([load('tex/counter_front.jpg'),load('tex/counter_top.jpg'),load('tex/counter_props.png'),load('tex/menuboard.jpg')]);
+  {const [cf,ct,rb,rd,bi2,mb,ce]=await Promise.all([load('tex/counter_front.jpg'),load('tex/counter_top.jpg'),load('tex/reg_base.jpg'),load('tex/reg_body.jpg'),load('tex/biscuits.jpg'),load('tex/menuboard.jpg'),load('tex/counter_edge.jpg')]);
    const tx=(i,rep)=>{const t=new THREE.Texture(i);t.needsUpdate=true;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t};
    if(cf&&ct){const front=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.0*.99),new THREE.MeshLambertMaterial({map:tx(cf)}));front.rotation.y=-Math.PI/2;front.position.set(3.697,.5,.5);scene.add(front);
     const top=new THREE.Mesh(new THREE.PlaneGeometry(1.06,3.06),new THREE.MeshLambertMaterial({map:tx(ct,1)}));top.rotation.x=-Math.PI/2;top.position.set(4.2,1.052,.5);scene.add(top);
     scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry'&&Math.abs(o.position.x-4.2)<.01&&Math.abs(o.position.z-.5)<.01&&Math.abs(o.geometry.parameters.depth-3)<.01&&Math.abs(o.geometry.parameters.height-1)<.01&&!Array.isArray(o.material)){o.material=o.material.clone();o.material.color.set(0x5a3f28)}});n.counter=1}
-   if(cp){const H=.52,W=H*cp.width/cp.height,pm=new THREE.MeshLambertMaterial({map:tx(cp),transparent:true,alphaTest:.3,side:THREE.DoubleSide});
-    for(const ry of[-Math.PI/2,0]){const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),pm);m.rotation.y=ry;m.position.set(4.0,1.052+H/2,1.1);scene.add(m)}
-    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry'&&Math.abs(o.position.x-4.2)<.01&&Math.abs(o.position.y-1.19)<.01&&Math.abs(o.position.z-1.3)<.01)o.visible=false});n.props=1}
+   if(rb&&rd&&bi2){const X=4.05,Y=1.05,ZC=1.15,mt=c=>new THREE.MeshLambertMaterial({color:c}),dark=mt(0x26262a),tm=i=>new THREE.MeshLambertMaterial({map:tx(i)});
+    const bx=(w,h,d,mats,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),mats);m.position.set(x,y,z);scene.add(m);return m};
+    /* box faces: +x,-x,+y,-y,+z,-z ; the picture goes on -x (toward the shop) */
+    const fb=tm(rb),fd=tm(rd);
+    bx(.54,.15,.38,[dark,fb,dark,dark,dark,dark],X,Y+.075,ZC);
+    bx(.35,.31,.3,[dark,fd,dark,dark,dark,dark],X+.02,Y+.15+.155,ZC);
+    const dr=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.08,14),new THREE.MeshPhongMaterial({color:0x6c6a62,shininess:30}));dr.rotation.x=Math.PI/2;dr.position.set(X-.02,Y+.15+.16,ZC-.215);scene.add(dr);
+    const pr=new THREE.Mesh(new THREE.BoxGeometry(.03,.07,.06),mt(0xe8e2d0));pr.position.set(X+.12,Y+.15+.34,ZC);scene.add(pr);
+    const jz=ZC+.43,jt=new THREE.Texture(bi2);jt.needsUpdate=true;jt.colorSpace=THREE.SRGBColorSpace;jt.wrapS=THREE.RepeatWrapping;
+    const bis=new THREE.Mesh(new THREE.CylinderGeometry(.112,.112,.2,16),new THREE.MeshLambertMaterial({map:jt,color:0xffffff,emissive:0x3a2a18}));bis.position.set(X,Y+.1,jz);scene.add(bis);
+    const gl=new THREE.Mesh(new THREE.CylinderGeometry(.125,.125,.3,16),new THREE.MeshLambertMaterial({color:0xcfe0e0,transparent:true,opacity:.12,depthWrite:false}));gl.position.set(X,Y+.15,jz);scene.add(gl);
+    const lid=new THREE.Mesh(new THREE.CylinderGeometry(.115,.13,.07,16),new THREE.MeshPhongMaterial({color:0x9a9a96,shininess:40}));lid.position.set(X,Y+.335,jz);scene.add(lid);
+    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry'&&Math.abs(o.position.x-4.2)<.01&&Math.abs(o.position.y-1.19)<.01&&Math.abs(o.position.z-1.3)<.01)o.visible=false;
+      if(o.isMesh&&o.geometry.type==='BoxGeometry'&&Math.abs(o.position.x-4.2)<.01&&Math.abs(o.position.y-1.02)<.01&&Math.abs(o.geometry.parameters.depth-3.04)<.01&&!Array.isArray(o.material)){o.material=o.material.clone();if(ce){o.material.map=tx(ce);o.material.color.set(0xb8a898)}else o.material.color.set(0x4f3822);o.material.needsUpdate=true}});n.props=1}
    if(mb){const mw=1.2,mh=mw*mb.height/mb.width;scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.x-2)<.05&&Math.abs(o.position.z+3.97)<.05&&Math.abs(o.geometry.parameters.width-.9)<.01){
      o.geometry=new THREE.PlaneGeometry(mw,mh);o.material=new THREE.MeshLambertMaterial({map:tx(mb),color:0xe8e8e8});o.position.y=1.85;n.menu2=1}})}}
 }catch(e){console.warn('tex',e)}

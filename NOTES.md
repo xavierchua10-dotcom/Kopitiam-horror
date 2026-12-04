@@ -420,3 +420,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 248 (202611301330): rear-room wall pieces (store room, kitchen doors, back door) now get the wall textures; every wall piece is mapped by its place in the world so pieces over doors/hatches show plaster, not the tile band; kitchen and store room use the clean plaster (hall and bathroom stay dirty). Off with ?notex.
 - Build 249 (202611301340): real Gemini bloody handprints + 救命 pictures used for Day 4 red-shop wall decals (other phrases stay drawn text) and for the Day 3 bathroom overflow (handprint on mirror, 救命 on east wall); images preloaded, vector fallback kept.
 - Build 250 (202611301350): Gemini counter (front/top wood, register + biscuit jar cut-outs) and real painted drinks-menu board on back wall (tex.js).
+- Build 251 (202611301400): register + biscuit jar rebuilt as real 3D pieces (was flat cut-out); counter top edge uses wood texture.
