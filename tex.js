@@ -366,6 +366,11 @@ try{
     (ZS.G||ZS).tick.push(()=>{m.visible=ZS.TIME==='night';if(m.visible){m.position.copy(ZS.camera.position);if(ZS.STARS)ZS.STARS.visible=false;if(ZS.MOON)ZS.MOON.visible=false}});n.sky=1}
    /* the flat pale rectangle painted as the lit upstairs window read as a glowing square sticker: hidden */
    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.geometry.parameters.width-.8)<.01&&Math.abs(o.geometry.parameters.height-.65)<.01&&Math.abs(o.position.z-14.93)<.02)o.visible=false})}
+  /* street limit: you can walk 14 m each way, and the ends of the street fade into thick dark mist so stopping there feels natural */
+  {const fg=scene.fog;if(fg&&fg.isFogExp2){let base=fg.density,last=fg.density;
+    (ZS.G||ZS).tick.push(()=>{const P=ZS.P;if(fg.density!==last)base=fg.density;
+     const e=(P.z>4.2&&P.z<14.8)?Math.min(1,Math.max(0,(Math.abs(P.x)-7)/6)):0,k=e*e*(3-2*e);
+     last=fg.density=base*(1+k*2.4)});n.streetEnd=1}}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
