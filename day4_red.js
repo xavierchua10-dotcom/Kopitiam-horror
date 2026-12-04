@@ -15,19 +15,20 @@ const pace=(x,z,sp_=1.7)=>{const x0=P.x,z0=P.z,L=Math.hypot(x-x0,z-z0);if(L<.9)r
 const RED=new THREE.Group();scene.add(RED);RED.visible=false;const WORDS={};
 let built=false,wrecked=[];
 const setWreck=on=>{for(const w of wrecked){const [o,r,p,wr,wp]=w;if(on){o.rotation.copy(wr);o.position.copy(wp)}else{o.rotation.copy(r);o.position.copy(p)}}};
+const PAL=new Image();PAL.src='tex/blood_palms.png';const JM=new Image();JM.src='tex/blood_jiuming.png';
 function buildRed(){if(built)return;built=true;
   const R1='#4a0806',R2='#7a0d0a',R3='#a8160e';
   const dec=(w,h,px,py,fn,pos,ry,rx=0)=>{const c=document.createElement('canvas');c.width=px;c.height=py;const g=c.getContext('2d');fn(g,px,py);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
     const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));m.position.set(...pos);m.rotation.set(rx,ry,0);RED.add(m);return m};
   const drip=(g,x,y,l,w)=>{g.fillStyle=R1;g.fillRect(x-w/2,y,w,l);g.fillStyle=R2;g.fillRect(x-w/2+1,y,Math.max(1,w-2),l);g.fillStyle=R1;g.beginPath();g.arc(x,y+l,w*.8,0,7);g.fill()};
-  const palm=(g,x,y,sc,rot,smear)=>{g.save();g.translate(x,y);g.rotate(rot);g.scale(sc,sc);
+  const palm=(g,x,y,sc,rot,smear)=>{if(PAL.complete&&PAL.naturalWidth){const i=(Math.random()*4)|0,hh=46*sc,ww=hh*.8;g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=.92;g.drawImage(PAL,i*256,0,256,320,-ww/2,-hh*.55,ww,hh);g.restore();return}g.save();g.translate(x,y);g.rotate(rot);g.scale(sc,sc);
     if(smear){g.fillStyle='rgba(90,10,8,.55)';g.fillRect(-9,0,18,smear)}
     g.fillStyle=R2;g.beginPath();g.ellipse(0,0,10,12,0,0,7);g.fill();
     for(const [fx,fy,fl,fr] of [[-9,-12,16,-.35],[-4,-16,19,-.1],[2,-17,19,.05],[8,-14,17,.25]]){g.save();g.translate(fx,fy);g.rotate(fr);g.fillStyle=R2;g.fillRect(-2.2,-fl,4.4,fl);g.beginPath();g.arc(0,-fl,2.2,0,7);g.fill();g.restore()}
     g.save();g.translate(-10,4);g.rotate(-1.1);g.fillRect(-2.4,-12,4.8,12);g.beginPath();g.arc(0,-12,2.4,0,7);g.fill();g.restore();
     g.fillStyle=R3;g.globalAlpha=.55;g.beginPath();g.ellipse(2,2,5,6,0,0,7);g.fill();g.globalAlpha=1;
     g.fillStyle=R1;for(let i=0;i<3;i++)drip(g,-8+i*8,10,6+Math.random()*10,2.2);g.restore()};
-  const cjk=(g,txt,x,y,size)=>{g.save();g.font=`900 ${size}px "Noto Serif CJK SC","Noto Sans CJK SC","Microsoft YaHei","PingFang SC",serif`;g.textAlign='center';g.textBaseline='middle';
+  const cjk=(g,txt,x,y,size)=>{if(txt==='救命'&&JM.complete&&JM.naturalWidth){const w=size*2.4,h=w*JM.naturalHeight/JM.naturalWidth;g.save();g.globalAlpha=.95;g.drawImage(JM,x-w/2,y-h*.4,w,h);g.restore();return}g.save();g.font=`900 ${size}px "Noto Serif CJK SC","Noto Sans CJK SC","Microsoft YaHei","PingFang SC",serif`;g.textAlign='center';g.textBaseline='middle';
     g.shadowColor=R1;g.shadowBlur=6;g.fillStyle=R1;g.fillText(txt,x+2,y+2);g.shadowBlur=0;g.fillStyle=R2;g.fillText(txt,x,y);g.strokeStyle=R3;g.lineWidth=2;g.globalAlpha=.55;g.strokeText(txt,x-1,y-1);g.globalAlpha=1;
     const w=g.measureText(txt).width;for(let i=0;i<Math.max(3,txt.length*2);i++)drip(g,x-w/2+Math.random()*w,y+size*.25+Math.random()*size*.2,20+Math.random()*60,3+Math.random()*3);g.restore()};
   const palms=n=>(g,px,py)=>{for(let i=0;i<n;i++)palm(g,Math.random()*px*.9+px*.05,Math.random()*py*.8+py*.15,1.2+Math.random()*1.3,(Math.random()-.5)*1.1,Math.random()<.4?10+Math.random()*30:0)};
