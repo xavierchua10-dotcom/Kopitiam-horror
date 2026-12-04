@@ -408,3 +408,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 236 (202611301130): kitchen is 2 m deeper (7.5 x 5 m) — back wall, counters, stove, shelf, chore spots, cutscene cameras, decals, collision and NPC zone all moved back by 2 m; shop, store room, bathroom, alley unchanged.
 - Build 237 (202611301140): real kopitiam furniture — round marble-top tables on iron pedestals, moulded red stools; same spots, same stool objects, collision slightly smaller.
 - Build 238 (202611301150): stools redrawn as round red-seat stools on four splayed legs with a ring.
+- Build 239 (202611301200): kitchen objects — kopi machine, steel sink with tap, cups on saucers, glasses, kettle, jars, plates (replaces two grey blocks).

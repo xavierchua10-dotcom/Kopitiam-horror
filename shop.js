@@ -56,7 +56,32 @@ const steel=M(0x9aa0a6),dsteel=M(0x6b7075);
 /* kitchen: x -2.5..5, z -7..-4 */
 flo(-2.5,5,-9,-4,'#8a928c','#6d7570');wall(7.5,3,1.25,1.5,-9,0);wall(3,3,-2.5,1.5,-5.5,Math.PI/2);wall(3,3,5,1.5,-5.5,-Math.PI/2);wall(2,3,-2.49,1.5,-8,Math.PI/2);wall(2,3,4.98,1.5,-8,-Math.PI/2);
 box(4.4,.9,.6,dsteel,-.2,.45,-8.65);box(4.5,.05,.65,steel,-.2,.92,-8.65);
-{const u=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.55,6),M(0xb9bec4));u.position.set(-1.4,1.22,-8.65);scene.add(u);const k=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.2,6),M(0x7a7f85));k.position.set(.3,1.05,-8.65);scene.add(k)}
+/* kitchen objects: kopi machine, steel sink + tap, cups on saucers, glasses, kettle, jars, plates (shared geometry, few materials) */
+{const T=THREE,V=a=>a.map(p=>new T.Vector2(p[0],p[1])),SM=(o)=>new T.MeshStandardMaterial(o);
+ const steelO=SM({color:0xaab0b6,metalness:.9,roughness:.32}),dsteelO=SM({color:0x6a7076,metalness:.85,roughness:.4}),whiteO=SM({color:0xe9e6dc,roughness:.22}),glassO=SM({color:0xcfe4ea,roughness:.05,transparent:true,opacity:.42,depthWrite:false}),brewO=SM({color:0x2a1608,roughness:.3}),teaO=SM({color:0xb7864a,roughness:.3}),brassO=SM({color:0xb08a4a,metalness:.9,roughness:.35}),darkO=SM({color:0x151618,roughness:.5,metalness:.4});
+ const put=(g,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.userData.noSoot=1;scene.add(o);return o};
+ const Z=-8.65,Y=.945;
+ /* kopi machine (where the old grey block stood, x -1.4) */
+ const MX=-1.4,MZ=Z+.05;put(new T.CylinderGeometry(.16,.16,.3,18),dsteelO,MX,Y+.15,MZ);put(new T.CylinderGeometry(.13,.16,.08,18),steelO,MX,Y+.34,MZ);put(new T.CylinderGeometry(.035,.035,.04,12),brassO,MX,Y+.4,MZ);put(new T.CylinderGeometry(.015,.015,.1,8),brassO,MX,Y+.12,MZ+.17,Math.PI/2);
+ /* sink at x .95 */
+ const SX=.95;put(new T.BoxGeometry(.9,.03,.55),steelO,SX,Y,Z);put(new T.BoxGeometry(.7,.02,.4),darkO,SX,Y+.02,Z);
+ for(const [dx,dz,w,d] of [[0,-.2,.74,.04],[0,.2,.74,.04],[-.36,0,.04,.4],[.36,0,.04,.4]])put(new T.BoxGeometry(w,.05,d),steelO,SX+dx,Y+.03,Z+dz);
+ put(new T.CylinderGeometry(.05,.05,.01,16),dsteelO,SX,Y+.031,Z);
+ for(let i=0;i<7;i++)put(new T.BoxGeometry(.4,.008,.014),steelO,SX-.5,Y+.02,Z-.2+i*.065);
+ put(new T.CylinderGeometry(.035,.045,.07,14),steelO,SX,Y+.06,Z-.22);put(new T.CylinderGeometry(.016,.016,.34,10),steelO,SX,Y+.26,Z-.22);
+ put(new T.TorusGeometry(.12,.016,8,18,Math.PI),steelO,SX,Y+.43,Z-.1,0,Math.PI/2,0);put(new T.CylinderGeometry(.02,.016,.06,10),steelO,SX,Y+.36,Z+.02);
+ for(const dx of[-.16,.16]){put(new T.CylinderGeometry(.018,.018,.05,8),brassO,SX+dx,Y+.06,Z-.22);put(new T.CylinderGeometry(.035,.035,.025,10),brassO,SX+dx,Y+.1,Z-.22)}
+ /* cups, saucers, glasses */
+ const cupG=new T.LatheGeometry(V([[0,0],[.035,0],[.04,.01],[.05,.045],[.055,.07],[.056,.075],[.05,.075],[.048,.07],[.04,.02],[0,.012]]),16),saucG=new T.LatheGeometry(V([[0,0],[.06,0],[.08,.012],[.085,.016],[.08,.014],[.058,.006],[0,.006]]),16),handG=new T.TorusGeometry(.02,.006,6,10,Math.PI);
+ for(const [x,z] of [[-.55,.0],[-.15,.04]]){put(saucG,whiteO,x,Y,Z+z);put(cupG,whiteO,x,Y+.012,Z+z);put(new T.CylinderGeometry(.047,.047,.004,16),brewO,x,Y+.072,Z+z);put(handG,whiteO,x+.06,Y+.045,Z+z,0,0,-Math.PI/2)}
+ const glG=new T.LatheGeometry(V([[0,0],[.028,0],[.032,.005],[.04,.11],[.041,.12],[.038,.12],[.03,.012],[0,.01]]),14);
+ put(glG,glassO,-.35,Y,Z+.12);put(new T.CylinderGeometry(.034,.03,.07,12),teaO,-.35,Y+.04,Z+.12);put(glG,glassO,-.28,Y,Z-.1);
+ /* kettle on the stove, jars on the shelf, plates by the sink */
+ put(new T.LatheGeometry(V([[0,0],[.12,0],[.14,.03],[.15,.1],[.12,.17],[.05,.2],[.03,.23],[0,.235]]),16),steelO,2.9,.935,Z);put(new T.SphereGeometry(.025,10,8),darkO,2.9,.935+.245,Z);
+ put(new T.CylinderGeometry(.012,.02,.14,8),steelO,3.07,.935+.15,Z,0,0,-1.0);put(new T.TorusGeometry(.09,.012,6,14,Math.PI),darkO,2.9,.935+.16,Z);
+ const jar=new T.LatheGeometry(V([[0,0],[.06,0],[.065,.02],[.065,.16],[.05,.18],[.04,.2],[.04,.22],[0,.22]]),14);
+ for(let i=0;i<3;i++)put(jar,[whiteO,glassO,glassO][i],-1.7+i*.2,1.93,-8.85);
+ for(let i=0;i<7;i++)put(new T.CylinderGeometry(.11,.11,.012,16),whiteO,SX-.8+i*.0,Y+.01+i*.012,Z+.2)}
 box(1.2,.9,.6,M(0x3a3d42),3.2,.45,-8.65);for(const x of[2.9,3.5]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.02,8),M(0x111214));b.position.set(x,.92,-8.65);scene.add(b)}
 box(.9,.9,.6,dsteel,4.5,.45,-8.65);box(.7,.04,.4,M(0x0e1113),4.5,.93,-8.65);box(.04,.3,.04,steel,4.5,1.08,-8.9);
 box(1.4,.06,.7,steel,.8,.9,-5.1);for(const dx of[-.62,.62])for(const dz of[-.28,.28])box(.05,.9,.05,dsteel,.8+dx,.45,-5.1+dz);
