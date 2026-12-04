@@ -433,3 +433,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 261 (202612041905): house ceiling lights are now Malaysian batten tube lights (flat on ceiling, cool-white glow) instead of hanging bulbs (world.js).
 - Build 262 (202612041915): door handle now on the opening edge from both sides (outside face of each door leaf uses a mirrored panel texture) (tex.js).
 - Build 263 (202612041930): house floors — cream ceramic tiles in living room + back hall, dark wood planks in the bedroom (Atuk's room unchanged) (tex.js, tex/floor_tile.jpg, tex/floor_wood.jpg).
+- Build 264 (202612041945): house dressing — slow-turning ceiling fan in living room, shoe rack by front door, bedroom wardrobe, food cover + thermos on dining table (tex.js; rack + wardrobe have collision).

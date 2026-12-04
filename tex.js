@@ -342,6 +342,23 @@ try{
    if(ft&&fw){const mk=i=>{const t=new THREE.Texture(i);t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;return t};
     const fp=(img,x0,x1,z0,z1,rep)=>{const t=mk(img);t.repeat.set((x1-x0)/rep,(z1-z0)/rep);const p=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),new THREE.MeshLambertMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));p.rotation.x=-Math.PI/2;p.position.set((x0+x1)/2,.006,(z0+z1)/2);scene.add(p)};
     fp(ft,3,7.2,15,19.4,.9);fp(ft,3,15,19.4,23,.9);fp(fw,11.2,15,15,19.4,1);n.hfloor=1}}
+  /* house dressing: living-room ceiling fan (turns slowly), shoe rack by the front door, bedroom wardrobe, food cover + thermos on the dining table */
+  {const T=THREE,Lm=c=>new T.MeshLambertMaterial({color:c});
+   const bx=(w,h,d,c,x,y,z,p)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),Lm(c));m.position.set(x,y,z);(p||scene).add(m);return m};
+   const cy=(rt,rb,h,c,x,y,z,p,seg)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg||14),Lm(c));m.position.set(x,y,z);(p||scene).add(m);return m};
+   {const g=new T.Group();g.position.set(5.1,2.97,17.0);scene.add(g);cy(.02,.02,.28,0x777777,0,-.14,0,g,8);cy(.09,.11,.12,0x8a7a62,0,-.34,0,g,14);cy(.05,.05,.05,0xb9b2a2,0,-.43,0,g,10);
+    const r=new T.Group();r.position.y=-.34;g.add(r);for(let i=0;i<3;i++){const h=new T.Group();h.rotation.y=i*Math.PI*2/3;const b=bx(.62,.012,.16,0x6a4a30,.42,0,0,h);b.rotation.z=.07;r.add(h)}
+    (ZS.G||ZS).tick.push(dt=>{r.rotation.y+=Math.min(dt||.016,.1)*2.4})}
+   {const g=new T.Group();g.position.set(4.05,0,15.2);scene.add(g);const W=0x6a4a30;bx(1,.03,.3,W,0,.5,0,g);bx(1,.03,.3,W,0,.27,0,g);bx(1,.03,.3,W,0,.05,0,g);bx(.03,.5,.3,0x5a3c26,-.49,.27,0,g);bx(.03,.5,.3,0x5a3c26,.49,.27,0,g);bx(1,.5,.02,0x4a3220,0,.27,-.14,g);
+    const sl=(x,y,c,r)=>{const m=bx(.1,.025,.26,c,x,y,0,g);m.rotation.y=r||0;bx(.1,.02,.1,c,x,y+.02,-.07,g)};
+    sl(-.3,.545,0x2a5fa8);sl(-.15,.545,0x2a5fa8);sl(.15,.3,0xc0392b);sl(.3,.3,0xc0392b,.15);sl(-.25,.08,0x333333);sl(-.1,.08,0x333333,-.1);sl(.25,.08,0x9a8a60);
+    if(ZS.AABB)ZS.AABB.push([3.5,4.6,15,15.4])}
+   {const g=new T.Group();g.position.set(14.72,0,18.5);scene.add(g);bx(.56,1.9,1.1,0x6b4a30,0,.95,0,g);bx(.02,1.8,.52,0x7a5538,-.285,.95,-.27,g);bx(.02,1.8,.52,0x7a5538,-.285,.95,.27,g);bx(.03,.15,.03,0xc9a24a,-.3,.95,-.04,g);bx(.03,.15,.03,0xc9a24a,-.3,.95,.04,g);bx(.5,.04,1.04,0x573b26,0,1.92,0,g);
+    if(ZS.AABB)ZS.AABB.push([14.4,15,17.9,19.1])}
+   {const y=.8;cy(.2,.2,.015,0xeeeeee,10.8,y+.01,21.3,scene,18);const d=new T.Mesh(new T.SphereGeometry(.24,16,10,0,6.283,0,1.45),new T.MeshLambertMaterial({color:0x3f8f7a,side:T.DoubleSide}));d.position.set(10.8,y+.02,21.3);d.scale.set(1,.8,1);scene.add(d);cy(.02,.02,.04,0xd9b84a,10.8,y+.2,21.3,scene,8);
+    cy(.065,.065,.3,0xd4506a,11.3,y+.15,21.15,scene,14);cy(.05,.06,.06,0x999999,11.3,y+.33,21.15,scene,14);cy(.065,.065,.02,0xf4e4a0,11.3,y+.07,21.15,scene,14);
+    cy(.04,.035,.07,0xffffff,11,y+.035,21.62,scene,10);cy(.04,.035,.07,0xffffff,11.12,y+.035,21.62,scene,10)}
+   n.hdress=1}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
