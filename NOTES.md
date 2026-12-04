@@ -442,3 +442,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 269 (202612042110): removed the white eye-shine dots from all people (people.js).
 - Build 270 (202612042215): indoor distance darkness (shop, kitchen, house): fog goes near-black so far corners sink into the dark and brighten as you walk toward them, plus a faint warm glow around the player. Streets unchanged. Off during Day 4/5 scripted fog. ?nodark turns it off (tex.js).
 - Build 271 (202612042240): indoor darkness made even everywhere inside (no light change near walls or at the shop/kitchen doorway); stronger, wider glow around the player.
+- Build 272 (202612042300): lighter indoor darkness; removed the extra light that followed the player (suspected cause of fps drop to ~13 in the shop).

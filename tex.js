@@ -368,18 +368,17 @@ try{
    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.geometry.parameters.width-.8)<.01&&Math.abs(o.geometry.parameters.height-.65)<.01&&Math.abs(o.position.z-14.93)<.02)o.visible=false})}
   /* street limit: you can walk 14 m each way, and the ends of the street fade into thick dark mist so stopping there feels natural.
      Indoors (shop, kitchen, house) the same fog goes near-black, so the far corners sink into the dark and light up again as you walk toward them;
-     a faint warm glow around the player lights what is right next to you. ?nodark turns the indoor part off. */
+     ?nodark turns the indoor part off. */
   {const fg=scene.fog;if(fg&&fg.isFogExp2){let base=fg.density,last=fg.density;const nd=/[?&]nodark/.test(location.search);
     const TH=THREE,BOX=[[-6.2,6.2,-6.6,5.2],[-3.7,6.2,-10.2,-1.4],[1.8,16.2,13.8,24.2]],ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
-    const glow=new TH.PointLight(0xffd6a6,0,7.5,1.5);if(ZS.camera){glow.position.set(0,.1,0);ZS.camera.add(glow)}
-    const gc=new TH.Color(),bk=new TH.Color(0x050505);let lastC=-1,ind=0;
+        const gc=new TH.Color(),bk=new TH.Color(0x050505);let lastC=-1,ind=0;
     (ZS.G||ZS).tick.push(dt=>{const P=ZS.P;if(fg.density!==last)base=fg.density;
      const e=(P.z>4.2&&P.z<14.8)?Math.min(1,Math.max(0,(Math.abs(P.x)-7)/6)):0,k=e*e*(3-2*e);
      let t=0;if(!nd&&!/^d[45]_/.test(ZS.state||'')){for(const [x0,x1,z0,z1] of BOX){const d=Math.min(P.x-x0,x1-P.x,P.z-z0,z1-P.z);t=Math.max(t,ss(0,.9,d))}}
-     ind+=(t-ind)*Math.min(1,(dt||.016)*4);const M=base>.02?2.8:2;
+     ind+=(t-ind)*Math.min(1,(dt||.016)*4);const M=base>.02?2.1:1.6;
      last=fg.density=base*(1+k*2.4+ind*(M-1));
-     const c=fg.color.getHex();if(c!==lastC){gc.setHex(c)}fg.color.copy(gc).lerp(bk,ind*.7);lastC=fg.color.getHex();
-     glow.intensity=ind*(base>.02?.9:.3);ZS.dkInd=ind});n.streetEnd=1;n.dark=1}}
+     const c=fg.color.getHex();if(c!==lastC){gc.setHex(c)}fg.color.copy(gc).lerp(bk,ind*.5);lastC=fg.color.getHex();
+     ZS.dkInd=ind});n.streetEnd=1;n.dark=1}}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
