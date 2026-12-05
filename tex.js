@@ -401,6 +401,57 @@ try{
    const seam=new TH.Mesh(new TH.BoxGeometry(.8,.012,.02),dark);seam.position.set(4.5,1.18,-8.31);grp.add(seam);
    const hm=new TH.MeshLambertMaterial({color:0x8a8e92});for(const y of [1.28,.86]){const h=new TH.Mesh(new TH.BoxGeometry(.018,.34,.03),hm);h.position.set(4.17,y,-8.29);grp.add(h)}
    const fk=new TH.Mesh(new TH.BoxGeometry(.86,.06,.02),dark);fk.position.set(4.5,.03,-8.31);grp.add(fk);n.kfurn=1}
+
+  /* FAR_SHOPLOTS (Build 275): the shoplots across the road get a real shape: a front wall with arched/square windows set back into it, pillars, floor bands, a cornice, a balcony that sticks out and a framed roller shutter.
+     Surfaces are pieces of four photographed Ipoh shophouses. Each building is merged into 5 meshes (phone fps). Off with ?nofz. */
+  if(!/[?&]nofz\b/.test(location.search)){
+   const NM=['sh0','sh1','sh2','sh3','cor0','cor1','cor2','cor3','bal0','bal2','bal3','roller'];
+   const FI=await Promise.all(NM.map(k=>load('tex/fz_'+k.replace(/^(sh|cor|bal)(\d)$/,'$1$2')+'.jpg')));const IM={};NM.forEach((k,i)=>IM[k]=FI[i]);
+   const tx=(img,mir)=>{if(!img)return null;const t=new THREE.Texture(img);t.needsUpdate=true;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;if(mir)t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;return t};
+   const PLT=tx(wo,true);
+   const TYPES=[{arch:1,tint:0xb7d0b0,sh:'sh0',cor:'cor0',bal:'bal0',body:'#b7c4ad'},{arch:0,tint:0xf0e8d4,sh:'sh1',cor:'cor1',bal:null,body:'#d8cfb8'},{arch:0,tint:0xaebfdc,sh:'sh2',cor:'cor2',bal:'bal2',body:'#b4bccb'},{arch:1,tint:0xe8c878,sh:'sh3',cor:'cor3',bal:'bal3',body:'#d0bb80'}];
+   const LM=(o)=>new THREE.MeshLambertMaterial(Object.assign({flatShading:true},o));
+   TYPES.forEach(T=>{T.mPL=LM({map:PLT,color:T.tint});T.mCOR=LM({map:tx(IM[T.cor])});T.mSH=LM({map:tx(IM[T.sh])});T.mBAL=T.bal?LM({map:tx(IM[T.bal])}):null});
+   const mDK=LM({color:0x1c1b1a}),mRL=LM({map:tx(IM.roller,true)});
+   const bx=(w,h,d,x,y,z,u)=>{const g=new THREE.BoxGeometry(w,h,d);if(u){const uv=g.attributes.uv,f=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let i=0;i<24;i++){const k=Math.floor(i/4);uv.setXY(i,uv.getX(i)*f[k][0]/u,.5+uv.getY(i)*f[k][1]/u*.5)}}g.translate(x,y,z);return g};
+   const merge=list=>{if(!list.length)return null;const gs=list.map(g=>g.index?g.toNonIndexed():g);let c=0;for(const g of gs)c+=g.attributes.position.count;
+     const P=new Float32Array(c*3),N=new Float32Array(c*3),U=new Float32Array(c*2);let o=0;for(const g of gs){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count}
+     const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.BufferAttribute(P,3));m.setAttribute('normal',new THREE.BufferAttribute(N,3));m.setAttribute('uv',new THREE.BufferAttribute(U,2));return m};
+   const bodies=[];scene.traverse(o=>{if(o.isMesh&&o.userData.fc&&o.geometry.type==='BoxGeometry'&&Math.abs(o.position.z-19)<.1&&o.geometry.parameters.depth>7&&o.material&&o.material.map)bodies.push(o)});
+   bodies.sort((a,b)=>a.position.x-b.position.x);
+   const shutters=[];scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.z-14.97)<.02&&Math.abs(o.position.y-1.15)<.05&&Math.abs(o.geometry.parameters.height-2.3)<.05)shutters.push(o)});
+   const Z0=14.7,G0=2.9;
+   bodies.forEach((o,k)=>{
+    const T=TYPES[[2,0,3,1][k%4]],w=o.geometry.parameters.width*o.scale.x,h=o.geometry.parameters.height,cx=o.position.x;
+    /* plain wall colour under the new front (sides and gaps stay quiet) */
+    {const cv=document.createElement('canvas');cv.width=cv.height=8;const g=cv.getContext('2d');g.fillStyle=T.body;g.fillRect(0,0,8,8);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;o.material.map=t;o.material.needsUpdate=true}
+    const nf=Math.max(1,Math.round((h-G0)/2.3)),fh=(h-G0)/nf,nb=Math.max(2,Math.round(w/2.3)),bw=w/nb,ww=Math.min(1,bw*.46),wh=Math.min(1.75,fh-.95);
+    const PL=[],COR=[],SHl=[],DK=[],BAL=[];
+    /* front wall with window holes */
+    const sh=new THREE.Shape();sh.moveTo(-w/2,G0);sh.lineTo(w/2,G0);sh.lineTo(w/2,h);sh.lineTo(-w/2,h);sh.lineTo(-w/2,G0);
+    const wins=[];for(let f=0;f<nf;f++)for(let i=0;i<nb;i++){const x=-w/2+bw*(i+.5),yb=G0+fh*f+.65;wins.push([x,yb]);
+      const p=new THREE.Path(),hw=ww/2;if(T.arch){const hr=wh-hw;p.moveTo(x-hw,yb);p.lineTo(x+hw,yb);p.lineTo(x+hw,yb+hr);p.absarc(x,yb+hr,hw,0,Math.PI,false);p.lineTo(x-hw,yb)}else{p.moveTo(x-hw,yb);p.lineTo(x+hw,yb);p.lineTo(x+hw,yb+wh);p.lineTo(x-hw,yb+wh);p.lineTo(x-hw,yb)}
+      sh.holes.push(p)}
+    const eg=new THREE.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:false});{const uv=eg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/4.5,.5+uv.getY(i)/9)}eg.translate(cx,0,Z0);PL.push(eg);
+    /* pilasters, ground pillars, beam, floor bands, sills */
+    for(let i=0;i<=nb;i++)PL.push(bx(.5,h-G0,.3,cx-w/2+.25+(w-.5)*i/nb,G0+(h-G0)/2,Z0,4.5));
+    const sf=w*.35+.25;for(const x of[-(w/2-.25),w/2-.25,-sf,sf])if(Math.abs(x)<w/2-.2)PL.push(bx(.5,G0,.5,cx+x,G0/2,Z0+.05,4.5));
+    PL.push(bx(w,.6,.6,cx,2.6,Z0+.05,4.5));
+    for(let f=1;f<nf;f++)PL.push(bx(w+.4,.16,.4,cx,G0+fh*f,Z0-.05,4.5));
+    for(const [x,yb] of wins){PL.push(bx(ww+.35,.12,.35,cx+x,yb-.06,Z0-.08,4.5));
+      SHl.push(bx(ww-.04,wh-.04,.06,cx+x,yb+wh/2,Z0+.18));DK.push(bx(ww+.12,wh+.12,.02,cx+x,yb+wh/2,Z0+.295))}
+    /* balcony on the first upper floor */
+    if(T.bal&&nb>=2){const bw2=Math.min(bw*2-.3,w-1.3);PL.push(bx(bw2,.16,.8,cx,G0+.55,Z0-.4,4.5));for(const x of[-.4,0,.4])PL.push(bx(.28,.3,.55,cx+x*bw2,G0+.32,Z0-.28,4.5));
+      PL.push(bx(bw2,.08,.12,cx,G0+1.55,Z0-.75,4.5));for(const x of[-1,1])PL.push(bx(.1,1.0,.12,cx+x*(bw2/2-.05),G0+1.08,Z0-.75,4.5));
+      BAL.push(bx(bw2-.1,.95,.1,cx,G0+1.08,Z0-.75))}
+    /* cornice, parapet, stepped top */
+    COR.push(bx(w+.7,.38,.8,cx,h+.12,Z0-.25),bx(w+.7,.5,.18,cx,h+.56,Z0-.45));if(w>6)COR.push(bx(w*.35,.5,.18,cx,h+1.05,Z0-.45),bx(w*.15,.35,.18,cx,h+1.47,Z0-.45));
+    const add=(list,mat)=>{const g=merge(list);if(!g)return;const m=new THREE.Mesh(g,mat);m.userData.fz=1;scene.add(m)};
+    add(PL,T.mPL);add(COR,T.mCOR);add(SHl,T.mSH);add(DK,mDK);if(T.mBAL)add(BAL,T.mBAL);
+    /* roller shutter: the old flat brick-look panel gets a ribbed steel picture */
+    for(const s of shutters)if(Math.abs(s.position.x-cx)<.2){const m=mRL.clone();m.map=mRL.map.clone();m.map.needsUpdate=true;m.map.repeat.set(s.geometry.parameters.width/3,2.3/1.1);s.material=m}
+   });
+   n.fz=bodies.length}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
