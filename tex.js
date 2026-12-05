@@ -477,6 +477,23 @@ try{
    x.putImageData(id,0,0);
    const t=new TH.CanvasTexture(c);t.colorSpace=TH.SRGBColorSpace;t.wrapS=TH.RepeatWrapping;t.anisotropy=aniso;
    if(ZS.SKYT){ZS.SKYT.dusk=t;if(ZS.TIME==='dusk'&&ZS.DOME){ZS.DOME.material.map=t;ZS.DOME.material.needsUpdate=true}n.duskSky=1}}catch(e){console.warn('dusk sky',e)}
+  /* grey overcast day sky (replaces the bright blue sky with the flat white circle); fog/ambient colours are in fx.js SKY.day */
+  try{const TH=THREE;let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+   const W=1024,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6f777b');g.addColorStop(.35,'#929a9c');g.addColorStop(.5,'#b5b8b3');g.addColorStop(.52,'#a8aba6');g.addColorStop(1,'#6a6d6a');x.fillStyle=g;x.fillRect(0,0,W,H);
+   const N=64,gr=[];for(let i=0;i<N*N;i++)gr.push(R());
+   const vn=(px,py)=>{const ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy,a=(ix%N+N)%N,b=((ix+1)%N+N)%N,c0=(iy%N+N)%N,d=((iy+1)%N+N)%N;const sm=t=>t*t*(3-2*t),u=sm(fx),v=sm(fy);const p=gr[c0*N+a],q=gr[c0*N+b],r=gr[d*N+a],w=gr[d*N+b];return p+(q-p)*u+(r-p)*v+(p-q-r+w)*u*v};
+   const fbm=(px,py)=>{let a=.5,f=1,t=0;for(let o=0;o<5;o++){t+=a*vn(px*f,py*f);f*=2.1;a*=.5}return t};
+   const id=x.getImageData(0,0,W,H),dd=id.data;
+   for(let j=0;j<256;j++){for(let i=0;i<W;i++){const nn=fbm(i/W*6,j/256*2.5+5),k=(j*W+i)*4,m=(nn-.5)*70;dd[k]+=m;dd[k+1]+=m;dd[k+2]+=m}}
+   x.putImageData(id,0,0);const t=new TH.CanvasTexture(c);t.colorSpace=TH.SRGBColorSpace;t.wrapS=TH.RepeatWrapping;t.anisotropy=aniso;
+   if(ZS.SKYT){ZS.SKYT.day=t;if(ZS.TIME==='day'&&ZS.DOME){ZS.DOME.material.map=t;ZS.DOME.material.needsUpdate=true}n.daySky=1}}catch(e){console.warn('day sky',e)}
+  /* grade: film-style tone mapping, dirty whites, and a lower ambient light indoors so the corners of the shop, kitchen and house fall into shadow. ?nograde turns all of it off. */
+  try{if(!/[?&]nograde/.test(location.search)){const TH=THREE,rd=ZS.renderer;
+   if(rd){rd.toneMapping=TH.ACESFilmicToneMapping;rd.toneMappingExposure=.9}
+   scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||!m.color||m.map||m.__w||!/^Mesh(Lambert|Standard|Phong)Material$/.test(m.type))return;const c=m.color;if(c.r>.78&&c.g>.78&&c.b>.74){m.__w=1;m.color.setRGB(c.r*.8,c.g*.77,c.b*.68)}})});
+   const am=ZS.amb;if(am){let base=am.intensity,mine=am.intensity;(ZS.G||ZS).tick.push(()=>{if(Math.abs(am.intensity-mine)>1e-4)base=am.intensity;const ind=ZS.dkInd||0,cap=Math.min(base,.55);mine=am.intensity=base+(cap-base)*ind})}
+   n.grade=1}}catch(e){console.warn('grade',e)}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
