@@ -39,7 +39,8 @@ box(.2,.1,.2,M(0x333333),5.15,2.55,-5.1);
 const lc=document.createElement('canvas');lc.width=lc.height=64;{const x=lc.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,235,170,.95)');g.addColorStop(.35,'rgba(255,200,110,.3)');g.addColorStop(1,'rgba(255,190,100,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
 const LGLOW=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(lc),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));LGLOW.scale.set(3.4,3.4,1);LGLOW.position.set(5.6,2.45,-5.1);scene.add(LGLOW);
 const LBULBM=new T.MeshBasicMaterial({color:0xfff0c0});const LBULB=new T.Mesh(new T.SphereGeometry(.07,8,6),LBULBM);LBULB.position.set(5.4,2.45,-5.1);scene.add(LBULB);
-const laneLamp=f=>{LGLOW.material.opacity=f;LBULBM.color.setRGB(f+.05*(1-f),.94*f+.05*(1-f),.75*f+.05*(1-f))};laneLamp(1);
+const LLIT=new T.PointLight(0xffd8a0,7,13,2);LLIT.position.set(5.6,2.3,-5.1);scene.add(LLIT);/* a real light for the lane lamp (the glow alone left the trash area pitch black) */
+const laneLamp=f=>{LLIT.intensity=7*f;LGLOW.material.opacity=f;LBULBM.color.setRGB(f+.05*(1-f),.94*f+.05*(1-f),.75*f+.05*(1-f))};laneLamp(1);
 const lampFlick=async pat=>{for(const v of pat){laneLamp(v);await sleep(60+Math.random()*60)}laneLamp(1)};
 /* walkable + blocking */
 ZONES.push([4.6,5.6,-5.6,-4.6],[5.6,9.9,-8.9,-3.4]);
