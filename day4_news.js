@@ -95,7 +95,10 @@ async function newsScene(onFloor){
   await newsLine('One person survived. The owner\'s grandson was found unconscious and rushed to hospital. He has not woken up.',4600);
   G.tvSet('static');A.static(.3);await csleep(700);G.tvSet('off');A.static(0);
   await csleep(900);
-  await say(sp('YOU','...That is me. That is all of us.'),2800);
+  await say(sp('YOU','The crash... the fire. It happened here.'),2800);
+  await say(sp('YOU','The blackout on the first night. That was the crash.'),3200);
+  await say(sp('YOU','The smoke smell. The stopped clock. Nobody was ever really here.'),3600);
+  await say(sp('YOU','Atuk. Mak Cik. All of them... they are gone. And I am in a hospital bed.'),3800);
   A.tone(60,40,1.2,.2,'sine');
   if(onFloor){const e1=EYE.y,p1=P.pitch;await tween(k=>{const e=k*k*(3-2*k);EYE.y=e1+(1.6-e1)*e;P.pitch=p1*(1-e);G.camera.rotation.z=.26*(1-e)},1300);G.camera.rotation.z=0;EYE.y=1.6}
   await camTo(3.9,.5,yawFrom(3.9,.5,2.5,2.5),0,1100);
