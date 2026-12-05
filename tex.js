@@ -269,9 +269,11 @@ try{
     const [sup,sgr,srd,str,slp,ska]=await Promise.all([load('tex/st_shop_up.png'),load('tex/st_shop_gr.jpg'),load('tex/st_road.jpg'),load('tex/st_tree.png'),load('tex/st_lamp.png'),load('tex/st_kaki.jpg')]);
     const mk=(img,mir)=>{if(!img)return null;const t=new THREE.Texture(img);t.needsUpdate=true;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;if(mir)t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;return t};
     const tU=mk(sup),tG=mk(sgr),tR=mk(srd,1),tT=mk(str),tL=mk(slp),tK=mk(ska,1);
+    /* the shophouse picture has see-through margins (cut-out): measure the opaque part so each plane can show only that, edge to edge */
+    let UX0=0,UX1=1;if(sup){try{const c=document.createElement('canvas');c.width=sup.width;c.height=sup.height;const g=c.getContext('2d');g.drawImage(sup,0,0);const d=g.getImageData(0,0,c.width,c.height).data;const LL=[],RR=[];for(let y=0;y<c.height;y+=3){let a=-1,b=-1;for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>128){if(a<0)a=x;b=x}if(a>=0){LL.push(a);RR.push(b)}}LL.sort((p,q)=>p-q);RR.sort((p,q)=>p-q);if(LL.length>5){UX0=Math.min(.045,LL[Math.floor(LL.length*.85)]/c.width);UX1=Math.max(.955,(RR[Math.floor(RR.length*.15)]+1)/c.width)}}catch(_){}}
     const lam=(map,c)=>new THREE.MeshLambertMaterial({map,transparent:true,alphaTest:.5,color:c||0xd8d8d8});
     const all=[];scene.traverse(o=>all.push(o));const hide=o=>{o.visible=false;n.stHide=(n.stHide||0)+1};
-    const flip=(t,i)=>{if(i%2){t.repeat.x=-1;t.offset.x=1;t.wrapS=THREE.RepeatWrapping}};
+    const flip=(t,i)=>{t.wrapS=THREE.RepeatWrapping;if(i%2){t.repeat.x=-(UX1-UX0);t.offset.x=UX1}else{t.repeat.x=UX1-UX0;t.offset.x=UX0}};
     all.forEach(o=>{
       if(!o.isMesh||Array.isArray(o.material))return;
       const g=o.geometry,p=g.parameters||{},x=o.position.x,y=o.position.y,z=o.position.z;
@@ -279,7 +281,7 @@ try{
         if(Math.abs(o.rotation.x)<.01&&Math.abs(x)>5){
           const i=Math.round((x+65)/10);
           if(tU&&Math.abs(p.width-10)<.01&&Math.abs(p.height-3.7)<.01&&Math.abs(z-6.56)<.05){o.geometry=new THREE.PlaneGeometry(10,4.4);o.position.y=5.2;const t=tU.clone();t.needsUpdate=true;flip(t,i);o.material=lam(t);n.stUp=(n.stUp||0)+1}
-          else if(tG&&Math.abs(p.width-10)<.01&&Math.abs(p.height-3)<.01&&Math.abs(z-4.03)<.05){const t=tG.clone();t.needsUpdate=true;flip(t,i);o.material=lam(t);o.position.z=4.05;n.stGr=(n.stGr||0)+1}
+          else if(tG&&Math.abs(p.width-10)<.01&&Math.abs(p.height-3)<.01&&Math.abs(z-4.03)<.05){const t=tG.clone();t.needsUpdate=true;if(i%2){t.repeat.x=-1;t.offset.x=1;t.wrapS=THREE.RepeatWrapping}o.material=lam(t);o.position.z=4.05;n.stGr=(n.stGr||0)+1}
           else if(tG&&((Math.abs(p.width-4.2)<.01&&Math.abs(p.height-2.4)<.01&&Math.abs(z-4.04)<.05)||(Math.abs(p.width-3.4)<.01&&Math.abs(p.height-.55)<.01&&Math.abs(z-4.06)<.05)))hide(o);
         }
         if(Math.abs(o.rotation.x+Math.PI/2)<.01&&y<.05){
@@ -452,6 +454,10 @@ try{
     for(const s of shutters)if(Math.abs(s.position.x-cx)<.2){const m=mRL.clone();m.map=mRL.map.clone();m.map.needsUpdate=true;m.map.repeat.set(s.geometry.parameters.width/3,2.3/1.1);s.material=m}
    });
    n.fz=bodies.length}
+
+  /* house ceiling slab sat exactly in the outer wall plane (grey dotted flicker along the wall top, seen from the street): shrink it a hair */
+  scene.traverse(o=>{if(!o.isMesh||o.geometry.type!=='BufferGeometry'||Array.isArray(o.material))return;o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox,wp=new THREE.Vector3();bb.getCenter(wp);wp.applyMatrix4(o.matrixWorld);
+    const sz=new THREE.Vector3();bb.getSize(sz);if(Math.abs(wp.x-9)<.1&&Math.abs(wp.y-2.92)<.08&&Math.abs(wp.z-19)<.1&&sz.x>11&&sz.x<13&&sz.y<.3){const c=new THREE.Vector3();bb.getCenter(c);o.geometry.translate(-c.x,-c.y,-c.z);o.geometry.scale(.992,1,.988);o.geometry.translate(c.x,c.y,c.z);n.slab=1}});
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
