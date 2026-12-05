@@ -62,7 +62,7 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await say('The shop is clean. Sunlight on the floor. Everyone is here.',3200);
   await say('Everyone turns to you and smiles. They know exactly who you are.',3200);
   await camTo(P.x,P.z,yawTo(CA.position.x,CA.position.z),.02,1000);
-  await say(sp('ATUK','Ah, cucu. Good morning. Shutter open already, you see?'),3000);
+  await say(sp('ATUK','Good morning, cucu. The shutter is already open, you see?'),3000);
   await say(sp('YOU','Atuk... you are here.'),2000);
   await say(sp('ATUK','Where else would Atuk be?'),2200);
   await say(sp('ATUK','Today is the last order, cucu. Make each one properly.'),3200);
@@ -78,7 +78,7 @@ const LAST=[
      ['AH SENG','"That evening I was looking at my watch. 5:48. I thought, I will be late for nothing."'],
      ['AH SENG','"You made my mornings not so lonely, boy. Thank you."'],
      ['YOU','I do not want you to go, Ah Seng.'],
-     ['AH SENG','"Eh, do not cry. Old man like me, I had enough time. Go and wake up. Live for me, ya?"']]},
+     ['AH SENG','"Do not cry. An old man like me has had enough time. Go and wake up. Live for me, yes?"']]},
  {obj:'Take Mak Cik\'s order',m:[-2.2,-2.6],c:1,pit:-.4,clk:'8:30 AM',cup:'tarik',cp:[-2.85,-2.1],it:'glass',nm:'MAK CIK',
   L:[['MAK CIK','"Boy! Teh tarik, nice and hot, like always."'],['YOU','Mak Cik, you say hot, then you blow on it for ten minutes.'],
      ['MAK CIK','"Hahaha! You remember. My own children do not remember how I take my tea."'],
@@ -185,8 +185,8 @@ async function atukLast(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   /* Atuk's goodbye */
   await camTo(P.x,P.z,yawTo(CA.position.x,CA.position.z),.02,1100);
   await say(sp('ATUK','That was the last one.'),2400);
-  await say(sp('ATUK','That evening, Atuk never finish what Atuk want to say.'),3200);
-  await say(sp('ATUK','Whatever happen, cucu... do not be angry.'),3200);
+  await say(sp('ATUK','That evening, Atuk never finished what he wanted to say.'),3200);
+  await say(sp('ATUK','Whatever happens, cucu... do not be angry.'),3200);
   await say(sp('ATUK','You did well, cucu. Atuk is proud.'),2800);
   await say(sp('YOU','Atuk... I do not want to go.'),2600);
   await say(sp('ATUK','I know, cucu. Atuk held on to you so long, because Atuk was afraid to be alone.'),4200);

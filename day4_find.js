@@ -202,12 +202,12 @@ G.tick.push(dt=>{const F=G.FIG;if(!F)return;
 WPS.d4_atuk={x:2.8,z:3.05,r:.7,go:1,fn:atukEnd};
 async function atukEnd(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();G.FIG.visible=false;
   await pace(2.9,3.0,1.4);await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,900);
-  await say(sp('ATUK','Cukup, cucu. Enough.'),2400);
+  await say(sp('ATUK','Enough, cucu. That is enough.'),2400);
   await say(sp('YOU','Atuk... I cannot wake up.'),2400);
   await say(sp('ATUK','Not yet.'),2000);
   await say(sp('YOU','What am I missing?'),2000);
   await csleep(900);
-  await say(sp('ATUK','Still one more. Tomorrow. Open the shutter, make kopi.'),3600);
+  await say(sp('ATUK','There is still one more. Tomorrow. Open the shutter and make kopi.'),3600);
   await say(sp('ATUK','Atuk will be here.'),2400);
   await tween(k=>{fadeP(atuk,.7*(1-k*.8))},2600);
   /* the fires sink, the shop goes quiet, just the beep */

@@ -80,10 +80,10 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await camTo(P.x,P.z,yawTo(-3,-1),-.02,1100);
   await say('Everyone sits where they always sit.',2200);
   await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,1000);
-  await say(sp('ATUK','Eh, you ah. Who make the kopi today?'),2400);
+  await say(sp('ATUK','You there. Who made the kopi today?'),2400);
   await say(sp('YOU','Me, Atuk. I did.'),1800);
-  await say(sp('ATUK','Oh. ...Good. Atuk forget things lately.'),2800);
-  await say(sp('ATUK','Cucu, go store room. Take the new kopi powder.'),2800);
+  await say(sp('ATUK','Oh. ...Good. Atuk has been forgetting things lately.'),2800);
+  await say(sp('ATUK','Cucu, go to the store room. Take the new kopi powder.'),2800);
   await say(sp('YOU','Okay, Atuk.'),1500);
   G.state='d4_errand';objT('Get the kopi powder from the store room');
   await centreRun()}
@@ -169,8 +169,8 @@ async function centreRun(){
   await camTo(P.x,P.z,yawFrom(P.x,P.z,atuk.position.x,atuk.position.z),.3,900);
   await say('The shop is wrecked. Red marks on every wall.',2400);
   await say(sp('YOU','Atuk, what happened to the shop?'),2000);
-  await say(sp('ATUK','Which shop? ...Same like always.'),2400);
-  await say(sp('ATUK','...Don\'t look at them too long, cucu.'),2400);
+  await say(sp('ATUK','Which shop? ...The same as always.'),2400);
+  await say(sp('ATUK','...Do not look at them too long, cucu.'),2400);
   try{if(chant)chant.stop(5)}catch(_){}
   await afterFlash()}
 

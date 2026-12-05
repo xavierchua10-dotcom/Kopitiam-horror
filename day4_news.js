@@ -105,7 +105,7 @@ async function newsScene(onFloor){
   await turnToYou(1300);
   await say(sp('ATUK','Yes, cucu. Atuk is sorry. Only you got out.'),3200);
   await say(sp('ATUK','Careful. Somebody keeps coming for you. Do not listen.'),3200);
-  await say(sp('ATUK','If you wake up... you go. Atuk not ready to be alone again.'),3600);
+  await say(sp('ATUK','If you wake up... you must go. Atuk is not ready to be alone again.'),3600);
 
   await trapRun()}
 
@@ -118,7 +118,7 @@ async function trapRun(){
   await flicker([.1,0,.2]);applyLights(.12);bulbSet(.12);
   FIG.position.set(.3,0,6.3);FIG.rotation.y=Math.PI;FIG.visible=true;cry();
   await say(sp('DRIVER','...sorry...'),1800);
-  await say(sp('ATUK','Cucu, go home. Sleep. Tomorrow everything normal again.'),3200);
+  await say(sp('ATUK','Cucu, go home and sleep. Tomorrow, everything will be normal again.'),3200);
   /* you run for the shutter; it comes down by itself and locks */
   const slam=(async()=>{await csleep(700);FIG.visible=false;
     await tween(k=>{shutter.position.y=3.6-2.4*k*k},480);

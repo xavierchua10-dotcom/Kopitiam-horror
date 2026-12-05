@@ -162,12 +162,12 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await camTo(P.x,P.z,yawTo(-3,-1),-.02,1100);
   await say('Nobody is talking. The shop is very quiet.',2600);
   await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,1000);
-  await say(sp('ATUK','Ah, you came. ...Eh, what day today ah?'),2800);
+  await say(sp('ATUK','You have come. ...What day is it today?'),2800);
   await say(sp('YOU','Wednesday, Atuk.'),1800);
   await csleep(900);
   await say(sp('ATUK','Wednesday. Okay. ...Wednesday.'),2400);
   await say(sp('YOU','Atuk, do you smell smoke?'),2000);
-  await say(sp('ATUK','Dapur. Always the kitchen. ...Go and look, cucu. Then wash your face.'),3400);
+  await say(sp('ATUK','The kitchen. Always the kitchen. ...Go and look, cucu. Then wash your face.'),3400);
   await camTo(P.x,P.z,0,0,700);
   G.state='d3_kitchen';setClock('6:58 AM');objT('Check the kitchen');G.busy=false;await cineOut()}
 
@@ -353,8 +353,8 @@ async function atukTalk(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await pace(2.95,3.05);await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,500);
   await say(sp('YOU','The TV said "lorry". A kopitiam.'),2400);
   await csleep(900);
-  await say(sp('ATUK','The TV is broken. Don\'t watch. Don\'t ask.'),2600);
-  await say(sp('ATUK','Where you want to go? Everything is here.'),2800);
+  await say(sp('ATUK','The TV is broken. Do not watch it. Do not ask.'),2600);
+  await say(sp('ATUK','Where do you want to go? Everything is here.'),2800);
   $('fade').style.transition='opacity 1.4s';$('fade').style.opacity=1;await sleep(1600);
   showCrowd(false);atuk.visible=true;atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;
   setTime('dusk');setClock('5:40 PM');P.x=.6;P.z=2.3;P.yaw=-2.14;P.pitch=0;P.tx=null;

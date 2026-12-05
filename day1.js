@@ -40,7 +40,7 @@ const DRINKS=[
  {k:'xseng',who:'AH SENG',col:0x7a5030,name:'kopi susu',mk:'Kopi susu. One spoon of condensed milk, stir slowly.',sx:-3,sz:-1.0,px:-2.05,pz:-1.2,cz:-1.8,cx:-3,line:'Boy, kopi susu. One spoon only. You remember or not? Last time you put two, I still never complain.'},
  {k:'xhas',who:'PAK HASSAN',col:0x2a1608,name:'kopi-O kosong',mk:'Kopi-O kosong. Black, no sugar. Easy.',sx:-.7,sz:-.9,px:0.0,pz:-.9,cz:-.1,cx:-.7,line:'Cucu Atuk! Kopi-O kosong. Your Atuk says you can brew it with your eyes closed now. ...That lorry outside again. Brakes sound funny.'},
  {k:'xmei',who:'MEI LING',col:0x6a4630,name:'Milo ais',mk:'Milo ais. Scoop, stir, ice, a little extra Milo on top.',sx:-.7,sz:.7,px:0.0,pz:.7,cz:-.1,cx:-.7,line:'You look tired, boy. Not sleeping? Eat first, then work. Your mama will scold me if you faint.'},
- {k:'xraj',who:'RAJ',col:0x2a1a10,name:'kopi-O kurang manis',mk:'Kopi-O kurang manis. Black, a little less sugar.',sx:-3,sz:.4,px:-2.05,pz:.5,cz:1.62,cx:-3,line:'Bro, the usual. Black coffee, less sugar. Eh, the fan you fixed for me last week, still running good.'}];
+ {k:'xraj',who:'RAJ',col:0x2a1a10,name:'kopi-O kurang manis',mk:'Kopi-O kurang manis. Black, a little less sugar.',sx:-3,sz:.4,px:-2.05,pz:.5,cz:1.62,cx:-3,line:'Hello, the usual please. Black coffee, less sugar. By the way, the fan you fixed for me last week is still running well.'}];
 async function mkDrink(d){
   await camTo(-.95,-7.7,yawFrom(-.95,-7.7,-1.4,-8.4),-.5,1100);
   KLIQ.material.color.setHex(d.col);KST.material.color.setHex(d.col);KC.position.set(-1.4,.95,-8.36);KC.scale.setScalar(1.4);KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
@@ -135,9 +135,9 @@ async function atukLeave(){D.walking=true;const path=[[1.0,3.6],[.9,5],[5.8,13.2
   for(const [tx,tz] of path){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz);atuk.rotation.y=Math.atan2(-dx,-dz);const x0=cx,z0=cz;await tween(k=>{atuk.position.set(x0+dx*k,0,z0+dz*k);pose(atuk,performance.now()/170,'walk')},L/2.2*1000);cx=tx;cz=tz}
   atuk.visible=false;pose(atuk,0,'stand');D.walking=false}
 async function atukAct(){ZS.busy=true;A.click();
-  if(ZS.state==='d1_greet'){await say(sp('ATUK','Eh, late ah today. Customers all waiting outside.'),2800);await say(sp('ATUK','Kopi ready. But the tables nobody wipe. Go go.'),2900);ZS.state='d1_chores';setClock('7:10 AM');refreshObj();ZS.busy=false;return}
-  if(ZS.state==='d1_report'){SERVED.forEach(c=>c.visible=false);await say(sp('ATUK','Okay, not bad. Sit, eat roti bakar first.'),2800);await say(sp('ATUK','Eh, bathroom light kelip-kelip again. Go see.'),2800);ZS.state='d1_bath';setClock('11:40 AM');objT('Check the bathroom light');ZS.busy=false;return}
-  if(ZS.state==='d1_back'){await say(sp('ATUK','Fixed? Good boy.'),2200);await say(sp('ATUK','Now sit. Let Atuk look at the customers a while.'),2800);await toEvening();return}
+  if(ZS.state==='d1_greet'){await say(sp('ATUK','You are late today. The customers are already waiting outside.'),2800);await say(sp('ATUK','The kopi is ready, but the tables have not been wiped. Please go and do it.'),2900);ZS.state='d1_chores';setClock('7:10 AM');refreshObj();ZS.busy=false;return}
+  if(ZS.state==='d1_report'){SERVED.forEach(c=>c.visible=false);await say(sp('ATUK','Good. Not bad at all. Sit down and eat some roti bakar first.'),2800);await say(sp('ATUK','The bathroom light is flickering again. Go and have a look.'),2800);ZS.state='d1_bath';setClock('11:40 AM');objT('Check the bathroom light');ZS.busy=false;return}
+  if(ZS.state==='d1_back'){await say(sp('ATUK','Is it fixed? Good boy.'),2200);await say(sp('ATUK','Now sit down. Let Atuk look at the customers for a while.'),2800);await toEvening();return}
   if(ZS.state==='d1_rule'){await d1Evening();return}}
 async function toEvening(){ZS.busy=true;await say('The day goes by. Kopi, toast, the same faces.',2200);
   $('fade').style.transition='opacity 1.4s';$('fade').style.opacity=1;await sleep(1600);
@@ -177,16 +177,16 @@ async function d1Lorry(){
   await camTo(P.x,P.z,yawFrom(P.x,P.z,1.5,9.5),.0,700);
   await camTo(1.0,3.4,yawFrom(1.0,3.4,-1.5,9.8),.0,1300);
   await say(sp('AH SENG','Oh no, that lorry was driving so fast.'),2200,C[0]);
-  await say(sp('MEI LING',"Later crash into somebody's shop, how?"),2400,C[4]);
+  await say(sp('MEI LING',"What if it crashes into a shop?"),2400,C[4]);
   /* behind you, Pak Hassan gets up and walks out, the way the customers do at closing */
   await camTo(1.0,3.4,yawFrom(1.0,3.4,-.7,-.9),.0,800);
   const out=walkTo(PH,[[-.7,-.5],[-.6,2.6],[-.9,4.9]]);
   await csleep(2600);await camTo(1.0,3.4,yawFrom(1.0,3.4,-.7,3.4),.0,500);
   await out;PH.rotation.y=yawFrom(-.9,4.9,-12,10);
   await camTo(.9,4.2,yawFrom(.9,4.2,-11,9.6),.04,1000);
-  await say(sp('PAK HASSAN',"Brakes sound funny again... eh, he is turning away already."),3400,PH);
+  await say(sp('PAK HASSAN',"The brakes sound strange again... it seems he is turning away now."),3400,PH);
   await run;
-  await say(sp('RAJ','Phew. For one second I thought it will really crash in.'),3000,C[2]);
+  await say(sp('RAJ','Phew. For one second, I thought it would really crash in.'),3000,C[2]);
   /* he walks back to his seat while you turn back to Atuk */
   await camTo(P.x,P.z,yawFrom(P.x,P.z,-.7,-.9),.0,700);
   await walkTo(PH,[[-.6,2.6],[-.7,-.5],[hm[0],hm[1]]]);PH.position.set(hm[0],0,hm[1]);PH.rotation.y=hm[2];pose(PH,0,'sit');
@@ -196,11 +196,11 @@ async function d1Evening(){
   await say(sp('ATUK','Still a full house. Nobody wants to go home today.'),2800);
   await say(sp('YOU','It is nearly six, Atuk. Should I tell them we are closing?'),3000);
   await say(sp('ATUK','Let them sit. Customers are customers.'),2400);
-  await say(sp('ATUK','See? The kopi still hot. Since mor--'),1700);
+  await say(sp('ATUK','See? The kopi is still hot. Since mor--'),1700);
   await d1Lorry();
-  await say(sp('ATUK','...Since morning, never cold.'),2400);
+  await say(sp('ATUK','...Since morning. It has never gone cold.'),2400);
   await say(sp('YOU','Atuk... what did we do before we opened today?'),2800);
-  await say(sp('ATUK','Hm? ...Cucu. Atuk want to tell you one thing. Whatever happen later, you must not--'),3600);
+  await say(sp('ATUK','Hm? ...Cucu. Atuk wants to tell you one thing. Whatever happens later, you must not--'),3600);
   A.tone(190,184,1.1,.04,'sawtooth');await sleep(900);A.tone(190,184,1.6,.05,'sawtooth');await sleep(1000);
   await d1Blackout()}
 async function d1Blackout(){
@@ -215,7 +215,7 @@ async function d1Blackout(){
   await say('They are all staring at each other.',2600);
   await say(sp('YOU','Atuk...?'),1500);
   {const y0=P.yaw,p0=P.pitch,ty=yawFrom(P.x,P.z,-4.9,.5),dy=((ty-y0+Math.PI*3)%(Math.PI*2))-Math.PI;tween(k=>{const e=k*k*(3-2*k);P.yaw=y0+dy*e;P.pitch=p0+(.06-p0)*e},1300)}
-  await say(sp('ATUK','Power cut, cucu. Go check the fuse box. Same place.'),3200);
+  await say(sp('ATUK','A power cut, cucu. Go and check the fuse box. It is in the same place.'),3200);
   ZS.state='d1_fuse';setClock('5:48 PM');objT('Check the fuse box');ZS.busy=false}
 async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn();
   torch.intensity=9;
@@ -229,7 +229,7 @@ async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn(
   await crowdWake();
   await camTo(-4.5,2.5,yawFrom(-4.5,2.5,atuk.position.x,atuk.position.z),.02,900);
   await say(sp('ATUK','Okay. The shop is closed now. Tonight, if anybody knocks on our door...'),3200);
-  await say(sp('ATUK',"Don't open. Don't care who. Don't care what they say."),3200);
+  await say(sp('ATUK',"Do not open it. It does not matter who it is, or what they say."),3200);
   await say(sp('ATUK','Only three knocks. Same as this morning. That one is us. Understood?'),3400);
   await say(sp('YOU','Understood, Atuk.'),1800);
   await say(sp('ATUK','Good. Atuk is going home now. Before you lock up: mop the floor, clear the cups, and take the rubbish out the back.'),3800);
@@ -254,7 +254,7 @@ async function d1Knock(){ZS.busy=true;ZS.state='d1_knock';await cineIn();
   await camTo(-.3,4.7,Math.atan2(-(qx+.3),-(qz-4.7)),.05,850);
   await say('"Boss, are you not open yet?"',2300,q);q.rotation.y=qy;
   await camTo(.3,4.6,0,.04,850);
-  await say(sp('ATUK','Three knock. Always three knock. That means is us.'),3000);await say(sp('ATUK',"Anybody else knock, don't open. Okay, I open now. Customers waiting."),3400);
+  await say(sp('ATUK','Three knocks. Always three. That means it is us.'),3000);await say(sp('ATUK',"If anyone else knocks, do not open. Now, I will open the shop. The customers are waiting."),3400);
   ZS.handAct('lift',1900);A.scrape();shutBlock(false);atuk.visible=true;await tween(k=>{shutter.position.y=1.2+2.4*k},1900);
   await camTo(P.x,P.z,0,.03,500);
   ZS.state='d1_greet';setClock('7:02 AM');objT('Go inside');queueIn();await say('Warm air. Toast. The queue shuffles in behind you.',2600);
@@ -309,7 +309,7 @@ const CHAT=[
  ["The toast here is really the best.","Before, one toast was only fifty sen.","Fish is so expensive these days.","My grandchild never calls me anymore.","Atuk never changes. That is why I come.","Do not stay too late, boy."],
  ["So hot today.","The coffee here is the same as always.","Is the fan always this noisy?","I came all the way from Klang for this kopi.","Work has been so busy lately.","My phone is almost out of battery."],
  ["Young one, so hardworking. Looking after it alone?","The coffee here is the same as before.","The newspaper is all bad news today.","I have sat here for thirty years.","Your Atuk is a good man. Remember that.","Strong kopi, no sugar. Doctor's orders."],
- ["Boss, can you hurry a bit? I need to go to work.","Eh, is the sugar finished?","My boss will shout at me if I am late again.","I should have taken the earlier bus.","It is my child's birthday soon.","I will just drink it quickly."]];
+ ["Boss, can you hurry a bit? I need to go to work.","Excuse me, is the sugar finished?","My boss will shout at me if I am late again.","I should have taken the earlier bus.","It is my child's birthday soon.","I will just drink it quickly."]];
 const CHATUSED=new Set();   /* a line is said once only, never again */
 
 const CHATST=['d1_greet','d1_chores','d1_report','d1_bath','d1_back'];

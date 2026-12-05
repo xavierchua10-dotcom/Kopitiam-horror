@@ -69,7 +69,7 @@ async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await say('"The roti bakar here is really good."',2300,CROWD[1]);
   await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,900);
   await say('Nobody looks up. Same words as yesterday. Same order.',2600);
-  await say(sp('ATUK','Eh, late ah today. Customers all waiting outside.'),2800);
+  await say(sp('ATUK','You are late today. The customers are already waiting outside.'),2800);
   await say(sp('YOU','Atuk... they are already inside.'),2200);
   await say(sp('ATUK','Hm? ...The kopi is ready. But nobody has wiped the tables. Go on.'),3000);
   await say(sp('YOU','He said that yesterday. Every word.'),2400);
@@ -112,12 +112,12 @@ async function radioScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn()
   /* the radio dies by itself; Atuk stays at his table, does not shout, and does not look */
   await csleep(500);
   A.static(0);A.click();await csleep(1400);
-  await say(sp('ATUK','Matikan, cucu. Bad luck to listen.'),2600);
+  await say(sp('ATUK','Turn it off, cucu. It is bad luck to listen.'),2600);
   await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.0,1100);
   await tween(k=>{atuk.position.x=3.9+Math.sin(k*60)*.012*(1-k)},700);
   atuk.rotation.y=Math.atan2(-(P.x-atuk.position.x),-(P.z-atuk.position.z));
   await say(sp('YOU','...Lori? What lorry?'),1800);
-  await say(sp('ATUK','Nothing. Go. Wash your face.'),2200);
+  await say(sp('ATUK','It is nothing. Go and wash your face.'),2200);
   /* the customers carry on as if nothing happened */
   CROWD.forEach((c,i)=>{c.rotation.y=HOME[i][2]});
   setTimeout(()=>say('"The roti bakar here is really good."',2200,CROWD[1]),1200);
@@ -170,10 +170,10 @@ WPS.d2_back={x:2.8,z:3.05,r:.6,go:1,fn:atukDay};
 WPS.d2_rule={x:2.8,z:3.05,r:.6,go:1,fn:atukRule};
 async function atukDay(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await pace(2.95,3.05);await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,500);
-  await say(sp('ATUK','Fixed? Good boy. You look pucat. Sleep enough or not?'),3000);
+  await say(sp('ATUK','Is it fixed? Good boy. You look pale. Did you sleep enough?'),3000);
   await say(sp('YOU','Atuk... the radio said lorry.'),2200);
-  await say(sp('ATUK','Sit. Eat. Don\'t think too much.'),2600);
-  await say(sp('ATUK','Stay a while, cucu. Atuk make roti bakar.'),2800);
+  await say(sp('ATUK','Sit down and eat. Do not think too much.'),2600);
+  await say(sp('ATUK','Stay a while, cucu. Atuk will make roti bakar.'),2800);
   $('fade').style.transition='opacity 1.4s';$('fade').style.opacity=1;await sleep(1600);
   showCrowd(false);atuk.visible=true;atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;
   setTime('dusk');setClock('5:40 PM');P.x=.6;P.z=2.3;P.yaw=-2.14;P.pitch=0;P.tx=null;
@@ -181,8 +181,8 @@ async function atukDay(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   $('fade').style.opacity=0;G.state='d2_rule';objT('Talk to Atuk');G.busy=false;await cineOut()}
 async function atukRule(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await pace(2.95,3.05);await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,500);
-  await say(sp('ATUK','Same like yesterday. Tonight, anybody knock...'),2800);
-  await say(sp('ATUK','Three knock only. Anything else, don\'t open.'),2800);
+  await say(sp('ATUK','The same as yesterday. Tonight, if anybody knocks...'),2800);
+  await say(sp('ATUK','Only three knocks. For anything else, do not open.'),2800);
   await say(sp('YOU>ATUK','Even if they call my name?'),2000);
   await csleep(900);
   await say(sp('ATUK','...Especially if they call your name.'),3000);
