@@ -66,7 +66,7 @@ const AMB={duck(ms){if(!ZS.ac||!ZS.ambG)return;const t=ZS.ac.currentTime;ZS.ambG
 /* ---------- lights ---------- */
 ZS.FIN=1;ZS.HV=0;ZS.DIM=1;ZS.ZD=1;ZS.AD=1;ZS.SD=1;ZS.lightF=0;ZS.lightsOn=false;ZS.TIME='night';let AB=.02;let AK=.4;ZS.SK=26;let HK=16;let LK=8;
 const SKY={day:{bg:0xb4d2e6,fd:.012,amb:0xf2f5fa,ab:1.5,ak:.15,sk:0,hk:2,lk:2,lamp:0,star:0,drone:.012},
- dusk:{bg:0xc9805e,fd:.026,amb:0xffc4a0,ab:.8,ak:.2,sk:10,hk:8,lk:4,lamp:.6,star:0,drone:.03},
+ dusk:{bg:0xb38d73,fd:.026,amb:0xe6c5ab,ab:.8,ak:.2,sk:10,hk:8,lk:4,lamp:.6,star:0,drone:.03},
  night:{bg:0x05070a,fd:.075,amb:0x6070a0,ab:.02,ak:.4,sk:26,hk:16,lk:8,lamp:1,star:1,drone:.05}};
 function setTime(t,raw){{const d=(/^d([1-5])_/.exec(ZS.state)||[])[1]|0;if(!raw&&d>=2&&d<=4&&(t==='day'||t==='dusk'))t='night'}ZS.TIME=t;const k=SKY[t];ZS.LAMPK=k.lamp;scene.background.setHex(k.bg);scene.fog.density=k.fd;if(t!=='night')scene.fog.color.setHex(k.bg);amb.color.setHex(k.amb);AB=k.ab;AK=k.ak;ZS.SK=k.sk;HK=k.hk;LK=k.lk;
  GLOWS.forEach(g=>{g.visible=k.lamp>0;g.material.opacity=k.lamp});if(ZS.DOME){ZS.DOME.visible=t!=='night';if(SKYT[t]){ZS.DOME.material.map=SKYT[t];ZS.DOME.material.needsUpdate=true}}ZS.STARS.visible=ZS.MOON.visible=k.star>0;if(droneG)droneG.gain.value=k.drone;applyLights(ZS.lightF)}

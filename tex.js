@@ -458,6 +458,25 @@ try{
   /* house ceiling slab sat exactly in the outer wall plane (grey dotted flicker along the wall top, seen from the street): shrink it a hair */
   scene.traverse(o=>{if(!o.isMesh||o.geometry.type!=='BufferGeometry'||Array.isArray(o.material))return;o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox,wp=new THREE.Vector3();bb.getCenter(wp);wp.applyMatrix4(o.matrixWorld);
     const sz=new THREE.Vector3();bb.getSize(sz);if(Math.abs(wp.x-9)<.1&&Math.abs(wp.y-2.92)<.08&&Math.abs(wp.z-19)<.1&&sz.x>11&&sz.x<13&&sz.y<.3){const c=new THREE.Vector3();bb.getCenter(c);o.geometry.translate(-c.x,-c.y,-c.z);o.geometry.scale(.992,1,.988);o.geometry.translate(c.x,c.y,c.z);n.slab=1}});
+  /* dusk sky: calm slate-blue sky with a warm haze at the horizon and soft clouds (replaces the pink/purple blob sky); fog and ambient colours are in fx.js SKY.dusk */
+  try{const TH=THREE;let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+   const W=1024,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+   const g=x.createLinearGradient(0,0,0,H);
+   g.addColorStop(0,'#2f3a58');g.addColorStop(.22,'#4d5877');g.addColorStop(.38,'#80849a');g.addColorStop(.46,'#b79c98');g.addColorStop(.5,'#dcae84');g.addColorStop(.53,'#c99a78');g.addColorStop(.6,'#8a6a58');g.addColorStop(1,'#4a3a32');
+   x.fillStyle=g;x.fillRect(0,0,W,H);
+   const N=64,gr=[];for(let i=0;i<N*N;i++)gr.push(R());
+   const vn=(px,py)=>{const ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy,a=(ix%N+N)%N,b=((ix+1)%N+N)%N,c0=(iy%N+N)%N,d=((iy+1)%N+N)%N;
+    const sm=t=>t*t*(3-2*t),u=sm(fx),v=sm(fy);const p=gr[c0*N+a],q=gr[c0*N+b],r=gr[d*N+a],w=gr[d*N+b];return p+(q-p)*u+(r-p)*v+(p-q-r+w)*u*v};
+   const fbm=(px,py)=>{let a=.5,f=1,t=0;for(let o=0;o<5;o++){t+=a*vn(px*f,py*f);f*=2.1;a*=.5}return t};
+   const id=x.getImageData(0,0,W,H),dd=id.data;
+   for(let j=0;j<256;j++){const hz=j/256;
+    for(let i=0;i<W;i++){let nn=fbm(i/W*7,j/256*2.2+3);nn=Math.max(0,(nn-.46)*2.4);
+     const band=Math.sin(Math.min(1,hz*1.05)*3.14159)*.9+.1;let a=Math.min(.85,nn*band);if(hz>.9)a*=(1-(hz-.9)*6);
+     const k=(j*W+i)*4,warm=Math.pow(hz,1.6),cr=95+warm*135,cg=95+warm*75,cb=118-warm*10;
+     dd[k]=dd[k]*(1-a)+cr*a;dd[k+1]=dd[k+1]*(1-a)+cg*a;dd[k+2]=dd[k+2]*(1-a)+cb*a}}
+   x.putImageData(id,0,0);
+   const t=new TH.CanvasTexture(c);t.colorSpace=TH.SRGBColorSpace;t.wrapS=TH.RepeatWrapping;t.anisotropy=aniso;
+   if(ZS.SKYT){ZS.SKYT.dusk=t;if(ZS.TIME==='dusk'&&ZS.DOME){ZS.DOME.material.map=t;ZS.DOME.material.needsUpdate=true}n.duskSky=1}}catch(e){console.warn('dusk sky',e)}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
