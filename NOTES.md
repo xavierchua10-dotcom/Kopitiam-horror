@@ -444,3 +444,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 271 (202612042240): indoor darkness made even everywhere inside (no light change near walls or at the shop/kitchen doorway); stronger, wider glow around the player.
 - Build 272 (202612042300): lighter indoor darkness; removed the extra light that followed the player (suspected cause of fps drop to ~13 in the shop).
 - Build 273 (202612050650): Day 2 blackout store-room door now locks only once: first try is stuck (crying outside), second try opens (close.js).
+- Build 274 (202612051420): kitchen cabinets (wood doors with handles, white counter top) and a proper fridge replace the grey blocks (tex.js, block 'KITCHEN_FURN'). Wall grime, bin and warm light pool were dropped.

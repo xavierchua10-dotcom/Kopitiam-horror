@@ -379,6 +379,28 @@ try{
      last=fg.density=base*(1+k*2.4+ind*(M-1));
      const c=fg.color.getHex();if(c!==lastC){gc.setHex(c)}fg.color.copy(gc).lerp(bk,ind*.5);lastC=fg.color.getHex();
      ZS.dkInd=ind});n.streetEnd=1;n.dark=1}}
+  /* kitchen: wooden cabinet doors with handles, white counter top and a proper fridge (replaces the plain grey blocks) */
+  {const TH=THREE,rn=(a,b)=>a+Math.random()*(b-a),grp=new TH.Group();grp.name='KITCHEN_FURN';scene.add(grp);
+   const wc=document.createElement('canvas');wc.width=wc.height=256;const wx=wc.getContext('2d');wx.fillStyle='#5b432d';wx.fillRect(0,0,256,256);
+   for(let i=0;i<260;i++){const x=rn(0,256);wx.strokeStyle=`rgba(${Math.random()<.5?'30,20,10':'110,82,52'},${rn(.05,.22)})`;wx.lineWidth=rn(.6,2.2);wx.beginPath();wx.moveTo(x,0);wx.bezierCurveTo(x+rn(-8,8),80,x+rn(-8,8),170,x+rn(-5,5),256);wx.stroke()}
+   for(let i=0;i<30;i++){wx.fillStyle=`rgba(20,12,6,${rn(.04,.12)})`;wx.beginPath();wx.ellipse(rn(0,256),rn(0,256),rn(6,30),rn(1,3),0,0,7);wx.fill()}
+   wx.strokeStyle='rgba(15,9,4,.8)';wx.lineWidth=10;wx.strokeRect(0,0,256,256);wx.strokeStyle='rgba(150,115,75,.25)';wx.lineWidth=3;wx.strokeRect(14,14,228,228);
+   const wt=new TH.CanvasTexture(wc);wt.colorSpace=TH.SRGBColorSpace;wt.anisotropy=aniso||4;
+   const woodM=new TH.MeshLambertMaterial({map:wt}),metal=new TH.MeshLambertMaterial({color:0xb7bcc2}),dark=new TH.MeshLambertMaterial({color:0x151515});
+   const door=(x,y,z,w,h)=>{const m=new TH.Mesh(new TH.BoxGeometry(w,h,.03),woodM);m.position.set(x,y,z);grp.add(m);const hd=new TH.Mesh(new TH.BoxGeometry(.012,.13,.018),metal);hd.position.set(x+w/2-.05,y+h/2-.12,z+.02);grp.add(hd)};
+   const FZ=-8.65+.3+.016;
+   for(let i=0;i<8;i++)door(-2.4+.275+i*.55,.5,FZ,.52,.76);
+   const kick=new TH.Mesh(new TH.BoxGeometry(4.4,.09,.02),dark);kick.position.set(-.2,.045,FZ-.002);grp.add(kick);
+   const top=new TH.Mesh(new TH.BoxGeometry(4.56,.045,.68),new TH.MeshLambertMaterial({color:0xe6e4de}));top.position.set(-.2,.95,-8.62);grp.add(top);
+   const lip=new TH.Mesh(new TH.BoxGeometry(4.56,.012,.012),new TH.MeshLambertMaterial({color:0xc9c6bd}));lip.position.set(-.2,.93,-8.28);grp.add(lip);
+   door(2.9,.5,FZ,.56,.76);door(3.5,.5,FZ,.56,.76);
+   const kick2=new TH.Mesh(new TH.BoxGeometry(1.2,.09,.02),dark);kick2.position.set(3.2,.045,FZ-.002);grp.add(kick2);
+   const wp=new TH.Vector3();scene.traverse(o=>{if(o.parent===grp||!o.isMesh||!o.geometry||o.geometry.type!=='BoxGeometry')return;o.getWorldPosition(wp);
+     if(Math.abs(wp.x-4.5)<.05&&wp.z<-8.5&&wp.y<1.2&&wp.y>.3)o.visible=false;if(Math.abs(wp.x-4.5)<.05&&Math.abs(wp.z+8.9)<.05)o.visible=false});
+   const fr=new TH.Mesh(new TH.BoxGeometry(.86,1.78,.66),new TH.MeshLambertMaterial({color:0xe7e6e1}));fr.position.set(4.5,.89,-8.65);grp.add(fr);
+   const seam=new TH.Mesh(new TH.BoxGeometry(.8,.012,.02),dark);seam.position.set(4.5,1.18,-8.31);grp.add(seam);
+   const hm=new TH.MeshLambertMaterial({color:0x8a8e92});for(const y of [1.28,.86]){const h=new TH.Mesh(new TH.BoxGeometry(.018,.34,.03),hm);h.position.set(4.17,y,-8.29);grp.add(h)}
+   const fk=new TH.Mesh(new TH.BoxGeometry(.86,.06,.02),dark);fk.position.set(4.5,.03,-8.31);grp.add(fk);n.kfurn=1}
 }catch(e){console.warn('tex',e)}
 ZS.TEXN=n;
 }
