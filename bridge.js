@@ -1,6 +1,6 @@
 /* bridge.js — part of the game (installed by game.js, shares one object S with the other parts) */
 export default function install(ZS){
-const {THREE,$,sleep,cv,isLand,scene,camera,M,B,ctex,box,wall,shutter,AABB,stools,flo,BULB,bulbSet,STREAM,tapOn,tapOff,radio,fan,torch,person,pose,CROWD,atuk,HOME,QUEUE,showCrowd,ZONES,drawBoard,doorLeaf,WPS,A,AMBD,AEV,AMB,setTime,applyLights,flicker,P,objT,say,it,FEET,D,nightClock,setClock,CINE,csleep,cineIn,cineOut,camTo,yawTo,yawFrom,sp,shutBlock,tween,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,stOf,takeOrder,padReset,chStock,chRefill,KC,chWipe,chCups,atukLeave,drawClock,ALK,startAlarm,stopAlarm,lids,handAct,HMODE,ICF,EYE}=ZS;
+const {THREE,$,sleep,cv,isLand,scene,camera,M,B,ctex,box,wall,shutter,AABB,stools,flo,BULB,bulbSet,STREAM,tapOn,tapOff,radio,fan,torch,person,pose,CROWD,atuk,HOME,QUEUE,showCrowd,ZONES,drawBoard,doorLeaf,WPS,A,AMBD,AEV,AMB,setTime,applyLights,flicker,P,objT,say,it,FEET,D,nightClock,setClock,CINE,csleep,cineIn,cineOut,camTo,yawTo,yawFrom,sp,shutBlock,tween,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,stOf,takeOrder,padReset,padAdd,padDone,chStock,chRefill,KC,chWipe,chCups,atukLeave,drawClock,ALK,startAlarm,stopAlarm,lids,handAct,HMODE,ICF,EYE}=ZS;
 /* ---------- hook for the later days (day2.js ...) ---------- */
 /* ---- free doors: tap the door button to open it, tap again to close it (store room only so far) ---- */
 const DOORS=[];
@@ -21,7 +21,7 @@ async function dayCard(n,tm,ms=2600){const T=['','Opening','Again','The Knock','
   el.style.pointerEvents='';el.style.opacity=0}
 const G={torch,dayCard,KC,flo,wall,doorLeaf,regDoor,tm:nightClock,yawFrom,ZONES,AABB,AMB,person,THREE,scene,camera,P,EYE,A,CINE,D,WPS,atuk,CROWD,HOME,QUEUE,FEET,shutter,radio,BULB,STREAM,ALK,stain,cupsD,tick:[],day2:null,day3:null,day4:null,day5:null,stools,fan,
   $,sleep,say,sp,cineIn,cineOut,camTo,yawTo,csleep,tween,handAct,pose,objT,setClock,setTime,applyLights,bulbSet,flicker,tapOn,tapOff,lids,startAlarm,stopAlarm,drawClock,
-  showCrowd,drawBoard,day1Props,shutBlock,chWipe,chCups,chStock,chRefill,DRINKS,SERVED,stOf,takeOrder,padReset,mkDrink,svDrink,ctex,isLand,atukLeave,M,B,box,
+  showCrowd,drawBoard,day1Props,shutBlock,chWipe,chCups,chStock,chRefill,DRINKS,SERVED,stOf,takeOrder,padReset,padAdd,padDone,mkDrink,svDrink,ctex,isLand,atukLeave,M,B,box,
   DOORS,AEV,AMBD,get ac(){return ZS.ac},get master(){return ZS.master},get ambG(){return ZS.ambG},
   get lightF(){return ZS.lightF},get state(){return ZS.state},set state(v){ZS.state=v},get busy(){return ZS.busy},set busy(v){ZS.busy=v},
   setLights(v){ZS.lightsOn=v},setBlur(v){cv.style.transition='filter 1.4s';cv.style.filter=v?'blur(8px)':''}};G.mkCupG=ZS.mkCupG;
