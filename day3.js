@@ -393,7 +393,7 @@ async function choreRun(){if(G.busy||CINE.on||CH[ci].auto)return;G.busy=true;con
   await camTo(P.x,P.z,P.yaw,0,500);G.busy=false;await cineOut()}
 
 /* a landline phone on the hatch counter (only there for the evening call) */
-const PH=new THREE.Group();PH.position.set(.9,1.07,-3.72);PH.visible=false;scene.add(PH);
+const PH=new THREE.Group();PH.position.set(4.1,1.07,.6);PH.rotation.y=-Math.PI/2;PH.visible=false;scene.add(PH);
 {const R=M(0x8a1c1c),K=M(0x161616),Br=M(0xb89a4a),b=box;
 b(.23,.04,.19,R,0,.02,0,PH);const sl=b(.2,.035,.13,R,0,.06,-.012,PH);sl.rotation.x=.32;
 const dl=new THREE.Group();dl.position.set(0,.082,.02);dl.rotation.x=.32;PH.add(dl);
@@ -411,9 +411,9 @@ async function evening3(){
   PH.visible=true;PHH.position.y=.125;PHH.rotation.z=0;
   await card('LATE NIGHT',G.tm('5:40 PM'),1800);
   $('fade').style.opacity=0;G.state='d3_rule';objT('Answer the phone')}
-WPS.d3_rule={x:.9,z:-2.8,r:.7,go:1,fn:phone3};
+WPS.d3_rule={x:3.0,z:.6,r:.7,go:1,fn:phone3};
 async function phone3(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
-  await camTo(.9,-2.8,yawFrom(.9,-2.8,.9,-3.75),-.35,1000);
+  await camTo(3.0,.6,yawFrom(3.0,.6,4.1,.6),-.35,1000);
   for(let i=0;i<3;i++){A.tone(1400,1200,.18,.07,'square');await csleep(260);A.tone(1400,1200,.18,.07,'square');await csleep(700)}
   await say('The shop phone again. Atuk called yesterday at this time.',2600);
   handAct('reach',1200);A.click();PHH.position.y=.25;PHH.rotation.z=.5;
