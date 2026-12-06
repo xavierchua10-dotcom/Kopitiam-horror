@@ -35,9 +35,9 @@ function drinkCup(col,ice){const g=new THREE.Group();const c=new THREE.Mesh(ZS.m
 const DRINKS=[
  {k:'xmak',who:'MAK CIK',col:0xc08a52,st:'teh',ci:1,hx:-.35,ord:'Boy, one teh tarik. Pull it high like Atuk does.',note:'Mak Cik: teh tarik',name:'teh tarik',mk:'Teh tarik. Pull it high until the foam sits right.',sx:-3,sz:-2.6,px:-2.05,pz:-2.3,cz:-1.8,cx:-3,line:'Boy, teh tarik. Pull it high like Atuk does. Have you eaten yet? Today Mak Cik wants to go home early... something does not feel right.'},
  {k:'xseng',who:'AH SENG',col:0x7a5030,toast:true,ci:0,hx:.55,ord:'Kopi susu, one spoon only. And a roti bakar, less butter.',note:'Ah Seng: kopi susu + roti bakar',name:'kopi susu and roti bakar',mk:'Kopi susu. One spoon of condensed milk, stir slowly.',sx:-3,sz:-1.0,px:-2.05,pz:-1.2,cz:-1.8,cx:-3,line:'Boy, kopi susu. One spoon only. You remember or not? Last time you put two, I still never complain.'},
- {k:'xhas',who:'PAK HASSAN',col:0x2a1608,name:'kopi-O kosong',mk:'Kopi-O kosong. Black, no sugar. Easy.',sx:-.7,sz:-.9,px:0.0,pz:-.9,cz:-.1,cx:-.7,line:'Cucu Atuk! Kopi-O kosong. Your Atuk says you can brew it with your eyes closed now. ...That lorry outside again. Brakes sound funny.'},
- {k:'xmei',who:'MEI LING',col:0x6a4630,st:'tab',ice:true,name:'Milo ais',mk:'Milo ais. Scoop, stir, ice, a little extra Milo on top.',sx:-.7,sz:.7,px:0.0,pz:.7,cz:-.1,cx:-.7,line:'You look tired, boy. Not sleeping? Eat first, then work. Your mama will scold me if you faint.'},
- {k:'xraj',who:'RAJ',col:0x2a1a10,name:'kopi-O kurang manis',mk:'Kopi-O kurang manis. Black, a little less sugar.',sx:-3,sz:.4,px:-2.05,pz:.5,cz:1.62,cx:-3,line:'Hello, the usual please. Black coffee, less sugar. By the way, the fan you fixed for me last week is still running well.'}];
+ {k:'xhas',who:'PAK HASSAN',col:0x2a1608,ci:3,hx:-.2,ord:'Kopi-O kosong, please. Black, no sugar.',note:'Pak Hassan: kopi-O kosong',name:'kopi-O kosong',mk:'Kopi-O kosong. Black, no sugar. Easy.',sx:-.7,sz:-.9,px:0.0,pz:-.9,cz:-.1,cx:-.7,line:'Cucu Atuk! Kopi-O kosong. Your Atuk says you can brew it with your eyes closed now. ...That lorry outside again. Brakes sound funny.'},
+ {k:'xmei',who:'MEI LING',col:0x6a4630,ci:4,hx:.3,ord:'Milo ais, please. Extra Milo on top.',note:'Mei Ling: Milo ais',st:'tab',ice:true,name:'Milo ais',mk:'Milo ais. Scoop, stir, ice, a little extra Milo on top.',sx:-.7,sz:.7,px:0.0,pz:.7,cz:-.1,cx:-.7,line:'You look tired, boy. Not sleeping? Eat first, then work. Your mama will scold me if you faint.'},
+ {k:'xraj',who:'RAJ',col:0x2a1a10,ci:2,hx:.15,ord:'Hello, the usual please. Black coffee, less sugar.',note:'Raj: kopi-O kurang manis',name:'kopi-O kurang manis',mk:'Kopi-O kurang manis. Black, a little less sugar.',sx:-3,sz:.4,px:-2.05,pz:.5,cz:1.62,cx:-3,line:'Hello, the usual please. Black coffee, less sugar. By the way, the fan you fixed for me last week is still running well.'}];
 /* ---- order notebook, tap steps, tray, hatch customers ---- */
 const PAD=document.createElement('div');PAD.style.cssText='position:fixed;left:10px;top:88px;z-index:30;min-width:150px;max-width:50vw;padding:7px 12px 8px;background:rgba(238,226,186,.95);color:#2c2418;font:600 13px/1.55 system-ui,sans-serif;border-radius:4px;box-shadow:0 2px 8px #0008;transform:rotate(-1.2deg);display:none;pointer-events:none';
 PAD.innerHTML='<div style="font-size:11px;letter-spacing:.14em;opacity:.7;margin-bottom:2px">ORDERS</div><div class="pl"></div>';document.body.appendChild(PAD);
@@ -59,11 +59,14 @@ async function walkPath(q,path,spd=1.8){let cx=q.position.x,cz=q.position.z;for(
 /* the 2 customers who waited outside walk to the kitchen hatch and stand there */
 function hatchIn(){[DRINKS[1],DRINKS[0]].forEach((d,i)=>{(async()=>{const q=CROWD[d.ci];await sleep(i*1100);q.visible=true;pose(q,0,'stand');await walkPath(q,[[-.9,4.7],[-.6,2.6],[.2,1.2],[.2,-3.0],[d.hx,-3.1]],1.8);q.rotation.y=0;pose(q,0,'stand')})()})}
 let seatedN=0;
-function seatWalk(d){const q=CROWD[d.ci],h=HOME[d.ci];const via=d.ci===1?[[-1.85,-3.1],[-2.9,-3.1]]:[[-1.85,-3.1],[-1.85,-1.0],[-2.4,-1.0]];
-  walkPath(q,[...via,[h[0],h[1]]],1.5).then(()=>{q.rotation.y=h[2];pose(q,0,'sit');if(++seatedN>=2)D.crowd=true})}
+const SVIA={0:[[-1.85,-3.1],[-1.85,-1.0],[-2.4,-1.0]],1:[[-1.85,-3.1],[-2.9,-3.1]],2:[[-1.85,-3.1],[-1.85,.4],[-2.4,.4]],3:[[-.7,-3.0]],4:[[.2,-3.0],[.2,.7],[-.4,.7]]};
+function seatWalk(d){const q=CROWD[d.ci],h=HOME[d.ci];
+  walkPath(q,[...SVIA[d.ci],[h[0],h[1]]],1.5).then(()=>{q.rotation.y=h[2];pose(q,0,'sit');if(++seatedN>=2)D.crowd=true})}
 async function takeOrder(d){
-  const q=CROWD[d.ci];q.visible=true;if(Math.hypot(q.position.x-d.hx,q.position.z+3.1)>.5){q.position.set(d.hx,0,-3.1);q.rotation.y=0;pose(q,0,'stand')}
-  const px=d.hx*.5,pz=-5.0;await camTo(px,pz,yawFrom(px,pz,d.hx,-3.3),-.02,1100);
+  const q=CROWD[d.ci];const px=d.hx*.5,pz=-5.0;
+  if(Math.hypot(q.position.x-d.hx,q.position.z+3.1)>.5){q.position.set(-.9,0,4.8);q.rotation.y=0;q.visible=true;pose(q,0,'stand');
+    await camTo(px,pz,yawFrom(px,pz,d.hx,-3.3),-.02,900);await walkPath(q,[[-.6,2.6],[.2,1.2],[.2,-3.0],[d.hx,-3.1]],2.0);q.rotation.y=0;pose(q,0,'stand');await csleep(300)}
+  q.visible=true;await camTo(px,pz,yawFrom(px,pz,d.hx,-3.3),-.02,900);
   await say(sp(d.who,d.ord),Math.max(2800,d.ord.length*65));
   ZS.handAct('reach',1800);padAdd(d);A.nz(.5,3000,2000,.05,'highpass');await csleep(1500);
   await say(sp('YOU','Coming right up.'),1800);
@@ -414,5 +417,5 @@ function d1tick(dt){
   if(CHATST.includes(ZS.state)){chatT-=dt;
     if(chatT<0&&!ZS.busy&&!$('sub').classList.contains('on')){let bi=-1,bd2=2.6;CROWD.forEach((c,i)=>{const d=c.visible?Math.hypot(c.position.x-P.x,c.position.z-P.z):9;if(d<bd2){bd2=d;bi=i}});if(bi>=0){const left=CHAT[bi].map((_,k)=>k).filter(k=>!CHATUSED.has(bi+':'+k));if(left.length){const k=left[Math.random()*left.length|0];CHATUSED.add(bi+':'+k);chatT=9+Math.random()*7;say('"'+CHAT[bi][k]+'"',2600,CROWD[bi])}else chatT=5}}
     ambT-=dt;if(ambT<0){ambT=1+Math.random()*1.8;const v=P.z<4?1:.25;A.nz(.4,300+Math.random()*300,600+Math.random()*400,.03*v,'bandpass',1.2);if(Math.random()<.4)A.tone(2400,1800,.06,.025*v)}}}
-Object.assign(ZS,{takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
+Object.assign(ZS,{padReset,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
 }

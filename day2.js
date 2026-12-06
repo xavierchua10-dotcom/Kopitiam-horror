@@ -43,8 +43,8 @@ const card=async(h,sm,ms=2400)=>{const dc=$('dcard');dc.innerHTML=h+'<small>'+sm
 async function start(){
   G.busy=true;G.state='d2_intro';objT('');
   setTime('day');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');drawClock(7,30);crack.visible=false;MIR.on(false);
-  shutter.position.y=3.6;shutBlock(false);drawBoard(2);day1Props(true);
-  showCrowd(true);D.crowd=true;CROWD.forEach((c,i)=>{c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.y=HOME[i][2];pose(c,0,'sit')});
+  shutter.position.y=1.2;shutBlock(true);drawBoard(2);day1Props(true);G.padReset&&G.padReset();
+  showCrowd(false);D.crowd=false;
   atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;pose(atuk,0,'stand');FEET.visible=false;
   window.__doorG.rotation.y=0;CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;lids(0,0);G.setBlur(true);
   $('fade').style.transition='opacity 1s';$('fade').style.opacity=1;
@@ -61,82 +61,59 @@ async function start(){
   EYE.y=1.6;CINE.noclip=false;await cineOut();
   G.state='d2_go';objT('Go to the kopitiam');G.busy=false}
 
-/* ---------- the shop: everyone is already inside, saying yesterday's words ---------- */
-async function greet(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
-  await pace(2.95,3.05);
-  await camTo(P.x,P.z,yawTo(-3,-1),-.02,900);
-  await say('"Petrol went up again, you know?"',2300,CROWD[0]);
-  await say('"The roti bakar here is really good."',2300,CROWD[1]);
-  await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,900);
-  await say('Nobody looks up. Same words as yesterday. Same order.',2600);
-  await say(sp('ATUK','You are late today. The customers are already waiting outside.'),2800);
-  await say(sp('YOU','Atuk... they are already inside.'),2200);
-  await say(sp('ATUK','Hm? ...The kopi is ready. But nobody has wiped the tables. Go on.'),3000);
-  await say(sp('YOU','He said that yesterday. Every word.'),2400);
-  await camTo(P.x,P.z,0,0,700);
+/* ---------- the shop is closed: you open it yourself ---------- */
+WPS.d2_go={x:.9,z:5.5,r:.7,go:1,fn:arrive2};
+async function arrive2(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  await camTo(.3,5.0,0,.04,1200);
+  await say(sp('YOU','Atuk is on holiday. I open the shop myself today.'),2800);
+  await say(sp('YOU',"Seven o'clock, same as yesterday."),2400);
+  G.state='d2_open';objT('Lift the shutter');G.busy=false;await cineOut()}
+WPS.d2_in={x:.9,z:3.2,r:.7,go:1,fn:greet2};
+async function greet2(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  await camTo(P.x,P.z,0,-.02,800);
+  await say("Atuk's chair is empty. Only the fan, turning.",2600);
+  await say(sp('YOU','Okay. Kitchen first. Then the customers.'),2400);
   G.state='d2_chores';setClock('7:10 AM');ci=0;objT(CH[0].obj);G.busy=false;await cineOut()}
 
-WPS.d2_go={x:2.8,z:3.05,r:.6,go:1,fn:greet};
-/* chores today: wipe the table, clear the cups */
-const CH=[{x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',run:async()=>{await chWipe()}},
-          {x:-2.0,z:-1.8,tx:-3,tz:-1.8,obj:'Clear the cups',run:async()=>{await chCups();
-            await say('Cold. A skin on top. Still full from yesterday.',2600);await say(sp('YOU','Nobody ever touches the kopi.'),2200);
-            await say(sp('ATUK','Just fill the machine, cucu.'),2400)}},
-          {x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get kopi powder from the store room',run:async()=>{await chStock();
+/* a landline phone on the hatch counter (only there for the evening call) */
+const PH=new THREE.Group();PH.position.set(.9,1.07,-3.72);PH.visible=false;scene.add(PH);
+G.box(.2,.05,.15,G.M(0x141414),0,.025,0,PH);const PHH=new THREE.Group();PHH.position.set(0,.065,0);PH.add(PHH);G.box(.22,.035,.05,G.M(0x141414),0,0,0,PHH);
+
+/* chores, then the five regulars one by one: order, make, serve, and a small scare after each */
+const CH=[{x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',clk:'7:20 AM',run:async()=>{await chWipe()}},
+          {x:-2.0,z:-1.8,tx:-3,tz:-1.8,obj:'Clear the cups',clk:'7:30 AM',run:async()=>{await chCups();
+            await say('Cold. A skin on top. Still full from yesterday.',2600);await say(sp('YOU','Nobody ever touches the kopi.'),2200)}},
+          {x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get kopi powder from the store room',clk:'7:40 AM',run:async()=>{await chStock();
             await say(sp('YOU','Already the last bag? I filled the shelf yesterday.'),2800)}},
-          {x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,obj:'Refill the machine',run:async()=>{await chRefill();
-            await say(sp('ATUK','The kopi powder runs out fast, does it not? Atuk makes extra every night.'),3200);
-            await say(sp('YOU','Extra? For who? Nobody drinks it.'),2400);
-            await csleep(700);
-            await say(sp('ATUK','...Never mind, cucu. Go on.'),2600)}}];
+          {x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,obj:'Refill the machine',clk:'7:50 AM',run:async()=>{await chRefill();
+            await say(sp('YOU','Atuk makes extra every night, he said. For who? Nobody drinks it.'),3200)}}];
 let ci=0;
 WPS.d2_chores={get x(){return CH[Math.min(ci,CH.length-1)].x},get z(){return CH[Math.min(ci,CH.length-1)].z},get tx(){return CH[Math.min(ci,CH.length-1)].tx},get tz(){return CH[Math.min(ci,CH.length-1)].tz},get lab(){return CH[Math.min(ci,CH.length-1)].obj},manual:true,r:.6,go:1,get fn(){return choreRun}};
 async function choreRun(){if(G.busy||CINE.on)return;G.busy=true;const i=ci;A.click();await cineIn();await CH[i].run();
-  ci++;setClock(['8:05 AM','9:10 AM','9:25 AM','9:40 AM'][i]);
-  if(ci>=CH.length){G.state='d2_radio';objT('Check the radio')}else objT(CH[ci].obj);
+  ci++;if(CH[i].clk)setClock(CH[i].clk);
+  if(ci>=CH.length){await evening2()}else objT(CH[ci].obj);
   await camTo(P.x,P.z,P.yaw,0,500);G.busy=false;await cineOut()}
 
-/* ---------- the radio ---------- */
-WPS.d2_radio={x:3.5,z:.1,r:.6,go:1,fn:radioScene};
-async function radioScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+/* ---------- the scares between customers (nobody to ask, so you talk to yourself) ---------- */
+async function scareRadio(){
   await camTo(3.5,.05,yawFrom(3.5,.05,4.15,-.2),-.55,1100);
   A.static(.05);await say('The radio is on. Nobody touched it.',2200);
-  /* faint static under the room; every customer goes silent and turns to the radio at once */
   G.AMB&&G.AMB.duck&&G.AMB.duck(6500);A.static(.09);await csleep(900);
-  const rx=3.5+.65,rz=-.2;
-  CROWD.forEach(c=>{c.rotation.y=yawFrom(c.position.x,c.position.z,rx,rz)});
+  CROWD.forEach(c=>{if(c.visible)c.rotation.y=yawFrom(c.position.x,c.position.z,4.15,-.2)});
   await say('Everyone has stopped talking. Only the fan.',2400);
-  A.static(.12);
-  await say('"...lori hilang kawalan..."',3000);
-  A.static(.18);await csleep(700);
-  /* the radio dies by itself; Atuk stays at his table, does not shout, and does not look */
-  await csleep(500);
+  A.static(.12);await say('"...lori hilang kawalan..."',3000);
+  A.static(.18);await csleep(1200);
   A.static(0);A.click();await csleep(1400);
-  await say(sp('ATUK','Turn it off, cucu. It is bad luck to listen.'),2600);
-  await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.0,1100);
-  await tween(k=>{atuk.position.x=3.9+Math.sin(k*60)*.012*(1-k)},700);
-  atuk.rotation.y=Math.atan2(-(P.x-atuk.position.x),-(P.z-atuk.position.z));
   await say(sp('YOU','...Lori? What lorry?'),1800);
-  await say(sp('ATUK','It is nothing. Go and wash your face.'),2200);
-  /* the customers carry on as if nothing happened */
-  CROWD.forEach((c,i)=>{c.rotation.y=HOME[i][2]});
-  setTimeout(()=>say('"The roti bakar here is really good."',2200,CROWD[1]),1200);
-  /* he goes back to his table while the camera drifts down the hall: the tap is running */
-  const back=(async()=>{const x0=atuk.position.x,z0=atuk.position.z,tx=3.9,tz=3.5;atuk.rotation.y=Math.atan2(-(tx-x0),-(tz-z0));
-    await tween(k=>{atuk.position.set(x0+(tx-x0)*k,0,z0+(tz-z0)*k);pose(atuk,performance.now()/170,'walk')},2200);
-    atuk.rotation.y=1.0;pose(atuk,0,'stand')})();
+  await say(sp('YOU','Turn it off. It feels like bad luck to listen.'),2400);
+  CROWD.forEach((c,i)=>{if(c.visible)c.rotation.y=HOME[i][2]});
   await camTo(1.0,2.5,yawFrom(1.0,2.5,-7,2.5),0,1500);
   tapOn();await csleep(600);
   for(const v of[.8,.2,.7,.1,.9]){bulbSet(v);await csleep(130)}
   bulbSet(1);
   await say('Water running. Down the hall.',2400);
-  await say(sp('YOU',"The tap... I'll go look."),1900);
-  await back;
-  G.state='d2_bath';setClock('10:15 AM');objT('The tap is running again');G.busy=false;await cineOut()}
-
-/* ---------- the bathroom: tap, mirror ---------- */
-WPS.d2_bath={x:-7.7,z:2.5,r:.6,go:1,fn:bathScene};
-async function bathScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  await say(sp('YOU',"The tap... after this order."),2000)}
+async function scareBath(){
   await camTo(-7.7,2.5,yawFrom(-7.7,2.5,-7.7,1.1),-.05,1300);
   await say(sp('YOU','Again. I turned this off yesterday.'),2200);
   /* the water keeps running while you look up into the mirror */
@@ -163,31 +140,69 @@ async function bathScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await say(sp('YOU',"It wasn't there yesterday."),2200);
   await camTo(-7.9,2.6,yawFrom(-7.9,2.6,-6,2.5),0,1000);
   applyLights(1);bulbSet(1);
-  G.state='d2_back';setClock('10:25 AM');objT('Tell Atuk');G.busy=false;await cineOut()}
+}
+async function scareCup(){
+  const g=new THREE.Group();g.add(new THREE.Mesh(G.mkCupG(1.4,0),G.M(0xe4e0d2,{side:THREE.DoubleSide})));
+  const l=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.085,8),G.M(0x4a2a14));l.position.y=.05;g.add(l);g.position.set(0,1.075,-3.8);scene.add(g);
+  await camTo(.1,-2.5,yawFrom(.1,-2.5,0,-3.8),-.35,1200);
+  await say('A cup on the hatch counter. Kopi. Still hot.',2600);
+  await say(sp('YOU','I did not make that.'),2000);
+  await flicker([.4,1,.2,.9],90);scene.remove(g);
+  await csleep(600);
+  await say(sp('YOU','Gone. Nobody ordered that.'),2200)}
+async function scareShadow(){
+  await camTo(0,-2.6,yawFrom(0,-2.6,0,-4.5),-.02,1200);
+  await say('The hatch window is dark. The kitchen light is flickering.',2600);
+  const F=G.FIG;F.position.set(.1,0,-5.6);F.rotation.y=Math.PI;
+  await flicker([.6,.1,.5,0,.4],110);F.visible=true;bulbSet(.35);
+  A.tone(60,45,1.8,.08,'sine');await csleep(1300);
+  await flicker([.1,0,.5,0,.2,0],90);F.visible=false;bulbSet(1);applyLights(1);
+  await say(sp('YOU','...Someone was standing in the kitchen.'),2400);
+  await say(sp('YOU','No. Just the lights.'),2000)}
+async function scareWall(){
+  await camTo(P.x,P.z,yawFrom(P.x,P.z,-3,-1),-.02,900);
+  G.AMB&&G.AMB.duck&&G.AMB.duck(7000);
+  await say('It goes quiet. Even the fan.',2200);
+  CROWD.forEach(c=>{if(c.visible)c.rotation.y=Math.PI/2});
+  await say('Everyone has turned to face the wall. All five.',2800);
+  await say(sp('YOU','...Hello? Your drinks are getting cold.'),2200);
+  await csleep(1400);
+  CROWD.forEach((c,i)=>{if(c.visible)c.rotation.y=HOME[i][2]});
+  A.click();await say('"Petrol went up again, you know?"',2300,CROWD[0]);
+  await say(sp('YOU','Like nothing happened.'),2000)}
+const D2=G.DRINKS,ORD=[D2[1],D2[0],D2[4],D2[2],D2[3]],SC=[scareRadio,scareBath,scareCup,scareShadow,scareWall];
+const clk2=m=>{const h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+':'+String(mm).padStart(2,'0')+(h>=12?' PM':' AM')};
+ORD.forEach((d,k)=>{const nm=d.who.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase());const t=495+k*75;
+  CH.push({x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,obj:"Take "+nm+"'s order",clk:clk2(t),run:async()=>{await G.takeOrder(d);if(k===0)await say(sp('YOU','He said that yesterday. Every word.'),2400)}});
+  CH.push({...G.stOf(d),obj:'Make '+d.name,clk:clk2(t+25),run:()=>G.mkDrink(d)});
+  CH.push({x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+nm,clk:clk2(t+50),run:async()=>{await G.svDrink(d);await SC[k]()}})});
 
-/* ---------- Atuk, then evening ---------- */
-WPS.d2_back={x:2.8,z:3.05,r:.6,go:1,fn:atukDay};
-WPS.d2_rule={x:2.8,z:3.05,r:.6,go:1,fn:atukRule};
-async function atukDay(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
-  await pace(2.95,3.05);await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,500);
-  await say(sp('ATUK','Is it fixed? Good boy. You look pale. Did you sleep enough?'),3000);
-  await say(sp('YOU','Atuk... the radio said lorry.'),2200);
-  await say(sp('ATUK','Sit down and eat. Do not think too much.'),2600);
-  await say(sp('ATUK','Stay a while, cucu. Atuk will make roti bakar.'),2800);
+/* ---------- evening: Atuk phones the shop ---------- */
+async function evening2(){
   $('fade').style.transition='opacity 1.4s';$('fade').style.opacity=1;await sleep(1600);
-  showCrowd(false);atuk.visible=true;atuk.position.set(3.9,0,3.5);atuk.rotation.y=1.0;
-  setTime('dusk');setClock('5:40 PM');P.x=.6;P.z=2.3;P.yaw=-2.14;P.pitch=0;P.tx=null;
+  showCrowd(false);G.padReset&&G.padReset();tapOff();
+  setTime('dusk');setClock('5:40 PM');P.x=1.0;P.z=-1.5;P.yaw=0;P.pitch=0;P.tx=null;
+  PH.visible=true;PHH.position.y=.065;PHH.rotation.z=0;
   await card('LATE NIGHT',G.tm('5:40 PM'),1800);
-  $('fade').style.opacity=0;G.state='d2_rule';objT('Talk to Atuk');G.busy=false;await cineOut()}
-async function atukRule(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
-  await pace(2.95,3.05);await camTo(P.x,P.z,yawTo(atuk.position.x,atuk.position.z),.02,500);
-  await say(sp('ATUK','The same as yesterday. Tonight, if anybody knocks...'),2800);
+  $('fade').style.opacity=0;G.state='d2_rule';objT('Answer the phone')}
+WPS.d2_rule={x:.9,z:-2.8,r:.7,go:1,fn:phoneRule};
+async function phoneRule(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  await camTo(.9,-2.8,yawFrom(.9,-2.8,.9,-3.75),-.35,1000);
+  for(let i=0;i<3;i++){A.tone(1400,1200,.18,.07,'square');await csleep(260);A.tone(1400,1200,.18,.07,'square');await csleep(700)}
+  await say('The shop phone. Late at night. Nobody ever calls.',2600);
+  handAct('reach',1200);A.click();PHH.position.y=.2;PHH.rotation.z=.5;
+  await say(sp('YOU','Hello? ...Atuk?'),1800);
+  await say(sp('ATUK','Cucu. It is Atuk. Is the shop okay?'),2600);
+  await say(sp('YOU','Everyone came. Same as always. Same words, too.'),2800);
+  await say(sp('ATUK','...Listen. Tonight, if anybody knocks...'),2800);
   await say(sp('ATUK','Only three knocks. For anything else, do not open.'),2800);
   await say(sp('YOU>ATUK','Even if they call my name?'),2000);
   await csleep(900);
   await say(sp('ATUK','...Especially if they call your name.'),3000);
-  await say(sp('ATUK','Atuk is going home now. Before you lock up: mop the floor, clear the cups, and take the rubbish out the back.'),3800);
-  G.busy=false;atukLeave();
+  await say(sp('ATUK','Before you lock up: mop the floor, clear the cups, and take the rubbish out the back.'),3800);
+  await say(sp('YOU','Atuk? ...Hello?'),1800);
+  A.click();PH.visible=false;await say('The line is dead.',2200);
+  G.busy=false;
   if(G.closeInit){G.state='d2_close';G.closeInit(2)}else{G.state='d2_lock';objT('Lock up');setClock('6:00 PM')}
   await cineOut()}
 
