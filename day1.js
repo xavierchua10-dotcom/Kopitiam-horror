@@ -59,20 +59,24 @@ async function walkPath(q,path,spd=1.8){let cx=q.position.x,cz=q.position.z;for(
 /* the 2 customers who waited outside walk to the kitchen hatch and stand there */
 function hatchIn(){[DRINKS[1],DRINKS[0]].forEach((d,i)=>{(async()=>{const q=CROWD[d.ci];await sleep(i*1100);q.visible=true;pose(q,0,'stand');await walkPath(q,[[-.9,4.7],[-.6,2.6],[.2,1.2],[.2,-3.0],[d.hx,-3.1]],1.8);q.rotation.y=0;pose(q,0,'stand')})()})}
 let seatedN=0;
+const bellG=new THREE.Group();bellG.scale.setScalar(1.5);bellG.position.set(.95,1.0,-3.88);scene.add(bellG);
+{const br=M(0xc9a24a,{metalness:.8,roughness:.3});const dome=new THREE.Mesh(new THREE.SphereGeometry(.05,14,8,0,Math.PI*2,0,Math.PI/2),br);bellG.add(dome);const bs=new THREE.Mesh(new THREE.CylinderGeometry(.055,.06,.012,14),br);bs.position.y=.006;bellG.add(bs);const kn=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),br);kn.position.y=.056;bellG.add(kn)}
+async function bell2(){for(let n=0;n<2;n++){try{A.tone(2093,2070,1.0,.07,'sine');A.tone(5020,4980,.5,.03,'sine')}catch(_){}tween(k=>{bellG.position.y=1.0+.012*Math.sin(k*Math.PI)},160);await csleep(520)}}
+
 const SVIA={0:[[-1.85,-3.1],[-1.85,-1.0],[-2.4,-1.0]],1:[[-1.85,-3.1],[-2.9,-3.1]],2:[[-1.85,-3.1],[-1.85,.4],[-2.4,.4]],3:[[-.7,-3.0]],4:[[.2,-3.0],[.2,.7],[-.4,.7]]};
 function seatWalk(d){const q=CROWD[d.ci],h=HOME[d.ci];
   walkPath(q,[...SVIA[d.ci],[h[0],h[1]]],1.5).then(()=>{q.rotation.y=h[2];pose(q,0,'sit');if(++seatedN>=2)D.crowd=true})}
 async function takeOrder(d){
   const q=CROWD[d.ci];const px=d.hx*.5,pz=-5.0;
   if(Math.hypot(q.position.x-d.hx,q.position.z+3.1)>.5){q.position.set(-.9,0,4.8);q.rotation.y=0;q.visible=true;pose(q,0,'stand');
-    await camTo(px,pz,yawFrom(px,pz,d.hx,-3.3),-.02,900);await walkPath(q,[[-.6,2.6],[.2,1.2],[.2,-3.0],[d.hx,-3.1]],2.0);q.rotation.y=0;pose(q,0,'stand');await csleep(300)}
+    await camTo(px,pz,yawFrom(px,pz,d.hx,-3.3),-.02,900);await walkPath(q,[[-.6,2.6],[.2,1.2],[.2,-3.0],[d.hx,-3.1]],2.0);q.rotation.y=0;pose(q,0,'stand');await csleep(300);await bell2();await csleep(300)}
   q.visible=true;await camTo(px,pz,yawFrom(px,pz,d.hx,-3.3),-.02,900);
   await say(sp(d.who,d.ord),Math.max(2800,d.ord.length*65));
   ZS.handAct('reach',1800);padAdd(d);A.nz(.5,3000,2000,.05,'highpass');await csleep(1500);
   await say(sp('YOU','Coming right up.'),1800);
   seatWalk(d);await csleep(500)}
 /* stations: the kopi machine, the tea machine (both on the back counter) and the prep table in the middle */
-const ST={kopi:{x:-1.4,z:-8.4,y:.965,px:-.95,pz:-7.7,tx:-1.4,tz:-8.4,pit:-.5},teh:{x:-.95,z:-8.4,y:.965,px:-.5,pz:-7.7,tx:-.95,tz:-8.4,pit:-.5},tab:{x:1.2,z:-6.1,y:.93,px:1.2,pz:-5.35,tx:1.2,tz:-6.2,pit:-.62},toast:{px:1.62,pz:-5.35,tx:1.62,tz:-6.25,pit:-.62}};
+const ST={kopi:{x:-1.4,z:-8.38,y:.965,px:-.95,pz:-7.7,tx:-1.4,tz:-8.4,pit:-.5},teh:{x:-.95,z:-8.38,y:.995,px:-.5,pz:-7.7,tx:-.95,tz:-8.4,pit:-.5},tab:{x:1.2,z:-6.1,y:.93,px:1.2,pz:-5.35,tx:1.2,tz:-6.2,pit:-.62},toast:{px:1.62,pz:-5.35,tx:1.62,tz:-6.25,pit:-.62}};
 const stOf=d=>{const s=ST[d.toast?'toast':(d.st||'kopi')];return{x:s.px,z:s.pz,tx:s.tx,tz:s.tz}};
 const ICEM=new THREE.MeshStandardMaterial({color:0xdff3ff,roughness:.12,transparent:true,opacity:.72,depthWrite:false});
 const ICEC=[0,1,2,3,4].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.034,.034,.034),ICEM);m.visible=false;scene.add(m);return m});
@@ -165,7 +169,7 @@ async function svDrink(d){
 {const i=CH.length;CH.push({k:'xstk',x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get kopi powder from the store room',fn:()=>runChore(i),run:chStock});const j=CH.length;CH.push({k:'xrf',x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,obj:'Refill the kopi machine',fn:()=>runChore(j),run:chRefill})}
 const tcase=w=>w.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase());
 const D1D=[DRINKS[0],DRINKS[1]];
-D1D.forEach(d=>{const i=CH.length;CH.push({k:d.k+'o',x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,obj:'Wait for the customers',auto:true,fn:()=>runChore(i),run:()=>takeOrder(d)})});
+D1D.forEach(d=>{const i=CH.length;CH.push({k:d.k+'o',x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,obj:'Serve the customer',auto:true,fn:()=>runChore(i),run:()=>takeOrder(d)})});
 D1D.forEach(d=>{mkSteps(d).forEach(st=>{const i=CH.length;CH.push({k:d.k+st.part,...st,fn:()=>runChore(i)})});const j=CH.length;CH.push({k:d.k+'s',x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+tcase(d.who),fn:()=>runChore(j),run:()=>svDrink(d)})});
 const KBAG=new THREE.Group();KBAG.visible=false;scene.add(KBAG);box(.15,.22,.08,M(0x5a3a22),0,0,0,KBAG);box(.155,.07,.085,M(0xc8a050),0,.02,0,KBAG);
 async function chStock(){
@@ -247,7 +251,7 @@ async function atukLeave(){D.walking=true;const path=[[1.0,3.6],[.9,5],[5.8,13.2
   for(const [tx,tz] of path){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz);atuk.rotation.y=Math.atan2(-dx,-dz);const x0=cx,z0=cz;await tween(k=>{atuk.position.set(x0+dx*k,0,z0+dz*k);pose(atuk,performance.now()/170,'walk')},L/2.2*1000);cx=tx;cz=tz}
   atuk.visible=false;pose(atuk,0,'stand');D.walking=false}
 async function atukAct(){ZS.busy=true;A.click();
-  if(ZS.state==='d1_greet'){await say(sp('ATUK','You are late today. The customers are already waiting.'),2800);await say(sp('ATUK','The sugar is empty and the kopi powder is low. Do the kitchen first, then take their orders at the hatch.'),3400);ZS.state='d1_chores';setClock('7:10 AM');refreshObj();ZS.busy=false;return}
+  if(ZS.state==='d1_greet'){await say(sp('ATUK','You are late today. The shop is not ready.'),2800);await say(sp('ATUK','The sugar is empty and the kopi powder is low. Do the kitchen first. The customers will come soon.'),3400);ZS.state='d1_chores';setClock('7:10 AM');refreshObj();ZS.busy=false;return}
   if(ZS.state==='d1_report'){SERVED.forEach(c=>c.visible=false);await say(sp('ATUK','Good. Not bad at all. Sit down and eat some roti bakar first.'),2800);await say(sp('ATUK','The bathroom light is flickering again. Go and have a look.'),2800);ZS.state='d1_bath';setClock('11:40 AM');objT('Check the bathroom light');ZS.busy=false;return}
   if(ZS.state==='d1_back'){await say(sp('ATUK','Is it fixed? Good boy.'),2200);await say(sp('ATUK','Now sit down. Let Atuk look at the customers for a while.'),2800);await toEvening();return}
   if(ZS.state==='d1_rule'){await d1Evening();return}}
@@ -364,19 +368,17 @@ async function crowdWake(){
   await say(sp('ATUK','They have all gone home, cucu. Everyone has gone home.'),3000);
   await sleep(500)}
 async function d1Knock(){ZS.busy=true;ZS.state='d1_knock';await cineIn();
-  await camTo(.3,4.6,0,.04,1800);
+  await camTo(.3,4.6,yawFrom(.3,4.6,1.9,5.0),.04,1800);
   await say(sp('YOU',"Atuk, I'm here."),1700);
-  const q=QUEUE[1],qy=q.rotation.y,qx=q.position.x,qz=q.position.z;await tween(k=>{q.rotation.y=qy+((Math.atan2(-(.3-qx),-(4.6-qz))-qy+Math.PI*3)%(Math.PI*2)-Math.PI)*k},350);
-  await camTo(-.3,4.7,Math.atan2(-(qx+.3),-(qz-4.7)),.05,850);
-  await say('"Boss, are you not open yet?"',2300,q);q.rotation.y=qy;
-  await camTo(.3,4.6,0,.04,850);
   await say(sp('ATUK','Good morning, boy. Before I open, the rules.'),2600);
   await say(sp('ATUK','The shutter comes down at six. Nobody comes in after dark.'),3200);
   await say(sp('ATUK','And kopi for everyone. Even the ones you do not see.'),3000);
-  await say(sp('ATUK','Now. The customers are waiting.'),2200);
-  ZS.handAct('lift',1900);A.scrape();shutBlock(false);atuk.visible=true;await tween(k=>{shutter.position.y=1.2+2.4*k},1900);
+  await say(sp('ATUK','Now. Open up.'),1800);
+  await camTo(.3,4.6,0,.04,800);
+  ZS.handAct('lift',1900);A.scrape();shutBlock(false);await tween(k=>{shutter.position.y=1.2+2.4*k},1900);
+  walkPath(atuk,[[1.5,4.9],[1.4,3.4],[3.9,3.5]],1.7).then(()=>{atuk.rotation.y=1.0;pose(atuk,0,'stand')});
   await camTo(P.x,P.z,0,.03,500);
-  ZS.state='d1_greet';setClock('7:02 AM');objT('Go inside');hatchIn();await say('Warm air. Toast. Two customers head for the kitchen hatch.',2600);
+  ZS.state='d1_greet';setClock('7:02 AM');objT('Go inside');await say('Warm air. The shop is still empty.',2400);
   await cineOut();ZS.busy=false}
 /* ---- wake-up opening: alarm, blinking, snooze, grab the clock ---- */
 box(.5,.5,.4,M(0x5a3a28),14.4,.25,15.85);AABB.push([14.15,14.65,15.65,16.05]);
@@ -416,7 +418,7 @@ async function wakeUp(){
   ZS.EYE.y=1.6;CINE.noclip=false;await cineOut();cv.style.transition='';cv.style.filter=''}
 async function beginDay1(){
   setTime('day');ZS.lightsOn=true;applyLights(1);objT('');bulbSet(1);tapOff();ci=0;KC.visible=false;setClock('6:30 AM');
-  shutter.position.y=1.2;shutBlock(true);showCrowd(false);D.crowd=false;padReset();seatedN=0;QUEUE.forEach((q,i)=>{q.visible=(i===1||i===4);q.position.set(QPOS[i][0],0,QPOS[i][1]);q.rotation.y=QPOS[i][2];pose(q,0,'stand')});drawBoard(1);day1Props(true);
+  shutter.position.y=1.2;shutBlock(true);showCrowd(false);D.crowd=false;padReset();seatedN=0;QUEUE.forEach((q,i)=>{q.visible=false;q.position.set(QPOS[i][0],0,QPOS[i][1]);q.rotation.y=QPOS[i][2];pose(q,0,'stand')});atuk.visible=true;atuk.position.set(1.9,0,5.0);atuk.rotation.y=yawFrom(1.9,5.0,.3,4.6);pose(atuk,0,'stand');drawBoard(1);day1Props(true);
   P.x=13;P.z=17.4;P.yaw=Math.PI/2;P.pitch=0;P.tx=null;
   window.__doorG.rotation.y=0;if(AABB.indexOf(DOORBLK)<0)AABB.push(DOORBLK);
   ZS.state='d1_intro';await ZS.dayCard(1,'6:30 AM',2800);
