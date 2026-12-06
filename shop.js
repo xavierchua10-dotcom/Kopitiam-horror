@@ -55,7 +55,7 @@ function flo(x0,x1,z0,z1,ca,cb){const t=ctex(16,16,c=>{c.fillStyle=ca;c.fillRect
 const steel=M(0x9aa0a6),dsteel=M(0x6b7075);
 /* kitchen: x -2.5..5, z -7..-4 */
 flo(-2.5,5,-9,-4,'#8a928c','#6d7570');wall(7.5,3,1.25,1.5,-9,0);wall(3,3,-2.5,1.5,-5.5,Math.PI/2);wall(3,3,5,1.5,-5.5,-Math.PI/2);wall(2,3,-2.49,1.5,-8,Math.PI/2);wall(2,3,4.98,1.5,-8,-Math.PI/2);
-box(4.4,.9,.6,dsteel,-.2,.45,-8.65);box(4.5,.05,.65,steel,-.2,.92,-8.65);
+box(4.4,.9,.6,dsteel,-.2,.45,-8.65);box(4.5,.05,.65,steel,-.2,.92,-8.65);box(.95,.02,.22,dsteel,-1.175,.955,-8.4);
 /* kitchen objects: kopi machine, steel sink + tap, cups on saucers, glasses, kettle, jars, plates (shared geometry, few materials) */
 {const T=THREE,V=a=>a.map(p=>new T.Vector2(p[0],p[1])),SM=(o)=>new T.MeshStandardMaterial(o);
  const steelO=SM({color:0xaab0b6,metalness:.9,roughness:.32}),dsteelO=SM({color:0x6a7076,metalness:.85,roughness:.4}),whiteO=SM({color:0xe9e6dc,roughness:.22}),glassO=SM({color:0xcfe4ea,roughness:.05,transparent:true,opacity:.42,depthWrite:false}),brewO=SM({color:0x2a1608,roughness:.3}),teaO=SM({color:0xb7864a,roughness:.3}),brassO=SM({color:0xb08a4a,metalness:.9,roughness:.35}),darkO=SM({color:0x151618,roughness:.5,metalness:.4});
@@ -110,8 +110,7 @@ box(1.8,.06,.8,steel,1.25,.9,-6.3);for(const dx of[-.8,.8])for(const dz of[-.33,
 box(1.6,.05,.3,M(0x5a4a30),-1.2,1.9,-8.85);box(1.6,.05,.3,M(0x5a4a30),-1.2,2.35,-8.85);
 AABB.push([-2.4,2.0,-9,-8.3],[2.6,3.8,-9,-8.3],[4.05,4.95,-9,-8.3],[.3,2.2,-6.75,-5.85]);
 /* the kitchen hatch: a serving window in the wall between the kitchen and the dining area (x -1.2..1.2, z -4) */
-{const tile=M(0x3f5a4a),wood=M(0x6b4a2e),top=M(0xb08a5a);
- box(2.4,1.0,.25,tile,0,.5,-4.0);box(2.7,.07,.8,top,0,1.035,-3.8);box(2.5,.05,.32,top,0,1.035,-4.3);
+{const wood=M(0x6b4a2e);
  box(2.6,.1,.14,wood,0,2.0,-4.0);box(.08,1.0,.14,wood,-1.25,1.5,-4.0);box(.08,1.0,.14,wood,1.25,1.5,-4.0)}
 /* hall: x -7..-5, z 2..3 */
 flo(-7,-5,2,3,'#6a6a70','#55555b');wall(2,3,-6,1.5,2,0);wall(2,3,-6,1.5,3,Math.PI);

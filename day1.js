@@ -72,7 +72,7 @@ async function takeOrder(d){
   await say(sp('YOU','Coming right up.'),1800);
   seatWalk(d);await csleep(500)}
 /* stations: the kopi machine, the tea machine (both on the back counter) and the prep table in the middle */
-const ST={kopi:{x:-1.4,z:-8.36,y:.95,px:-.95,pz:-7.7,tx:-1.4,tz:-8.4,pit:-.5},teh:{x:-.95,z:-8.36,y:.95,px:-.5,pz:-7.7,tx:-.95,tz:-8.4,pit:-.5},tab:{x:1.2,z:-6.1,y:.93,px:1.2,pz:-5.35,tx:1.2,tz:-6.2,pit:-.62},toast:{px:1.62,pz:-5.35,tx:1.62,tz:-6.25,pit:-.62}};
+const ST={kopi:{x:-1.4,z:-8.4,y:.965,px:-.95,pz:-7.7,tx:-1.4,tz:-8.4,pit:-.5},teh:{x:-.95,z:-8.4,y:.965,px:-.5,pz:-7.7,tx:-.95,tz:-8.4,pit:-.5},tab:{x:1.2,z:-6.1,y:.93,px:1.2,pz:-5.35,tx:1.2,tz:-6.2,pit:-.62},toast:{px:1.62,pz:-5.35,tx:1.62,tz:-6.25,pit:-.62}};
 const stOf=d=>{const s=ST[d.toast?'toast':(d.st||'kopi')];return{x:s.px,z:s.pz,tx:s.tx,tz:s.tz}};
 const ICEM=new THREE.MeshStandardMaterial({color:0xdff3ff,roughness:.12,transparent:true,opacity:.72,depthWrite:false});
 const ICEC=[0,1,2,3,4].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.034,.034,.034),ICEM);m.visible=false;scene.add(m);return m});
@@ -141,13 +141,13 @@ async function mkDrink(d){
   if(d.toast&&!d.toasted)await toastStep(d);d.toasted=false;
   const key=d.st||'kopi',s=ST[key];
   await camTo(s.px,s.pz,yawFrom(s.px,s.pz,s.tx,s.tz),s.pit,1100);
-  KLIQ.material.color.setHex(d.col);KST.material.color.setHex(d.col);KC.position.set(s.x,s.y,s.z);KC.scale.setScalar(1.4);KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
+  KLIQ.material.color.setHex(d.col);KST.material.color.setHex(d.col);KC.position.set(s.x,s.y,s.z);KC.scale.setScalar(1.05);KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
   await scoopStep(s,POW[key],1,.05);await scoopStep(s,POW[key],2,.1);
   await tapGate(key==='tab'?'Add cold water':'Pour hot water');
   KLIQ.material.color.setHex(d.col);
   if(key==='tab'){ZS.handAct('reach',2400);A.nz(2.4,700,400,.07,'bandpass');await tween(k=>{KLIQ.scale.y=.11+.6*k},1500)}
   else{ZS.handAct('reach',3000);A.nz(2.8,700,400,.07,'bandpass');kStream(true,1.1,1.04,s.x,s.z-.01);
-    await tween(k=>{KLIQ.scale.y=.11+.89*k;kStream(true,1.1,.96+.0875*k,s.x,s.z-.01)},2500);
+    await tween(k=>{KLIQ.scale.y=.11+.89*k;kStream(true,1.1,.96+.075*k,s.x,s.z-.01)},2500);
     kStream(false);A.click();steam(true,s.x,s.y+.14,s.z);await csleep(250)}
   if(d.ice){await tapGate('Add ice');await iceStep(s.x,s.y,s.z);KLIQ.scale.y=1;
     for(const c of ICEC){c.position.set(s.x+(c.position.x-s.x)*.5,s.y+.125+(Math.random()-.5)*.01,s.z+(c.position.z-s.z)*.5)}
@@ -156,9 +156,9 @@ async function mkDrink(d){
   steam(false);SLICE.visible=false;BUTT.visible=false;KC.visible=false;showTray(d);ZS.handAct('idle',1);await csleep(500);await say('On the tray. Now take it over.',1800)}
 async function svDrink(d){
   await camTo(d.px,d.pz,yawFrom(d.px,d.pz,d.sx,d.sz),-.1,1000);
-  const cup=drinkCup(d.col,d.ice);cup.position.set(d.sx+(d.cx-d.sx)*.45,.78,d.sz+(d.cz-d.sz)*.45);cup.visible=false;SERVED.push(cup);
-  let tp=null;if(d.toast){tp=mkToast();
-    const ux=d.sx+(d.cx-d.sx)*.45,uz=d.sz+(d.cz-d.sz)*.45;tp.position.set(ux+.16,.78,uz+.04);tp.scale.setScalar(1.3);tp.visible=false;scene.add(tp);SERVED.push(tp)}
+  const dx=d.cx-d.sx,dz=d.cz-d.sz,L=Math.hypot(dx,dz)||1,qx=-dz/L,qz=dx/L,ux=d.sx+dx*.8,uz=d.sz+dz*.8,off=d.toast?-.12:0;
+  const cup=drinkCup(d.col,d.ice);cup.scale.setScalar(1.2);cup.position.set(ux+qx*off,.78,uz+qz*off);cup.visible=false;SERVED.push(cup);
+  let tp=null;if(d.toast){tp=mkToast();tp.position.set(ux-qx*off+qx*.04,.78,uz-qz*off+qz*.04);tp.scale.setScalar(1.1);tp.visible=false;scene.add(tp);SERVED.push(tp)}
   ZS.handAct('serve',1);A.tone(2400,1800,.06,.05);await csleep(350);hideTray();cup.visible=true;if(tp)tp.visible=true;padDone(d);await csleep(450);
   await say(sp(d.who,d.line),Math.max(3000,Math.min(6500,d.line.length*70)))}
 /* Day 1 morning: kitchen jobs first, then take the orders at the hatch, then make + tray + serve for the 2 customers waiting outside */
@@ -351,16 +351,18 @@ async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn(
   if(ZS.G.closeInit){ZS.state='d1_close';ZS.G.closeInit()}else{ZS.state='d1_lock';objT('Lock up');setClock('6:00 PM')}
   ZS.busy=false;atukLeave();await cineOut()}
 async function crowdWake(){
-  await sleep(1500);
-  const LINES={'AH SENG':'Eh... what time is it now?','MAK CIK':'It is late... my child is waiting.','RAJ':'Boss... my kopi is not finished.','PAK HASSAN':'Page seven... I have not had the time.','MEI LING':'I have to go home. It is my child\'s birthday.'};
-  const walks=[];
-  const walk=async(q,i)=>{const path=[...QROUTE[i].slice().reverse(),[-.6,2.6],[-.9+i*.05,4.7],[-1.1,8.5]];let cx=q.position.x,cz=q.position.z;
-    for(const [tx,tz] of path){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz);if(L<.01)continue;const x0=cx,z0=cz,ry=q.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
-      await tween(k=>{q.position.set(x0+dx*k,0,z0+dz*k);q.rotation.y=ry+dyy*Math.min(1,k*5);pose(q,performance.now()/220,'walk')},L/1.25*1000);cx=tx;cz=tz}
-    q.visible=false;pose(q,0,'stand')};
-  for(let i=0;i<QUEUE.length;i++){const q=QUEUE[i];pose(q,0,'stand');const ln=LINES[NAMEOF.get(q)];if(ln)await say(ln,2300,q);walks.push(walk(q,i));await sleep(500)}
-  atuk.visible=true;await say(sp('ATUK>ALL','Take care going home.'),2300);
-  await sleep(700)}
+  /* you turn away from the breaker wall: when you look back the customers are gone, only Atuk is left */
+  await sleep(700);
+  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,-6.5,4.5),.02,1100);
+  QUEUE.forEach(q=>{q.visible=false;pose(q,0,'stand')});
+  await sleep(1200);
+  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,-2.3,-.3),.02,1100);
+  await sleep(900);
+  await say(sp('YOU','Huh? ...Where is everybody?'),2400);
+  atuk.visible=true;
+  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,atuk.position.x,atuk.position.z),.02,900);
+  await say(sp('ATUK','They have all gone home, cucu. Everyone has gone home.'),3000);
+  await sleep(500)}
 async function d1Knock(){ZS.busy=true;ZS.state='d1_knock';await cineIn();
   await camTo(.3,4.6,0,.04,1800);
   await say(sp('YOU',"Atuk, I'm here."),1700);

@@ -143,7 +143,6 @@ try{const T=THREE,Mt=c=>new T.MeshLambertMaterial({color:c}),ad=(geo,m,x,y,z)=>{
     put(new T.Mesh(new T.CylinderGeometry(.03,.03,.4,8),L(0xd8d8d0)),-7.35,.2,1.5);
     put(new T.Mesh(new T.CylinderGeometry(.06,.05,.1,8),L(0xe8e8e8)),-7.35,.04,1.5);
     put(new T.Mesh(new T.CylinderGeometry(.06,.06,.1,10),L(0xf3efe0)),-7.45,.9,1.4);
-    const tw=put(new T.Mesh(new T.BoxGeometry(.05,.5,.3),L(0x2f6f6a)),-9.1,1.3,2.0);
     const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(64,32,2,64,32,60);g.addColorStop(0,'rgba(10,18,30,.8)');g.addColorStop(.75,'rgba(10,18,30,.5)');g.addColorStop(1,'rgba(10,18,30,0)');x.save();x.scale(1,.5);x.translate(0,32);x.fillStyle=g;x.fillRect(0,0,128,128);x.restore();
     const pt=new T.CanvasTexture(c);const pm=new T.MeshBasicMaterial({map:pt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
     const pu=put(new T.Mesh(new T.PlaneGeometry(1.3,.8),pm),-8.2,.02,2.6);pu.rotation.x=-Math.PI/2;

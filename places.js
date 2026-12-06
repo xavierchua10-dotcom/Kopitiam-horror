@@ -132,7 +132,7 @@ async function ride(to){
   jumping=true;ZS.busy=true;fade.style.transition='opacity .6s ease';fade.style.opacity=1;
   try{const A=ZS.A;A.nz(1.6,150,320,.07,'lowpass',2);A.tone(95,60,1.7,.06,'sawtooth')}catch(e){}
   await sleep(1500);
-  if(to==='home'){P.x=6.1;P.z=14.5;P.yaw=P.fy=Math.PI}else{P.x=-.8;P.z=7.0;P.yaw=P.fy=0}
+  if(to==='home'){P.x=6.1;P.z=14.5;P.yaw=P.fy=Math.PI}else if(ZS.state==='d1_go'){P.x=.9;P.z=9.5;P.yaw=P.fy=0}else{P.x=-.8;P.z=7.0;P.yaw=P.fy=0}
   P.pitch=0;P.tx=null;P.tz=null;setPlace(to);
   await sleep(250);fade.style.transition='opacity .9s ease';fade.style.opacity=0;await sleep(600);
   ZS.busy=false;jumping=false}
