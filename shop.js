@@ -156,7 +156,8 @@ const bulbM=B(0xfff0c0,{fog:false}),BULB=new THREE.Group();BULB.position.set(-8.
 const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,240,190,.95)');g.addColorStop(.35,'rgba(255,230,160,.35)');g.addColorStop(1,'rgba(255,230,160,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));sp.scale.set(1.1,1.1,1);sp.position.y=-.68;BULB.add(sp);return sp})();
 function bulbSet(f){GLOW.material.opacity=f;bulbM.color.setRGB(1*f+.06*(1-f),.94*f+.06*(1-f),.75*f+.06*(1-f))}
 
-const STREAM=new THREE.Mesh(new THREE.BoxGeometry(.03,.26,.03),B(0xa8dcf0,{transparent:true,opacity:.75,fog:false}));STREAM.position.set(-7.7,1.06,1.21);STREAM.visible=false;scene.add(STREAM);
+const STREAM=new THREE.Mesh(new THREE.CylinderGeometry(.007,.012,.27,10).translate(0,-.135,0),B(0xa8dcf0,{transparent:true,opacity:.7,fog:false}));STREAM.position.set(-7.7,1.07,1.172);   /* hangs from the spout tip (y 1.08, z 1.16) down to the basin floor */
+STREAM.visible=false;scene.add(STREAM);
 let tapTI=0,tapN=null;
 /* running water: a steady soft band of sound plus little drips, not hissing bursts */
 function tapSnd(on){if(!ZS.ac||!ZS.A.nb)return;
