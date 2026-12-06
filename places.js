@@ -88,7 +88,25 @@ function setupBikes(){
   if(ZS.HMODE){ZS.HMODE.bikeS=['reach',900];ZS.HMODE.bikeH=['reach',900]}
   BIKES.shop.it=ZS.it('bikeS',[-2.2,.7,8.2],()=>'Ride home',()=>ridable()&&place==='shop'&&P.z>5.2,()=>ride('home'),[sb]);
   BIKES.home.it=ZS.it('bikeH',[3.4,.7,12.3],()=>'Ride to the shop',()=>ridable()&&place==='home'&&P.z<14.9,()=>ride('shop'),[hb]);
-  loadBikeModel()}
+  loadBikeModel();loadCarModel()}
+/* the red parked car is swapped for Xavier's blue Bezza (models/car.glb, shrunk the same way). The other cars stay. */
+const CAR_LEN=4.4,CAR_FLIP=0;
+async function loadCarModel(){
+  try{
+    const red=scene.children.find(o=>o.isGroup&&Math.abs(o.position.x+6)<.3&&Math.abs(o.position.z-12.2)<.3&&o.children.length>10);if(!red)return;
+    const {GLTFLoader,MeshoptDecoder}=await import('./gltf-loader.js');
+    const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+    const gltf=await new Promise((ok,no)=>ld.load('models/car.glb',ok,undefined,no));
+    const root=gltf.scene;root.updateMatrixWorld(true);
+    const wrap=new THREE.Group();wrap.add(root);
+    let b=new THREE.Box3().setFromObject(wrap),sz=b.getSize(new THREE.Vector3());
+    if(sz.z>sz.x){wrap.rotation.y=Math.PI/2;wrap.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(wrap);sz=b.getSize(new THREE.Vector3())}
+    const k=CAR_LEN/sz.x,c=b.getCenter(new THREE.Vector3());
+    wrap.scale.setScalar(k);wrap.position.set(-c.x*k,-b.min.y*k,-c.z*k);
+    const car=new THREE.Group();car.add(wrap);car.rotation.y=CAR_FLIP?Math.PI:0;
+    root.traverse(m=>{if(m.isMesh&&m.material){const mt=m.material;if(mt.metalness>.3)mt.metalness=.3;if(mt.roughness<.35)mt.roughness=.35;mt.envMapIntensity=0}});
+    for(const ch of red.children)ch.visible=false;red.add(car)
+  }catch(err){console.warn('car model not loaded',err)}}
 /* Xavier's real bike model (models/bike.glb, shrunk to ~0.5 MB). The simple shapes above stay if it fails to load. */
 async function loadBikeModel(){
   try{
