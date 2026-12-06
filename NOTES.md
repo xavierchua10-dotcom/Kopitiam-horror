@@ -483,3 +483,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 310 (202612062320): chore markers back to the old floor ring + marker at the standing spot for every chore (undo of the over-the-object marker). Free-roam wait, bell and walk-in stay.
 - Build 311 (202612062335): objective ring and arrow are much brighter (bright gold, thicker ring, bigger arrow, stronger glow).
 - Build 312 (202612062350): ring is thin again with no solid fill (like the old one); arrow and glow stay bright.
+- Build 313 (202612070005): Days 2-3 'watcher': while you work (free control, no cutscene), the black figure sometimes appears in the shop while you look away, faces you, and disappears when you look away again or walk up to it. Silent, max 3 per day, one every ~1-2 minutes.

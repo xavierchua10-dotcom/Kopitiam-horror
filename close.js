@@ -439,4 +439,37 @@ G.tick.push(dt=>{
   const dy=Math.abs(Math.atan2(Math.sin(P.yaw),Math.cos(P.yaw)));
   if(dy<.6)lockStare(false)});
 
+
+/* Days 2-3, no cutscene: while you work, the figure is sometimes just standing in the shop when you turn around.
+   It appears while you look away, faces you, and goes when you look away again (or walk up to it). No sound, no text. */
+{const rnd=(a,b)=>a+Math.random()*(b-a);
+ const W=G.watcher={st:0,t:rnd(35,55),x:0,z:0,seen:0,age:0,hold:0,n:0,last:''};
+ const SP=[[-5.2,-.5],[-2.0,2.6],[.9,2.2],[4.2,.6],[1.2,-1.4],[-1.6,-1.2],[4.5,-3],[-5.5,2.2],[-.2,-2.4]];
+ const free=(x,z)=>!AABB.some(a=>x>a[0]-.5&&x<a[1]+.5&&z>a[2]-.5&&z<a[3]+.5);
+ const angTo=(x,z)=>{const b=Math.atan2(-(x-P.x),-(z-P.z))-P.yaw;return Math.abs(Math.atan2(Math.sin(b),Math.cos(b)))};
+ const kill=()=>{if(W.st){G.FIG.visible=false;W.st=0}};
+ G.tick.push(dt=>{
+  const sn=G.state,ok=(sn==='d2_chores'||sn==='d3_chores')&&!G.busy&&!CINE.on;
+  if(!ok){kill();return}
+  if(W.last!==sn){W.last=sn;W.n=0;W.t=rnd(35,55)}
+  const F=G.FIG;
+  if(W.st===0){
+   W.t-=dt;if(W.t>0||W.n>=3)return;
+   const c=SP.filter(([x,z])=>{const d=Math.hypot(x-P.x,z-P.z);return d>3.5&&d<8&&angTo(x,z)>1.3&&free(x,z)});
+   if(!c.length){W.t=1.5;return}
+   const [x,z]=c[Math.floor(Math.random()*c.length)];W.x=x;W.z=z;W.seen=0;W.age=0;W.hold=0;
+   F.userData.sit=false;F.userData.hunch=false;F.userData.up=0;F.rotation.order='XYZ';F.rotation.x=F.rotation.z=0;
+   F.position.set(x,0,z);F.rotation.y=Math.atan2(P.x-x,P.z-z);F.visible=true;W.st=1;return}
+  F.rotation.y=Math.atan2(P.x-W.x,P.z-W.z);
+  const a=angTo(W.x,W.z),d=Math.hypot(W.x-P.x,W.z-P.z);W.age+=dt;
+  if(d<1.8&&a>.6){kill();W.n++;W.t=rnd(70,120);return}
+  if(W.st===1){
+   if(a<.55)W.seen+=dt;else W.seen=Math.max(0,W.seen-dt*.3);
+   if(W.seen>1){W.st=2;W.hold=rnd(2.2,3.5)}
+   else if(W.age>45&&a>.9){kill();W.n++;W.t=rnd(70,120)}
+   return}
+  W.hold-=dt;
+  if((W.hold<=0&&a>.8)||W.hold<-8){kill();W.n++;W.t=rnd(70,120)}});
+}
+
 }
