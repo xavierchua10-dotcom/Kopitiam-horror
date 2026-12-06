@@ -88,10 +88,10 @@ const CH=[{x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',clk:'7:20 AM',run:asy
           {x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,obj:'Refill the machine',clk:'7:50 AM',run:async()=>{await chRefill();
             await say(sp('YOU','Atuk makes extra every night, he said. For who? Nobody drinks it.'),3200)}}];
 let ci=0;
-WPS.d2_chores={get x(){return CH[Math.min(ci,CH.length-1)].x},get z(){return CH[Math.min(ci,CH.length-1)].z},get tx(){return CH[Math.min(ci,CH.length-1)].tx},get tz(){return CH[Math.min(ci,CH.length-1)].tz},get lab(){return CH[Math.min(ci,CH.length-1)].obj},get auto(){return !!CH[Math.min(ci,CH.length-1)].auto},manual:true,r:.6,go:1,get fn(){return choreRun}};
-async function choreRun(){if(G.busy||CINE.on)return;G.busy=true;const i=ci;A.click();await cineIn();await CH[i].run();
+WPS.d2_chores={get x(){return CH[Math.min(ci,CH.length-1)].x},get z(){return CH[Math.min(ci,CH.length-1)].z},get tx(){return CH[Math.min(ci,CH.length-1)].tx},get tz(){return CH[Math.min(ci,CH.length-1)].tz},get lab(){return CH[Math.min(ci,CH.length-1)].obj},get auto(){return !!CH[Math.min(ci,CH.length-1)].auto},get arrive(){return CH[Math.min(ci,CH.length-1)].arrive},get my(){return CH[Math.min(ci,CH.length-1)].my},manual:true,r:.6,go:1,get fn(){return choreRun}};
+async function choreRun(){if(G.busy||CINE.on||CH[ci].auto)return;G.busy=true;const i=ci;A.click();await cineIn();await CH[i].run();
   ci++;if(CH[i].clk)setClock(CH[i].clk);
-  if(ci>=CH.length){await evening2()}else objT(CH[ci].obj);
+  if(ci>=CH.length){await evening2()}else objT(CH[ci].auto?'':CH[ci].obj);
   await camTo(P.x,P.z,P.yaw,0,500);G.busy=false;await cineOut()}
 
 /* ---------- the scares between customers (nobody to ask, so you talk to yourself) ---------- */
@@ -173,7 +173,7 @@ async function scareWall(){
 const D2=G.DRINKS,ORD=[D2[1],D2[0],D2[4],D2[2],D2[3]],SC=[scareRadio,scareCup,scareShadow,scareWall,null];
 const clk2=m=>{const h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+':'+String(mm).padStart(2,'0')+(h>=12?' PM':' AM')};
 ORD.forEach((d,k)=>{const nm=d.who.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase());const t=495+k*75;
-  CH.push({x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,obj:"Serve the customer",auto:true,clk:clk2(t),run:async()=>{await G.takeOrder(d);if(k===0)await say(sp('YOU','He said that yesterday. Every word.'),2400)}});
+  {const c={x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,my:2.1,obj:"Serve the customer",auto:true,clk:clk2(t),run:async()=>{await G.takeOrder(d);if(k===0)await say(sp('YOU','He said that yesterday. Every word.'),2400)}};c.arrive=()=>G.custArrive(d,c);CH.push(c)}
   G.mkSteps(d).forEach((st,n,arr)=>CH.push({...st,clk:clk2(t+15+n*10)}));
   CH.push({x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+nm,clk:clk2(t+50),run:async()=>{await G.svDrink(d);if(SC[k])await SC[k]()}});
   if(k===0)CH.push({x:-7.7,z:2.5,tx:-7.7,tz:1.0,obj:'Turn off the tap',clk:clk2(t+60),run:scareBath})});

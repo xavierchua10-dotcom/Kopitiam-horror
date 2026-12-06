@@ -21,12 +21,13 @@ const noteM=new THREE.Mesh(new THREE.PlaneGeometry(.34,.46),M(0xffffff,{map:ctex
 const SUG=(()=>{const g=new THREE.CylinderGeometry(.078,.078,.18,7);g.translate(0,.09,0);const m=new THREE.Mesh(g,M(0xf4efe0));m.position.set(.6,.93,-6.3);m.scale.y=.2;scene.add(m);return m})();
 function day1Props(on){if(on){SUG.scale.y=.2;jarTop.position.set(.6,1.14,-6.3);stain.material.opacity=.85}SUG.visible=on;stain.visible=on;cupsD.forEach(m=>m.visible=on);jar.visible=on;jarTop.visible=on;noteM.visible=on}
 day1Props(!NIGHT);
-const refreshObj=()=>objT(CH[Math.min(ci,CH.length-1)].obj);
+const objOf=c=>c.auto?'':c.obj;
+const refreshObj=()=>objT(objOf(CH[Math.min(ci,CH.length-1)]));
 const CLK=['7:20 AM','8:05 AM','9:10 AM','10:05 AM'];
 /* ---- chores = automatic close-up mini playthroughs ---- */
 const CH=[
- {k:'sugar',x:.6,z:-5.4,tx:.6,tz:-6.3,obj:'Refill the sugar',fn:()=>runChore(0)},
- {k:'wipe',x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',fn:()=>runChore(1)}];
+ {k:'sugar',x:.6,z:-5.4,tx:.6,tz:-6.3,my:1.5,obj:'Refill the sugar',fn:()=>runChore(0)},
+ {k:'wipe',x:2.8,z:-.8,tx:2.8,tz:-1.8,my:1.2,obj:'Wipe the table',fn:()=>runChore(1)}];
 let ci=0;
 /* more drinks: every customer orders something different, you make it, then walk it over */
 const SERVED=[];
@@ -66,6 +67,12 @@ async function bell2(){for(let n=0;n<2;n++){try{A.tone(2093,2070,1.0,.07,'sine')
 const SVIA={0:[[-1.85,-3.1],[-1.85,-1.0],[-2.4,-1.0]],1:[[-1.85,-3.1],[-2.9,-3.1]],2:[[-1.85,-3.1],[-1.85,.4],[-2.4,.4]],3:[[-.7,-3.0]],4:[[.2,-3.0],[.2,.7],[-.4,.7]]};
 function seatWalk(d){const q=CROWD[d.ci],h=HOME[d.ci];
   walkPath(q,[...SVIA[d.ci],[h[0],h[1]]],1.5).then(()=>{q.rotation.y=h[2];pose(q,0,'sit');if(++seatedN>=2)D.crowd=true})}
+/* the regular walks in on their own and rings the bell at the hatch; only then does the 'Serve the customer' marker appear */
+async function custArrive(d,c){
+  if(ZS.arriving||!c.auto)return;ZS.arriving=true;
+  const q=CROWD[d.ci];q.position.set(-.9,0,4.8);q.rotation.y=0;q.visible=true;pose(q,0,'stand');
+  await walkPath(q,[[-.6,2.6],[.2,1.2],[.2,-3.0],[d.hx,-3.1]],1.8);q.rotation.y=0;pose(q,0,'stand');await sleep(350);
+  await bell2();c.auto=false;objT(c.obj);ZS.arriving=false}
 async function takeOrder(d){
   const q=CROWD[d.ci];const px=d.hx*.5,pz=-5.0;
   if(Math.hypot(q.position.x-d.hx,q.position.z+3.1)>.5){q.position.set(-.9,0,4.8);q.rotation.y=0;q.visible=true;pose(q,0,'stand');
@@ -76,8 +83,8 @@ async function takeOrder(d){
   await say(sp('YOU','Coming right up.'),1800);
   seatWalk(d);await csleep(500)}
 /* stations: the kopi machine, the tea machine (both on the back counter) and the prep table in the middle */
-const ST={kopi:{x:-1.4,z:-8.38,y:.965,px:-.95,pz:-7.7,tx:-1.4,tz:-8.4,pit:-.5},teh:{x:-.95,z:-8.38,y:.995,px:-.5,pz:-7.7,tx:-.95,tz:-8.4,pit:-.5},tab:{x:1.2,z:-6.1,y:.93,px:1.2,pz:-5.35,tx:1.2,tz:-6.2,pit:-.62},toast:{px:1.62,pz:-5.35,tx:1.62,tz:-6.25,pit:-.62}};
-const stOf=d=>{const s=ST[d.toast?'toast':(d.st||'kopi')];return{x:s.px,z:s.pz,tx:s.tx,tz:s.tz}};
+const ST={kopi:{my:1.8,x:-1.4,z:-8.38,y:.965,px:-.95,pz:-7.7,tx:-1.4,tz:-8.4,pit:-.5},teh:{my:1.8,x:-.95,z:-8.38,y:.995,px:-.5,pz:-7.7,tx:-.95,tz:-8.4,pit:-.5},tab:{my:1.4,x:1.2,z:-6.1,y:.93,px:1.2,pz:-5.35,tx:1.2,tz:-6.2,pit:-.62},toast:{my:1.5,px:1.62,pz:-5.35,tx:1.62,tz:-6.25,pit:-.62}};
+const stOf=d=>{const s=ST[d.toast?'toast':(d.st||'kopi')];return{x:s.px,z:s.pz,tx:s.tx,tz:s.tz,my:s.my}};
 const ICEM=new THREE.MeshStandardMaterial({color:0xdff3ff,roughness:.12,transparent:true,opacity:.72,depthWrite:false});
 const ICEC=[0,1,2,3,4].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.034,.034,.034),ICEM);m.visible=false;scene.add(m);return m});
 /* the toaster on the prep table (own material so the slot can glow) */
@@ -139,7 +146,7 @@ function steamLoop(t){if(!stmOn){STM.forEach(q=>q.visible=false);stmRaf=0;return
   stmRaf=requestAnimationFrame(steamLoop)}
 const steam=(on,x,y,z)=>{stmOn=on;if(on){stmX=x;stmY=y;stmZ=z;if(!stmRaf){stmLast=performance.now();stmRaf=requestAnimationFrame(steamLoop)}}};
 async function toastOnly(d){await toastStep(d);d.toasted=true}
-const stK=k=>({x:ST[k].px,z:ST[k].pz,tx:ST[k].tx,tz:ST[k].tz});
+const stK=k=>({x:ST[k].px,z:ST[k].pz,tx:ST[k].tx,tz:ST[k].tz,my:ST[k].my});
 const mkSteps=d=>d.toast?[{...stK('toast'),obj:'Toast the roti bakar',part:'t',run:()=>toastOnly(d)},{...stK(d.st||'kopi'),obj:'Make '+d.name.replace(/ and roti bakar/,''),part:'m',run:()=>mkDrink(d)}]:[{...stOf(d),obj:'Make '+d.name,part:'m',run:()=>mkDrink(d)}];
 async function mkDrink(d){
   if(d.toast&&!d.toasted)await toastStep(d);d.toasted=false;
@@ -166,11 +173,11 @@ async function svDrink(d){
   ZS.handAct('serve',1);A.tone(2400,1800,.06,.05);await csleep(350);hideTray();cup.visible=true;if(tp)tp.visible=true;padDone(d);await csleep(450);
   await say(sp(d.who,d.line),Math.max(3000,Math.min(6500,d.line.length*70)))}
 /* Day 1 morning: kitchen jobs first, then take the orders at the hatch, then make + tray + serve for the 2 customers waiting outside */
-{const i=CH.length;CH.push({k:'xstk',x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get kopi powder from the store room',fn:()=>runChore(i),run:chStock});const j=CH.length;CH.push({k:'xrf',x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,obj:'Refill the kopi machine',fn:()=>runChore(j),run:chRefill})}
+{const i=CH.length;CH.push({k:'xstk',x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,my:2.0,obj:'Get kopi powder from the store room',fn:()=>runChore(i),run:chStock});const j=CH.length;CH.push({k:'xrf',x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,my:1.8,obj:'Refill the kopi machine',fn:()=>runChore(j),run:chRefill})}
 const tcase=w=>w.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase());
 const D1D=[DRINKS[0],DRINKS[1]];
-D1D.forEach(d=>{const i=CH.length;CH.push({k:d.k+'o',x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,obj:'Serve the customer',auto:true,fn:()=>runChore(i),run:()=>takeOrder(d)})});
-D1D.forEach(d=>{mkSteps(d).forEach(st=>{const i=CH.length;CH.push({k:d.k+st.part,...st,fn:()=>runChore(i)})});const j=CH.length;CH.push({k:d.k+'s',x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+tcase(d.who),fn:()=>runChore(j),run:()=>svDrink(d)})});
+D1D.forEach(d=>{const i=CH.length;const c={k:d.k+'o',x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,my:2.1,obj:'Serve the customer',auto:true,fn:()=>runChore(i),run:()=>takeOrder(d)};c.arrive=()=>custArrive(d,c);CH.push(c)});
+D1D.forEach(d=>{mkSteps(d).forEach(st=>{const i=CH.length;CH.push({k:d.k+st.part,...st,fn:()=>runChore(i)})});const j=CH.length;CH.push({k:d.k+'s',x:d.px,z:d.pz,tx:d.sx,tz:d.sz,my:1.3,obj:'Serve '+tcase(d.who),fn:()=>runChore(j),run:()=>svDrink(d)})});
 const KBAG=new THREE.Group();KBAG.visible=false;scene.add(KBAG);box(.15,.22,.08,M(0x5a3a22),0,0,0,KBAG);box(.155,.07,.085,M(0xc8a050),0,.02,0,KBAG);
 async function chStock(){
   await camTo(-3.45,-5.55,yawFrom(-3.45,-5.55,-3.75,-6.6),-.12,1100);
@@ -190,7 +197,7 @@ async function chRefill(){
     for(const g of GRAN)if(g.visible){const a=(performance.now()-g.userData.t)/260;if(a>=1)g.visible=false;else g.position.set(g.userData.x,1.45-.3*a*a,-8.4)}},2300);
   GRAN.forEach(g=>{g.visible=false;g.material.color.setHex(0xffffff)});KBAG.visible=false;A.click();
   await say('Full again. The machine never runs dry, somehow.',2600)}
-WPS.d1_chores={get x(){return CH[ci].x},get z(){return CH[ci].z},get tx(){return CH[ci].tx},get tz(){return CH[ci].tz},get lab(){return CH[ci].obj},get auto(){return !!(CH[ci]&&CH[ci].auto)},manual:true,r:.6,go:1,get fn(){return CH[ci].fn}};
+WPS.d1_chores={get x(){return CH[ci].x},get z(){return CH[ci].z},get tx(){return CH[ci].tx},get tz(){return CH[ci].tz},get lab(){return CH[ci].obj},get auto(){return !!(CH[ci]&&CH[ci].auto)},get arrive(){return CH[ci]&&CH[ci].arrive},get my(){return CH[ci]&&CH[ci].my},manual:true,r:.6,go:1,get fn(){return CH[ci].fn}};
 const BAG=new THREE.Group();BAG.visible=false;scene.add(BAG);box(.14,.2,.07,M(0xe0d2a8),0,0,0,BAG);box(.15,.05,.075,M(0xb8452e),0,.06,0,BAG);
 const GRAN=[];for(let i=0;i<18;i++){const g=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.012),B(0xffffff));g.visible=false;scene.add(g);GRAN.push(g)}
 const KC=new THREE.Group();KC.position.set(-1.4,.95,-8.36);KC.scale.setScalar(1.4);KC.visible=false;scene.add(KC);
@@ -235,10 +242,10 @@ async function chServe(){
   KC.position.set(-3.0,.78,.95);KC.visible=true;ZS.handAct('serve',1);A.tone(2400,1800,.06,.05);await csleep(500);
   await camTo(-2.45,1.75,yawFrom(-2.45,1.75,-3,.4),.05,700);
   await say('"Black coffee, less sugar, yes?" He nods without looking up.',2800)}
-async function runChore(i){if(ZS.busy||CINE.on||i!==ci)return;ZS.busy=true;A.click();await cineIn();
+async function runChore(i){if(ZS.busy||CINE.on||i!==ci||CH[i].auto)return;ZS.busy=true;A.click();await cineIn();
   await (CH[i].run||[chSugar,chWipe,chCups,chKopi,chServe][i])();
   const key=CH[i].k;D[key]=1;if(key!=='kopi'&&key[0]!=='x'){D.n++;setClock(CLK[D.n-1])}if(key==='xrajs')setClock('10:40 AM');if(i===CH.length-1)setClock('11:30 AM');
-  ci++;if(ci>=CH.length){ZS.state='d1_report';objT('Tell Atuk');setTimeout(padReset,2500)}else objT(CH[ci].obj);
+  ci++;if(ci>=CH.length){ZS.state='d1_report';objT('Tell Atuk');setTimeout(padReset,2500)}else objT(objOf(CH[ci]));
   await camTo(P.x,P.z,P.yaw,0,500);ZS.busy=false;await cineOut()}
 it('bath',[-8.25,1.4,2.5],'Check the light',()=>false,bathAct,[]);
 it('note',[-4.9,1.5,-2.2],'Read the note',()=>ZS.state==='d1_lock',noteAct,[noteM]);
@@ -445,5 +452,5 @@ function d1tick(dt){
   if(CHATST.includes(ZS.state)){chatT-=dt;
     if(chatT<0&&!ZS.busy&&!$('sub').classList.contains('on')){let bi=-1,bd2=2.6;CROWD.forEach((c,i)=>{const d=c.visible?Math.hypot(c.position.x-P.x,c.position.z-P.z):9;if(d<bd2){bd2=d;bi=i}});if(bi>=0){const left=CHAT[bi].map((_,k)=>k).filter(k=>!CHATUSED.has(bi+':'+k));if(left.length){const k=left[Math.random()*left.length|0];CHATUSED.add(bi+':'+k);chatT=9+Math.random()*7;say('"'+CHAT[bi][k]+'"',2600,CROWD[bi])}else chatT=5}}
     ambT-=dt;if(ambT<0){ambT=1+Math.random()*1.8;const v=P.z<4?1:.25;A.nz(.4,300+Math.random()*300,600+Math.random()*400,.03*v,'bandpass',1.2);if(Math.random()<.4)A.tone(2400,1800,.06,.025*v)}}}
-Object.assign(ZS,{mkSteps,padReset,padAdd,padDone,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
+Object.assign(ZS,{custArrive,mkSteps,padReset,padAdd,padDone,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
 }

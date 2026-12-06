@@ -52,7 +52,7 @@ async function photoAct(){if(ZS.busy||ZS.CINE.on)return;ZS.busy=true;const po=IT
   await say(ZS.sp('YOU','He told me to smile. Then he forgot to smile himself.'),3200);
   await ZS.camTo(x0,z0,y0,0,700);ZS.busy=false;await ZS.cineOut()}
 /* manual chores: stand in the ring, then tap the button (nothing starts by itself) */
-const MAN=it('man',[0,1.1,0],()=>{const w=WPS[ZS.state];return (w&&w.lab)||ZS.OBJB},()=>{const w=WPS[ZS.state];return !!(w&&w.manual&&!ZS.busy&&!ZS.CINE.on&&Math.hypot(P.x-w.x,P.z-w.z)<w.r+.55)},()=>{const w=WPS[ZS.state];if(w&&w.fn)w.fn()},[]);
+const MAN=it('man',[0,1.1,0],()=>{const w=WPS[ZS.state];return (w&&w.lab)||ZS.OBJB},()=>{const w=WPS[ZS.state];return !!(w&&w.manual&&!w.auto&&!ZS.busy&&!ZS.CINE.on&&Math.hypot(P.x-w.x,P.z-w.z)<w.r+.55)},()=>{const w=WPS[ZS.state];if(w&&w.fn)w.fn()},[]);
 /* the morning table: Mama's breakfast and a note, on Days 2 and 3 (gone on Day 4) */
 const TFOOD=new THREE.Group();TFOOD.visible=false;scene.add(TFOOD);
 {const pl=new THREE.Mesh(new THREE.CylinderGeometry(.17,.15,.025,18),M(0xf1ece0));pl.position.set(11.1,.795,21.25);TFOOD.add(pl);
