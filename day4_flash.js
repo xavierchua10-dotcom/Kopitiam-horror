@@ -46,7 +46,85 @@ async function warmUp(){
   applyLights(1);bulbSet(1);
   P.x=p0.x;P.z=p0.z;P.yaw=p0.yaw;P.pitch=p0.pitch;EYE.y=p0.y}
 
+
+/* ================= the prelude: an empty shop, then 5:48 PM and the blackout. It ends in black and the truth (below) begins. ================= */
 async function start(){
+  G.busy=true;G.state='d4_p0';objT('');
+  setTime('day');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');drawClock(7,30);
+  shutter.position.y=1.2;shutBlock(true);drawBoard(3);day1Props(true);G.tvSet('off');G.FIG.visible=false;
+  G.padReset&&G.padReset();showCrowd(false);D.crowd=false;atuk.visible=false;FEET.visible=false;
+  window.__doorG.rotation.y=0;CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;lids(0,0);G.setBlur(true);
+  $('fade').style.transition='opacity 1s';$('fade').style.opacity=1;
+  await G.dayCard(4,G.tm('6:30 AM'),2800);
+  await cineIn();
+  $('fade').style.transition='opacity 1.2s';$('fade').style.opacity=0;await sleep(1600);
+  await lids(.2,500);await sleep(240);await lids(0,220);await sleep(300);await lids(.6,560);await lids(0,200);await sleep(200);
+  G.setBlur(false);await lids(1,800);
+  await camTo(14.5,17.0,0,-.02,1000);
+  await say('The crying stopped sometime in the night.',2400);
+  setClock('6:55 AM');drawClock(7,55);
+  await say('Wet footprints on the step. Nobody there.',2600);
+  await say(sp('YOU','Atuk is still away. I open up alone.'),2400);
+  await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);
+  EYE.y=1.6;CINE.noclip=false;await cineOut();
+  G.state='d4_pgo';objT('Go to the kopitiam');G.busy=false}
+WPS.d4_pgo={x:.9,z:5.5,r:.7,go:1,fn:arrive4};
+async function arrive4(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  await camTo(.3,5.0,0,.04,1200);
+  await say('Rain. The street is empty.',2200);
+  G.state='d4_popen';objT('Lift the shutter');G.busy=false;await cineOut()}
+WPS.d4_pin={x:.9,z:3.2,r:.7,go:1,fn:greet4};
+async function greet4(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  await camTo(P.x,P.z,0,-.02,800);
+  await say("Atuk's chair. The fan. Everything is where it was.",2600);
+  await say(sp('YOU','Wait at the hatch. Somebody will come.'),2400);
+  G.state='d4_pwait';setClock('7:10 AM');objT('Wait at the hatch');G.busy=false;await cineOut()}
+const hop=async(clk,ph)=>{$('fade').style.transition='opacity .9s';$('fade').style.opacity=1;await sleep(1000);setClock(clk);if(ph)setTime(ph);$('fade').style.opacity=0;await sleep(900)};
+WPS.d4_pwait={x:0,z:-4.9,r:.6,go:1,fn:waitScene};
+async function waitScene(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
+  await camTo(0,-4.9,yawFrom(0,-4.9,0,-3.0),-.05,1000);
+  setClock('8:00 AM');await say('Eight o\'clock. The order pad is empty.',2400);
+  await hop('11:30 AM');
+  await say('Rain on the shutter. Still nobody.',2400);
+  await say(sp('YOU','Even Raj never misses a day.'),2200);
+  await hop('2:40 PM');
+  await say('The kopi has gone cold. Nobody came to drink it.',2600);
+  await say(sp('YOU','Not one customer. Not even Mak Cik.'),2400);
+  await hop('5:40 PM','dusk');
+  await say('Table six is empty. The pad is empty.',2400);
+  setClock('5:46 PM');await say('You keep looking at the clock. 5:46.',2400);
+  G.AMB&&G.AMB.duck&&G.AMB.duck(9000);
+  await say('The rain stops. All at once.',2400);
+  setClock('5:48 PM');
+  /* headlights through the shutter, a horn, brakes, and the lights die */
+  A.tone(70,45,1.8,.26,'sawtooth');await csleep(900);
+  A.tone(420,420,1.4,.1,'square');await flicker([1.5,1.5]);
+  A.tone(2200,900,.9,.12,'sawtooth');A.nz(.8,900,200,.25,'bandpass');
+  await flicker([1.2,0,.5,0]);applyLights(.05);bulbSet(0);
+  await csleep(1200);
+  await say('The lights are gone. The fridge stops humming. A blackout.',2800);
+  await csleep(500);
+  await say('Slow footsteps. Wet. Coming to the hatch.',2600);
+  for(let i=0;i<3;i++){A.step();await csleep(620)}
+  const F=G.FIG;F.userData.sit=false;F.userData.hunch=false;F.userData.up=false;F.position.set(0,0,-3.0);F.rotation.y=Math.PI;F.visible=true;
+  applyLights(.09);bulbSet(.06);
+  A.tone(60,45,1.6,.12,'sine');await csleep(1400);
+  await say('Water drips from his sleeves onto the counter. It smells of petrol.',3000);
+  await say(sp('DRIVER','Kopi-O kosong. Black. No sugar.'),2800);
+  await say(sp('YOU','...Table six.'),2000);
+  await csleep(900);
+  await say(sp('DRIVER','...sorry. The brakes would not hold.'),3000);
+  await say(sp('YOU','What brakes? Who are you?'),2200);
+  /* the headlights come back, much too bright: white, a crash, black */
+  A.tone(70,45,1.4,.3,'sawtooth');await flicker([1.8,1.8,1.8]);
+  A.nz(1.2,2500,80,.6,'lowpass');A.sting();
+  $('fade').style.transition='opacity .12s';$('fade').style.opacity=1;
+  await sleep(900);
+  F.visible=false;
+  CINE.noclip=false;EYE.y=1.6;await cineOut();
+  G.busy=false;await truth()}
+
+async function truth(){
   G.busy=true;G.state='d4_intro';objT('');
   setTime('dusk');G.setLights(true);applyLights(1);bulbSet(1);tapOff();setClock('6:30 AM');drawClock(7,30);
   shutter.position.y=3.6;shutBlock(false);drawBoard(1);day1Props(true);G.tvSet('off');G.FIG.visible=false;
@@ -58,8 +136,7 @@ async function start(){
   window.__doorG.rotation.y=0;CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;lids(0,0);G.setBlur(true);
   $('fade').style.transition='opacity 1s';$('fade').style.opacity=1;
   await warmUp();   /* build + draw everything the reveal needs once, behind the black screen, so the flash does not hitch */
-  await G.dayCard(4,G.tm('6:30 AM'),2800);
-  await cineIn();
+  await cineIn();atuk.visible=true;
   $('fade').style.transition='opacity 1.4s';$('fade').style.opacity=0;beepLoop();await sleep(2000);
   await lids(.25,600);await sleep(300);await lids(0,260);await sleep(400);G.setBlur(false);await lids(1,1000);
   await camTo(14.5,17.0,0,-.02,1000);
@@ -215,5 +292,5 @@ async function silent(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await camTo(.6,-.2,yawFrom(.6,-.2,-2.6,-.7),-.1,900);
   fade(.5);await csleep(2200);stop();
   await S.newsScene()}
-Object.assign(S,{goreHide,start,darkAtmos,cleanAtmos,turnTo});
+Object.assign(S,{goreHide,start,truth,darkAtmos,cleanAtmos,turnTo});
 }

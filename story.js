@@ -43,7 +43,7 @@ async function say(t,ms=2600,who){const s=$('sub');{const w=t.startsWith('ATUK:'
 const ITS=[];const lab=o=>typeof o.label==='function'?o.label():o.label;
 function it(id,pos,label,enabled,act,meshes){const o={id,pos:new THREE.Vector3(...pos),label,enabled,act};for(const m of meshes)m.traverse(n=>{if(n.isMesh)n.userData.it=o});ITS.push(o);return o}
 it('radio',[4.15,1.2,-.2],'Turn off the radio',()=>ZS.state==='lit1',radioAct,[radio]);
-it('shutter',[0,1.2,3.9],()=>(ZS.state==='d1_open'||ZS.state==='d2_open'||ZS.state==='d3_open')?'Lift the shutter':'Lower the shutter',()=>ZS.state==='lit1'||ZS.state==='d1_open'||ZS.state==='d2_open'||ZS.state==='d3_open',shutterAct,[shutter]);
+it('shutter',[0,1.2,3.9],()=>(ZS.state==='d1_open'||ZS.state==='d2_open'||ZS.state==='d3_open'||ZS.state==='d4_popen')?'Lift the shutter':'Lower the shutter',()=>ZS.state==='lit1'||ZS.state==='d1_open'||ZS.state==='d2_open'||ZS.state==='d3_open'||ZS.state==='d4_popen',shutterAct,[shutter]);
 it('fuse',[-4.9,1.5,.5],'Check the fuse box',()=>ZS.state==='dark',fuseAct,[fuse]);
 it('hatch',[0,1.3,-3.9],'Check the kitchen hatch',()=>ZS.state==='lit2',hatchAct,[cup,slip,ledge]);
 async function photoAct(){if(ZS.busy||ZS.CINE.on)return;ZS.busy=true;const po=ITS.find(i=>i.id==='photo');if(po)po.noMark=true;const x0=P.x,z0=P.z,y0=P.yaw;await ZS.cineIn();A.click();
@@ -90,7 +90,7 @@ async function cineLock(){if(ZS.busy||ZS.CINE.on||ZS.D.walking)return;ZS.busy=tr
   ZS.state='d1_home';window.__doorG.rotation.y=0;ZS.setClock('6:45 PM');objT('Go home');ZS.busy=false;await ZS.cineOut()}
 async function shutterAct(){A.click();
   if(ZS.state==='d1_open'){ZS.busy=true;A.shutter();ZS.shutBlock(false);atuk.visible=true;await ZS.tween(k=>{shutter.position.y=1.2+2.4*k},1700);ZS.state='d1_greet';ZS.setClock('7:02 AM');objT('Talk to Atuk');ZS.busy=false;ZS.queueIn();say('Warm air. Toast. The queue shuffles in behind you.',2800);return}
-  if(ZS.state==='d3_open'){ZS.busy=true;A.shutter();ZS.shutBlock(false);await ZS.tween(k=>{shutter.position.y=1.2+2.4*k},1700);ZS.state='d3_in';ZS.setClock('7:00 AM');objT('Go inside');ZS.busy=false;say('Warm air. And a thin smell of smoke.',2600);return}
+  if(ZS.state==='d3_open'||ZS.state==='d4_popen'){const p4=ZS.state==='d4_popen';ZS.busy=true;A.shutter();ZS.shutBlock(false);await ZS.tween(k=>{shutter.position.y=1.2+2.4*k},1700);ZS.state=p4?'d4_pin':'d3_in';ZS.setClock('7:00 AM');objT('Go inside');ZS.busy=false;say(p4?'Cold air. It smells of rain and petrol.':'Warm air. And a thin smell of smoke.',2600);return}
   if(ZS.state==='d2_open'){ZS.busy=true;A.shutter();ZS.shutBlock(false);await ZS.tween(k=>{shutter.position.y=1.2+2.4*k},1700);ZS.state='d2_in';ZS.setClock('7:00 AM');objT('Go inside');ZS.busy=false;say('Warm air. Empty tables. Just you.',2600);return}
   if(ZS.state==='d1_lock'){if(P.z<4.3){say('Lock up from the outside.',2200);return}ZS.busy=true;A.shutter();await ZS.tween(k=>{shutter.position.y=3.6-2.4*k},1700);ZS.shutBlock(true);A.jiggle();await sleep(1200);A.click();await say('You pull the padlock through. Click.',2400);ZS.state='d1_home';window.__doorG.rotation.y=0;ZS.setClock('6:45 PM');objT('Go home');ZS.busy=false;return}
   ZS.busy=true;await say('It will not come down. Like something is holding it from outside.',2800);ZS.busy=false}
