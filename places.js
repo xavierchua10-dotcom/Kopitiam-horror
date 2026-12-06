@@ -147,13 +147,26 @@ function lotBox(tex,len,y0,h,depth,x,zFront,upperOnly){
   const t=tex.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.set(len/19.2,upperOnly?h/9.6:1);if(upperOnly)t.offset.y=1-h/9.6;
   const m=new THREE.Mesh(new THREE.BoxGeometry(len,h,depth),new THREE.MeshStandardMaterial({map:t,roughness:.95,metalness:0}));
   m.position.set(x,y0+h/2,zFront-depth/2);m.userData.__pl0=1;m.userData.noSoot=1;setLayer(m,LS);scene.add(m);return m}
+/* a thick cream beam (instead of the thin dark sheet) runs above the signboards along the whole row */
+function beam(){
+  const W=512,H=88,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#e8e4d9';c.fillRect(0,0,W,H);
+  for(let k=0;k<900;k++){c.fillStyle='rgba('+(k%2?'0,0,0':'255,255,255')+','+(Math.random()*.035).toFixed(3)+')';c.fillRect(Math.random()*W,Math.random()*H,1+Math.random()*5,1+Math.random()*3)}
+  const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(255,255,255,.10)');gr.addColorStop(.7,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(60,50,40,.10)');c.fillStyle=gr;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(70,60,48,.30)';c.fillRect(0,H-10,W,2);c.fillStyle='rgba(255,255,255,.5)';c.fillRect(0,H-8,W,2);
+  c.fillStyle='rgba(70,60,48,.22)';c.fillRect(0,8,W,2);c.fillStyle='rgba(255,255,255,.5)';c.fillRect(0,10,W,2);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.repeat.set(140/6,1);
+  const top=new THREE.MeshStandardMaterial({map:t,roughness:.9}),under=new THREE.MeshStandardMaterial({color:0xdcd7ca,roughness:.95});
+  const m=new THREE.Mesh(new THREE.BoxGeometry(140,.9,2.65),[top,top,top,under,top,top]);
+  m.position.set(0,3.45,5.325);m.userData.__pl0=1;m.userData.noSoot=1;setLayer(m,LS);scene.add(m)}
 /* the coloured upper floors sat half a lot off from the shops under them: slide them 5 m so every floor lines up with its shop, and run the dark ceiling the whole length of the row */
 function align(){
   scene.traverse(o=>{
     if(!o.isMesh||!(o.layers.mask&2)||(o.layers.mask&1))return;
     bb.setFromObject(o);if(bb.isEmpty())return;const w=bb.max.x-bb.min.x;
     if(bb.max.z<7.2&&bb.min.z>6.2&&bb.max.y>3&&w>6){o.position.x+=5;return}
-    if(o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(bb.min.x+26)<.3&&Math.abs(bb.max.x-26)<.3&&bb.max.y-bb.min.y<.01&&Math.abs(bb.max.y-3)<.05&&bb.min.z>3.9&&bb.max.z<6.7)o.scale.x*=70/26})}
+    if(o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(bb.min.x+26)<.3&&Math.abs(bb.max.x-26)<.3&&bb.max.y-bb.min.y<.01&&Math.abs(bb.max.y-3)<.05&&bb.min.z>3.9&&bb.max.z<6.7){o.visible=false;o.userData.__beam=1}})
+  beam()}
 function lots(){
   const tex=lotTexture();
   const across=lotBox(tex,200,0,9.6,8,0,24,false);across.position.z=20;                 /* across the road */
