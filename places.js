@@ -81,15 +81,36 @@ function makeBike(){
   add(new THREE.CylinderGeometry(.04,.05,.8,8),chr,-.5,.34,.2,0,0,Math.PI/2);
   add(new THREE.CylinderGeometry(.14,.14,.12,10),M(0x6b1111,.5),-.78,.78,0).visible=false;
   return g}
-const BIKES={};
+const BIKES={},BIKE_LEN=2.0;
 function putBike(name,x,z,ry,layer){const b=makeBike();b.position.set(x,0,z);b.rotation.y=ry;b.userData.__pl0=1;setLayer(b,layer);scene.add(b);BIKES[name]={x,z,g:b};return b}
 const ridable=()=>jumpMode()&&!ZS.busy&&!CINE.on&&!jumping;
 let sb,hb;
 function setupBikes(){
   sb=putBike('shop',-2.2,8.2,.35,LS);hb=putBike('home',3.4,12.3,-.3,LH);
   if(ZS.HMODE){ZS.HMODE.bikeS=['reach',900];ZS.HMODE.bikeH=['reach',900]}
-  ZS.it('bikeS',[-2.2,.7,8.2],()=>'Ride home',()=>ridable()&&place==='shop'&&P.z>5.2,()=>ride('home'),[sb]);
-  ZS.it('bikeH',[3.4,.7,12.3],()=>'Ride to the shop',()=>ridable()&&place==='home'&&P.z<14.9,()=>ride('shop'),[hb])}
+  BIKES.shop.it=ZS.it('bikeS',[-2.2,.7,8.2],()=>'Ride home',()=>ridable()&&place==='shop'&&P.z>5.2,()=>ride('home'),[sb]);
+  BIKES.home.it=ZS.it('bikeH',[3.4,.7,12.3],()=>'Ride to the shop',()=>ridable()&&place==='home'&&P.z<14.9,()=>ride('shop'),[hb]);
+  loadBikeModel()}
+/* Xavier's real bike model (models/bike.glb, shrunk to ~0.5 MB). The simple shapes above stay if it fails to load. */
+async function loadBikeModel(){
+  try{
+    const {GLTFLoader,MeshoptDecoder}=await import('./gltf-loader.js');
+    const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+    const gltf=await new Promise((ok,no)=>ld.load('models/bike.glb',ok,undefined,no));
+    const root=gltf.scene;root.updateMatrixWorld(true);
+    let b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3());
+    const wrap=new THREE.Group();wrap.add(root);
+    if(sz.z>sz.x)wrap.rotation.y=Math.PI/2;
+    wrap.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(wrap);sz=b.getSize(new THREE.Vector3());
+    const k=BIKE_LEN/sz.x,c=b.getCenter(new THREE.Vector3());
+    const tpl=new THREE.Group();tpl.add(wrap);wrap.scale.setScalar(k);wrap.position.set(-c.x*k,-b.min.y*k,-c.z*k);
+    root.traverse(m=>{if(m.isMesh){const mt=m.material;if(mt){if(mt.metalness>.3)mt.metalness=.3;if(mt.roughness<.35)mt.roughness=.35;mt.envMapIntensity=0}m.frustumCulled=true}});
+    for(const name of['shop','home']){
+      const e=BIKES[name],g=e.g,layer=name==='shop'?LS:LH;
+      while(g.children.length)g.remove(g.children[0]);
+      const inst=tpl.clone(true);g.add(inst);setLayer(g,layer);
+      inst.traverse(n=>{if(n.isMesh)n.userData.it=e.it})}
+  }catch(err){console.warn('bike model not loaded',err)}}
 async function ride(to){
   if(jumping||ZS.busy||CINE.on)return;
   jumping=true;ZS.busy=true;fade.style.transition='opacity .6s ease';fade.style.opacity=1;
