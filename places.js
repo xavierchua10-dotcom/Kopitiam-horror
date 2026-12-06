@@ -58,10 +58,8 @@ G.tick.push(dt=>{
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
   if(jm&&free){
-    /* only the road itself is a door: anywhere else (inside the house, deep in the shop) the place simply follows where you are */
-    if(place==='shop'&&P.z>9.5&&P.z<=11.5)jump('home');
-    else if(place==='home'&&P.z<12.0&&P.z>=9.6)jump('shop');
-    else{const want=P.z<MID?'shop':'home';if(want!==place)setPlace(want)}}
+    /* walking never travels between the places any more: the ends of the road are walls, the bike is the only way */
+    {const want=P.z<MID?'shop':'home';if(want!==place)setPlace(want)}}
   else if(!jumping){const want=P.z<MID?'shop':'home';if(want!==place)setPlace(want)}});
 
 /* ---------- the motorbike (placeholder made of simple shapes; Xavier will send a .glb to replace it) ---------- */
