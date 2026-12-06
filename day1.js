@@ -31,7 +31,7 @@ let ci=0;
 /* more drinks: every customer orders something different, you make it, then walk it over */
 const SERVED=[];
 function drinkCup(col,ice){const g=new THREE.Group();const c=new THREE.Mesh(ZS.mkCupG(1.2,0),M(0xe4e0d2,{side:THREE.DoubleSide,flatShading:false}));c.position.y=0;g.add(c);
-  const l=new THREE.Mesh(new THREE.CylinderGeometry(.054,.046,.075,8),M(col));l.position.y=.044;g.add(l);if(ice)for(const [dx,dz,r] of [[-.015,.01,.3],[.02,-.01,.8],[0,.02,1.2]]){const c=new THREE.Mesh(new THREE.BoxGeometry(.028,.028,.028),ICEM);c.position.set(dx,.082,dz);c.rotation.set(r,r*.7,0);g.add(c)}g.scale.setScalar(1.4);scene.add(g);return g}
+  const l=new THREE.Mesh(new THREE.CylinderGeometry(.054,.046,.075,20),M(col));l.position.y=.044;g.add(l);if(ice)for(const [dx,dz,r] of [[-.015,.01,.3],[.02,-.01,.8],[0,.02,1.2]]){const c=new THREE.Mesh(new THREE.BoxGeometry(.028,.028,.028),ICEM);c.position.set(dx,.082,dz);c.rotation.set(r,r*.7,0);g.add(c)}g.scale.setScalar(1.4);scene.add(g);return g}
 const DRINKS=[
  {k:'xmak',who:'MAK CIK',col:0xc08a52,st:'teh',ci:1,hx:-.35,ord:'Boy, one teh tarik. Pull it high like Atuk does.',note:'Mak Cik: teh tarik',name:'teh tarik',mk:'Teh tarik. Pull it high until the foam sits right.',sx:-3,sz:-2.6,px:-2.05,pz:-2.3,cz:-1.8,cx:-3,line:'Boy, teh tarik. Pull it high like Atuk does. Have you eaten yet? Today Mak Cik wants to go home early... something does not feel right.'},
  {k:'xseng',who:'AH SENG',col:0x7a5030,toast:true,ci:0,hx:.55,ord:'Kopi susu, one spoon only. And a roti bakar, less butter.',note:'Ah Seng: kopi susu + roti bakar',name:'kopi susu and roti bakar',mk:'Kopi susu. One spoon of condensed milk, stir slowly.',sx:-3,sz:-1.0,px:-2.05,pz:-1.2,cz:-1.8,cx:-3,line:'Boy, kopi susu. One spoon only. You remember or not? Last time you put two, I still never complain.'},
@@ -52,7 +52,7 @@ const tapGate=(label)=>new Promise(res=>{GATE.textContent=label;GATE.style.displ
 const TRAY=new THREE.Group();{const w=M(0x8a6a44);const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.02,.34),w);TRAY.add(b);for(const [x,z,w2,d2] of [[0,.16,.5,.02],[0,-.16,.5,.02],[.24,0,.02,.34],[-.24,0,.02,.34]]){const r=new THREE.Mesh(new THREE.BoxGeometry(w2,.035,d2),w);r.position.set(x,.02,z);TRAY.add(r)}}
 TRAY.visible=false;TRAY.userData.items=[];
 function showTray(d){hideTray();const c=drinkCup(d.col,d.ice);TRAY.add(c);c.position.set(-.06,.012,.0);c.scale.setScalar(1.15);TRAY.userData.items.push(c);
-  if(d.toast){const g=new THREE.Group();const pl=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.012,16),M(0xe9e6dc));g.add(pl);const sl=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.016),M(0xc9893a));sl.position.y=.02;sl.rotation.x=-Math.PI/2;g.add(sl);const bt=new THREE.Mesh(new THREE.BoxGeometry(.03,.012,.03),M(0xf2d35a));bt.position.y=.034;g.add(bt);g.position.set(.13,.016,.02);TRAY.add(g);TRAY.userData.items.push(g)}
+  if(d.toast){const g=mkToast();g.position.set(.13,.012,.02);TRAY.add(g);TRAY.userData.items.push(g)}
   TRAY.position.set(0,-.4,-.72);TRAY.rotation.set(.1,0,0);if(TRAY.parent!==ZS.camera)ZS.camera.add(TRAY);TRAY.visible=true}
 function hideTray(){TRAY.visible=false;for(const o of TRAY.userData.items)TRAY.remove(o);TRAY.userData.items=[]}
 async function walkPath(q,path,spd=1.8){let cx=q.position.x,cz=q.position.z;for(const [tx,tz] of path){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz),x0=cx,z0=cz;if(L<.01)continue;const ry=q.rotation.y,ty=Math.atan2(-dx,-dz),dy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;await tween(k=>{q.position.set(x0+dx*k,0,z0+dz*k);q.rotation.y=ry+dy*Math.min(1,k*5);pose(q,performance.now()/170,'walk')},L/spd*1000);cx=tx;cz=tz}}
@@ -77,14 +77,27 @@ const stOf=d=>{const s=ST[d.toast?'toast':(d.st||'kopi')];return{x:s.px,z:s.pz,t
 const ICEM=new THREE.MeshStandardMaterial({color:0xdff3ff,roughness:.12,transparent:true,opacity:.72,depthWrite:false});
 const ICEC=[0,1,2,3,4].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.034,.034,.034),ICEM);m.visible=false;scene.add(m);return m});
 /* the toaster on the prep table (own material so the slot can glow) */
+/* rounded shapes (so nothing is a plain box) */
+const rrShape=(w,h,r)=>{const sh=new THREE.Shape(),x=-w/2,y=-h/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+h-r);sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);return sh};
+const rbox=(w,h,d,r,mat)=>{const g=new THREE.ExtrudeGeometry(rrShape(w-.01,h-.01,r),{depth:d-.01,bevelEnabled:true,bevelSize:.005,bevelThickness:.005,bevelSegments:2,curveSegments:5});g.translate(0,0,-(d-.01)/2);return new THREE.Mesh(g,mat)};
+const BREADG=(()=>{const sh=new THREE.Shape();sh.moveTo(-.045,-.05);sh.lineTo(.045,-.05);sh.lineTo(.045,.012);sh.bezierCurveTo(.075,.02,.072,.074,.04,.074);sh.lineTo(-.04,.074);sh.bezierCurveTo(-.072,.074,-.075,.02,-.045,.012);sh.closePath();
+  const g=new THREE.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:true,bevelSize:.004,bevelThickness:.003,bevelSegments:2,curveSegments:8});g.translate(0,-.012,-.006);return g})();
+/* a plate of roti bakar: toasted slice with grill marks, a thin butter pat and a streak of kaya */
+function mkToast(){const g=new THREE.Group();
+  const pl=new THREE.Mesh(new THREE.CylinderGeometry(.09,.07,.014,24),M(0xe9e6dc));pl.position.y=.007;g.add(pl);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.088,.005,6,24),M(0xf4f1e8));rim.rotation.x=Math.PI/2;rim.position.y=.014;g.add(rim);
+  const sl=new THREE.Mesh(BREADG,M(0xd09a48));sl.rotation.set(-Math.PI/2,0,.3);sl.position.y=.026;g.add(sl);
+  const mk=M(0x7a4a1a);for(const dy of[-.028,-.004,.02]){const m=new THREE.Mesh(new THREE.BoxGeometry(.088,.006,.0016),mk);m.position.set(0,dy,.0082);m.rotation.z=.5;sl.add(m)}
+  const ky=new THREE.Mesh(new THREE.SphereGeometry(.03,10,6),M(0x8c7a2c));ky.scale.set(1.15,.22,.8);ky.position.y=.036;ky.position.x=-.012;g.add(ky);
+  const bt=rbox(.032,.018,.01,.004,M(0xf3d96a));bt.rotation.x=-Math.PI/2;bt.position.set(.02,.04,.01);g.add(bt);return g}
 const TM=new THREE.MeshStandardMaterial({color:0x7a8086,metalness:.8,roughness:.35,emissive:0x000000});
 const TOAST=new THREE.Group();TOAST.position.set(1.62,.93,-6.3);scene.add(TOAST);
-{const b=new THREE.Mesh(new THREE.BoxGeometry(.26,.16,.15),TM);b.position.y=.08;TOAST.add(b);
+{const b=rbox(.26,.16,.15,.04,TM);b.position.y=.08;TOAST.add(b);const cp=new THREE.Mesh(new THREE.BoxGeometry(.27,.008,.155),M(0x15161a));cp.position.y=.005;TOAST.add(cp);
  for(const dz of[-.035,.035]){const sl=new THREE.Mesh(new THREE.BoxGeometry(.19,.012,.03),M(0x0e0e10));sl.position.set(0,.161,dz);TOAST.add(sl)}
  const lv=new THREE.Mesh(new THREE.BoxGeometry(.03,.02,.04),M(0x151618));lv.position.set(.14,.1,.08);TOAST.add(lv)}
-const SLICE=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.016),M(0xefdcae));SLICE.visible=false;scene.add(SLICE);
-const BUTT=new THREE.Mesh(new THREE.BoxGeometry(.03,.012,.03),M(0xf2d35a));BUTT.visible=false;scene.add(BUTT);
-const PLT=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.012,16),M(0xe9e6dc));PLT.position.set(2.0,.936,-6.15);scene.add(PLT);
+const SLICE=new THREE.Mesh(BREADG,M(0xefdcae));SLICE.visible=false;scene.add(SLICE);
+const BUTT=rbox(.032,.03,.012,.005,M(0xf2d35a));BUTT.rotation.x=-Math.PI/2;BUTT.visible=false;scene.add(BUTT);
+const PLT=new THREE.Mesh(new THREE.CylinderGeometry(.09,.07,.014,24),M(0xe9e6dc));PLT.position.set(2.0,.936,-6.15);scene.add(PLT);
 async function iceStep(x,y,z){
   /* the ice scoop: cubes fall from the bucket hand into the glass, one by one */
   ZS.handAct('reach',2600);
@@ -102,8 +115,7 @@ async function toastStep(d){
   await tween(k=>{TM.emissive.setRGB(.28*(1-k),.06*(1-k),0)},400);
   ZS.handAct('reach',900);await tween(k=>{SLICE.position.set(1.62+.38*k,1.01+.14*Math.sin(k*Math.PI)-.06*k,-6.3+.15*k);SLICE.rotation.x=-Math.PI/2*k},600);
   SLICE.position.y=.95;BUTT.position.set(2.0,.968,-6.15);BUTT.visible=true;A.click();
-  await say('Roti bakar. Less butter, like he likes it.',2400);
-  SLICE.visible=false;BUTT.visible=false}
+  await say('Roti bakar. Less butter, like he likes it.',2400)}   /* it stays on the plate until the kopi is made and the tray is picked up */
 const POW={kopi:0x2a1608,teh:0x6a4a20,tab:0x3a2410};
 const SCOOP=new THREE.Mesh(new THREE.CylinderGeometry(.032,.024,.03,10),M(0xb9bec4));SCOOP.visible=false;scene.add(SCOOP);
 const SPOW=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.012,10),M(0x2a1608));SPOW.position.y=.016;SCOOP.add(SPOW);
@@ -113,8 +125,20 @@ async function scoopStep(s,col,n,lvl){
   await tween(k=>{SCOOP.position.set(s.x+.28-.28*k,s.y+.08+.16*Math.sin(k*Math.PI)+.12*k,s.z+.16-.1*k)},520);
   SPOW.visible=false;A.nz(.35,2200,1500,.05,'highpass');KLIQ.material.color.setHex(col);KLIQ.scale.y=.01+lvl;
   await tween(k=>{SCOOP.position.set(s.x+.28*k,s.y+.2-.12*k,s.z+.06+.1*k)},420);SCOOP.visible=false}
+/* steam over a hot cup */
+const STM=[];{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(235,230,220,.5)');gr.addColorStop(1,'rgba(235,230,220,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const tx=new THREE.CanvasTexture(cv);
+  for(let i=0;i<5;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:0}));sp.userData.p=i/5;sp.visible=false;scene.add(sp);STM.push(sp)}}
+let stmOn=false,stmX=0,stmY=0,stmZ=0,stmRaf=0,stmLast=0;
+function steamLoop(t){if(!stmOn){STM.forEach(q=>q.visible=false);stmRaf=0;return}
+  const dt=Math.min(.1,(t-stmLast)/1000||.016);stmLast=t;
+  STM.forEach((q,i)=>{q.visible=true;q.userData.p=(q.userData.p+dt*.45)%1;const p=q.userData.p;q.position.set(stmX+Math.sin(t/500+i*1.7)*.012*p*3,stmY+p*.2,stmZ);const w=.05+p*.12;q.scale.set(w,w,1);q.material.opacity=Math.sin(p*Math.PI)*.4});
+  stmRaf=requestAnimationFrame(steamLoop)}
+const steam=(on,x,y,z)=>{stmOn=on;if(on){stmX=x;stmY=y;stmZ=z;if(!stmRaf){stmLast=performance.now();stmRaf=requestAnimationFrame(steamLoop)}}};
+async function toastOnly(d){await toastStep(d);d.toasted=true}
+const stK=k=>({x:ST[k].px,z:ST[k].pz,tx:ST[k].tx,tz:ST[k].tz});
+const mkSteps=d=>d.toast?[{...stK('toast'),obj:'Toast the roti bakar',part:'t',run:()=>toastOnly(d)},{...stK(d.st||'kopi'),obj:'Make '+d.name.replace(/ and roti bakar/,''),part:'m',run:()=>mkDrink(d)}]:[{...stOf(d),obj:'Make '+d.name,part:'m',run:()=>mkDrink(d)}];
 async function mkDrink(d){
-  if(d.toast)await toastStep(d);
+  if(d.toast&&!d.toasted)await toastStep(d);d.toasted=false;
   const key=d.st||'kopi',s=ST[key];
   await camTo(s.px,s.pz,yawFrom(s.px,s.pz,s.tx,s.tz),s.pit,1100);
   KLIQ.material.color.setHex(d.col);KST.material.color.setHex(d.col);KC.position.set(s.x,s.y,s.z);KC.scale.setScalar(1.4);KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
@@ -124,16 +148,16 @@ async function mkDrink(d){
   if(key==='tab'){ZS.handAct('reach',2400);A.nz(2.4,700,400,.07,'bandpass');await tween(k=>{KLIQ.scale.y=.11+.6*k},1500)}
   else{ZS.handAct('reach',3000);A.nz(2.8,700,400,.07,'bandpass');kStream(true,1.1,1.04,s.x,s.z-.01);
     await tween(k=>{KLIQ.scale.y=.11+.89*k;kStream(true,1.1,.96+.0875*k,s.x,s.z-.01)},2500);
-    kStream(false);A.click();await csleep(250)}
+    kStream(false);A.click();steam(true,s.x,s.y+.14,s.z);await csleep(250)}
   if(d.ice){await tapGate('Add ice');await iceStep(s.x,s.y,s.z);KLIQ.scale.y=1;
     for(const c of ICEC){c.position.set(s.x+(c.position.x-s.x)*.5,s.y+.125+(Math.random()-.5)*.01,s.z+(c.position.z-s.z)*.5)}
     await csleep(300);ICEC.forEach(c=>c.visible=false)}
   await say(d.mk,2600);
-  KC.visible=false;showTray(d);ZS.handAct('idle',1);await csleep(500);await say('On the tray. Now take it over.',1800)}
+  steam(false);SLICE.visible=false;BUTT.visible=false;KC.visible=false;showTray(d);ZS.handAct('idle',1);await csleep(500);await say('On the tray. Now take it over.',1800)}
 async function svDrink(d){
   await camTo(d.px,d.pz,yawFrom(d.px,d.pz,d.sx,d.sz),-.1,1000);
   const cup=drinkCup(d.col,d.ice);cup.position.set(d.sx+(d.cx-d.sx)*.45,.78,d.sz+(d.cz-d.sz)*.45);cup.visible=false;SERVED.push(cup);
-  let tp=null;if(d.toast){tp=new THREE.Group();const pl=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.012,16),M(0xe9e6dc));tp.add(pl);const sl=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.016),M(0xc9893a));sl.position.y=.02;sl.rotation.x=-Math.PI/2;tp.add(sl);const bt=new THREE.Mesh(new THREE.BoxGeometry(.03,.012,.03),M(0xf2d35a));bt.position.y=.034;tp.add(bt);
+  let tp=null;if(d.toast){tp=mkToast();
     const ux=d.sx+(d.cx-d.sx)*.45,uz=d.sz+(d.cz-d.sz)*.45;tp.position.set(ux+.16,.78,uz+.04);tp.scale.setScalar(1.3);tp.visible=false;scene.add(tp);SERVED.push(tp)}
   ZS.handAct('serve',1);A.tone(2400,1800,.06,.05);await csleep(350);hideTray();cup.visible=true;if(tp)tp.visible=true;padDone(d);await csleep(450);
   await say(sp(d.who,d.line),Math.max(3000,Math.min(6500,d.line.length*70)))}
@@ -142,7 +166,7 @@ async function svDrink(d){
 const tcase=w=>w.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase());
 const D1D=[DRINKS[0],DRINKS[1]];
 D1D.forEach(d=>{const i=CH.length;CH.push({k:d.k+'o',x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,obj:'Wait for the customers',auto:true,fn:()=>runChore(i),run:()=>takeOrder(d)})});
-D1D.forEach(d=>{const i=CH.length;CH.push({k:d.k+'m',...stOf(d),obj:'Make '+d.name,fn:()=>runChore(i),run:()=>mkDrink(d)});const j=CH.length;CH.push({k:d.k+'s',x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+tcase(d.who),fn:()=>runChore(j),run:()=>svDrink(d)})});
+D1D.forEach(d=>{mkSteps(d).forEach(st=>{const i=CH.length;CH.push({k:d.k+st.part,...st,fn:()=>runChore(i)})});const j=CH.length;CH.push({k:d.k+'s',x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+tcase(d.who),fn:()=>runChore(j),run:()=>svDrink(d)})});
 const KBAG=new THREE.Group();KBAG.visible=false;scene.add(KBAG);box(.15,.22,.08,M(0x5a3a22),0,0,0,KBAG);box(.155,.07,.085,M(0xc8a050),0,.02,0,KBAG);
 async function chStock(){
   await camTo(-3.45,-5.55,yawFrom(-3.45,-5.55,-3.75,-6.6),-.12,1100);
@@ -166,10 +190,10 @@ WPS.d1_chores={get x(){return CH[ci].x},get z(){return CH[ci].z},get tx(){return
 const BAG=new THREE.Group();BAG.visible=false;scene.add(BAG);box(.14,.2,.07,M(0xe0d2a8),0,0,0,BAG);box(.15,.05,.075,M(0xb8452e),0,.06,0,BAG);
 const GRAN=[];for(let i=0;i<18;i++){const g=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.012),B(0xffffff));g.visible=false;scene.add(g);GRAN.push(g)}
 const KC=new THREE.Group();KC.position.set(-1.4,.95,-8.36);KC.scale.setScalar(1.4);KC.visible=false;scene.add(KC);
-const KLIQ=(()=>{const g=new THREE.CylinderGeometry(.052,.044,.085,8);g.translate(0,.0425,0);const m=new THREE.Mesh(g,M(0x4a2a14));m.position.y=.003;m.scale.y=.01;KC.add(m);return m})();
-{const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.09,8),M(0xe4e0d2,{transparent:true,opacity:.9}));c.position.y=.045;KC.add(c)}
+const KLIQ=(()=>{const g=new THREE.CylinderGeometry(.052,.044,.085,20);g.translate(0,.0425,0);const m=new THREE.Mesh(g,M(0x4a2a14));m.position.y=.003;m.scale.y=.01;KC.add(m);return m})();
+{const c=new THREE.Mesh(ZS.mkCupG(1.2,0),M(0xe4e0d2,{side:THREE.DoubleSide,flatShading:false}));KC.add(c);const sa=new THREE.Mesh(new THREE.CylinderGeometry(.085,.07,.008,24),M(0xe9e6dc));sa.position.y=-.004;KC.add(sa)}
 box(.035,.035,.1,M(0xb9bec4),-1.4,1.12,-8.42);
-const KST=new THREE.Mesh(new THREE.BoxGeometry(.022,1,.022),B(0x3a2010));KST.visible=false;scene.add(KST);
+const KST=new THREE.Mesh(new THREE.CylinderGeometry(.007,.0055,1,8),B(0x3a2010));KST.material.transparent=true;KST.material.opacity=.92;KST.visible=false;scene.add(KST);
 function kStream(on,top=1.1,bot=1.0,x=-1.4,z=-8.37){KST.visible=on;if(on){KST.scale.y=Math.max(.01,top-bot);KST.position.set(x,(top+bot)/2,z)}}
 async function chSugar(){
   await camTo(.6,-5.4,yawFrom(.6,-5.4,.6,-6.3),-.6,1000);
@@ -417,5 +441,5 @@ function d1tick(dt){
   if(CHATST.includes(ZS.state)){chatT-=dt;
     if(chatT<0&&!ZS.busy&&!$('sub').classList.contains('on')){let bi=-1,bd2=2.6;CROWD.forEach((c,i)=>{const d=c.visible?Math.hypot(c.position.x-P.x,c.position.z-P.z):9;if(d<bd2){bd2=d;bi=i}});if(bi>=0){const left=CHAT[bi].map((_,k)=>k).filter(k=>!CHATUSED.has(bi+':'+k));if(left.length){const k=left[Math.random()*left.length|0];CHATUSED.add(bi+':'+k);chatT=9+Math.random()*7;say('"'+CHAT[bi][k]+'"',2600,CROWD[bi])}else chatT=5}}
     ambT-=dt;if(ambT<0){ambT=1+Math.random()*1.8;const v=P.z<4?1:.25;A.nz(.4,300+Math.random()*300,600+Math.random()*400,.03*v,'bandpass',1.2);if(Math.random()<.4)A.tone(2400,1800,.06,.025*v)}}}
-Object.assign(ZS,{padReset,padAdd,padDone,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
+Object.assign(ZS,{mkSteps,padReset,padAdd,padDone,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
 }
