@@ -378,14 +378,14 @@ const CH=[
  {x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get the gas tank from the store room',clk:'7:50 AM',run:chGasStock},
  {x:3.2,z:-7.55,tx:3.2,tz:-8.65,obj:'Change the gas tank',clk:'8:10 AM',run:chGasSwap}];
 ORD3.forEach((d,k)=>{const nm=nm3(d),t=510+k*75;
-  CH.push({x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,obj:"Take "+nm+"'s order",clk:clk3(t),run:async()=>{await G.takeOrder(d);if(k===0)await say(sp('YOU','Mak Cik is early today. And wet.'),2400)}});
+  CH.push({x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,obj:"Wait for a customer",auto:true,clk:clk3(t),run:async()=>{await G.takeOrder(d);if(k===0)await say(sp('YOU','Mak Cik is early today. And wet.'),2400)}});
   CH.push({...G.stOf(d),obj:'Make '+d.name,clk:clk3(t+25),run:()=>mkDrink(d)});
   CH.push({x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+nm,clk:clk3(t+50),run:async()=>{await svDrink(d);await SC3[k]()}})});
 CH.push({x:0,z:-5.0,tx:0,tz:-3.7,obj:'Check the order pad',clk:'3:10 PM',run:slip6});
 CH.push({...G.stOf(T6),obj:'Make kopi-O kosong',clk:'3:30 PM',run:()=>mkDrink(T6)});
 CH.push({x:T6.px,z:T6.pz,tx:T6.sx,tz:T6.sz,obj:'Serve table 6',clk:'3:50 PM',run:async()=>{await svDrink(T6);await look6()}});
 const cc=()=>CH[Math.min(ci,CH.length-1)];
-WPS.d3_chores={get x(){return cc().x},get z(){return cc().z},get tx(){return cc().tx},get tz(){return cc().tz},get lab(){return cc().obj},manual:true,r:.6,go:1,get fn(){return choreRun}};
+WPS.d3_chores={get x(){return cc().x},get z(){return cc().z},get tx(){return cc().tx},get tz(){return cc().tz},get lab(){return cc().obj},get auto(){return !!cc().auto},manual:true,r:.6,go:1,get fn(){return choreRun}};
 async function choreRun(){if(G.busy||CINE.on)return;G.busy=true;const k=CH[ci];A.click();await cineIn();
   await k.run();
   setClock(k.clk);ci++;

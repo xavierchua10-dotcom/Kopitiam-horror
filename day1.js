@@ -141,7 +141,7 @@ async function svDrink(d){
 {const i=CH.length;CH.push({k:'xstk',x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get kopi powder from the store room',fn:()=>runChore(i),run:chStock});const j=CH.length;CH.push({k:'xrf',x:-1.4,z:-7.7,tx:-1.4,tz:-8.4,obj:'Refill the kopi machine',fn:()=>runChore(j),run:chRefill})}
 const tcase=w=>w.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase());
 const D1D=[DRINKS[0],DRINKS[1]];
-D1D.forEach(d=>{const i=CH.length;CH.push({k:d.k+'o',x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,obj:'Take '+tcase(d.who)+"'s order",fn:()=>runChore(i),run:()=>takeOrder(d)})});
+D1D.forEach(d=>{const i=CH.length;CH.push({k:d.k+'o',x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,obj:'Wait for the customers',auto:true,fn:()=>runChore(i),run:()=>takeOrder(d)})});
 D1D.forEach(d=>{const i=CH.length;CH.push({k:d.k+'m',...stOf(d),obj:'Make '+d.name,fn:()=>runChore(i),run:()=>mkDrink(d)});const j=CH.length;CH.push({k:d.k+'s',x:d.px,z:d.pz,tx:d.sx,tz:d.sz,obj:'Serve '+tcase(d.who),fn:()=>runChore(j),run:()=>svDrink(d)})});
 const KBAG=new THREE.Group();KBAG.visible=false;scene.add(KBAG);box(.15,.22,.08,M(0x5a3a22),0,0,0,KBAG);box(.155,.07,.085,M(0xc8a050),0,.02,0,KBAG);
 async function chStock(){
@@ -162,7 +162,7 @@ async function chRefill(){
     for(const g of GRAN)if(g.visible){const a=(performance.now()-g.userData.t)/260;if(a>=1)g.visible=false;else g.position.set(g.userData.x,1.45-.3*a*a,-8.4)}},2300);
   GRAN.forEach(g=>{g.visible=false;g.material.color.setHex(0xffffff)});KBAG.visible=false;A.click();
   await say('Full again. The machine never runs dry, somehow.',2600)}
-WPS.d1_chores={get x(){return CH[ci].x},get z(){return CH[ci].z},get tx(){return CH[ci].tx},get tz(){return CH[ci].tz},get lab(){return CH[ci].obj},manual:true,r:.6,go:1,get fn(){return CH[ci].fn}};
+WPS.d1_chores={get x(){return CH[ci].x},get z(){return CH[ci].z},get tx(){return CH[ci].tx},get tz(){return CH[ci].tz},get lab(){return CH[ci].obj},get auto(){return !!(CH[ci]&&CH[ci].auto)},manual:true,r:.6,go:1,get fn(){return CH[ci].fn}};
 const BAG=new THREE.Group();BAG.visible=false;scene.add(BAG);box(.14,.2,.07,M(0xe0d2a8),0,0,0,BAG);box(.15,.05,.075,M(0xb8452e),0,.06,0,BAG);
 const GRAN=[];for(let i=0;i<18;i++){const g=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.012),B(0xffffff));g.visible=false;scene.add(g);GRAN.push(g)}
 const KC=new THREE.Group();KC.position.set(-1.4,.95,-8.36);KC.scale.setScalar(1.4);KC.visible=false;scene.add(KC);
