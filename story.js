@@ -72,7 +72,7 @@ it('tnote',[10.9,.85,21.3],'Read the note',()=>tableOn()&&!ZS.busy&&!ZS.CINE.on&
 it('photo',[4.55,1.2,22.45],'Look at the photo',()=>!ZS.busy&&!ZS.CINE.on&&P.x>3&&P.x<15.5&&P.z>15,photoAct,PHOTO);
 const hatchIt=ITS[3];
 const DOORBLK=[5.5,6.7,14.85,15.2];
-it('housedoor',[6.1,1.2,15.1],()=>/^d[1-5]_go$/.test(ZS.state)?'Open the door':'Go inside',()=>ZS.state==='leave'||(/^d[1-5]_go$/.test(ZS.state)&&!ZS.busy&&!ZS.CINE.on&&P.z>15.3&&P.x>4.3&&P.x<7.9),houseAct,[doorMesh]);
+it('housedoor',[6.1,1.2,15.1],()=>/^d[1-5]_go$|^d4_pgo$/.test(ZS.state)?'Open the door':'Go inside',()=>ZS.state==='leave'||(/^d[1-5]_go$|^d4_pgo$/.test(ZS.state)&&!ZS.busy&&!ZS.CINE.on&&P.z>15.3&&P.x>4.3&&P.x<7.9),houseAct,[doorMesh]);
 async function radioAct(){ZS.busy=true;A.click();A.static(.12);await say('The radio hisses. Nobody tuned it.',2400);A.static(.2);await say('"...order forty-two..."',2300);A.static(.28);await say('"...still waiting..."',2300);A.static(0);A.sting();lightsOffNow();torch.intensity=26;ZS.state='dark';objT('Find the fuse box');ZS.busy=false;say('Something scrapes, far off in the dark.',2800);setTimeout(()=>A.scrape(),600)}
 async function fuseAct(){ZS.busy=true;A.click();await say('The breaker is warm to the touch.',1800);torch.intensity=0;await lightsOnNow();ZS.state='lit2';fig.visible=true;objT('Check the kitchen hatch');ZS.busy=false;say('The lights are back.',1800)}
 async function doScare(){ZS.busy=true;lightsOffNow();A.sting();await sleep(800);fig.visible=false;seat.position.set(2.45,.23,-.55);seat.rotation.y=.7;A.scrape();await sleep(500);await lightsOnNow();ZS.scareDone=true;await say('The stool is still swaying.',2300);ZS.busy=false}
@@ -164,7 +164,7 @@ async function midnightDoor(){
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=1;await sleep(1800);
   ZS.EYE.y=1.6;ZS.CINE.noclip=false;P.pitch=0;await ZS.cineOut();ZS.busy=false;const r=midDone;midDone=null;if(r)r()}
 async function houseAct(){
-  if(/^d[1-5]_go$/.test(ZS.state)){const i=AABB.indexOf(DOORBLK);if(i>=0)AABB.splice(i,1);doorSeen[ZS.state]=1;return doorOut()}
+  if(/^d[1-5]_go$|^d4_pgo$/.test(ZS.state)){const i=AABB.indexOf(DOORBLK);if(i>=0)AABB.splice(i,1);doorSeen[ZS.state]=1;return doorOut()}
   ZS.busy=true;A.click();
   if(ZS.state==='d1_home'){await say('The door is locked. Atuk is already home.',2200);ZS.handAct('knock',2300);for(let i=0;i<3;i++){A.knock();await sleep(650)}await say(ZS.sp('ATUK','Three knocks. Okay. Come in.'),2400);$('endh').textContent='END OF DAY 1';$('endp').textContent='Nothing strange happened today. Remember the rule: three knocks.';$('endl').textContent='Kopitiam Horror · Day 2 is coming'}
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=1;await sleep(1800);$('end').style.display='flex';ZS.busy=false;ZS.state='end'}

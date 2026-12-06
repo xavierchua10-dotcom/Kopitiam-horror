@@ -83,7 +83,7 @@ ZS.last=0;let acc=0;let flickT=3;
 function update(dt){
   {const inside=P.x>3&&P.x<15&&P.z>15&&P.z<23;if(BALC[0].visible===inside)BALC.forEach(m=>m.visible=!inside)}
   animAltar(performance.now()/1000);
-  if(/^d[2-5]_go$/.test(ZS.state)&&!doorSeen[ZS.state]&&AABB.indexOf(DOORBLK)<0)AABB.push(DOORBLK)
+  if(/^d[2-5]_go$|^d4_pgo$/.test(ZS.state)&&!doorSeen[ZS.state]&&AABB.indexOf(DOORBLK)<0)AABB.push(DOORBLK)
   {const dg=window.__doorG;if(dg){const shut=Math.abs(dg.rotation.y)<.3,i=AABB.indexOf(DOORBLK);if(shut&&i<0)AABB.push(DOORBLK);else if(!shut&&i>=0)AABB.splice(i,1)}}   /* a shut front door is solid both ways; an open one lets you through */
   let moving=false;
   if(CINE.on){P.tx=null;ZS.stk=null;ZS.look=null;if(ZS.PC&&document.pointerLockElement)document.exitPointerLock()}
