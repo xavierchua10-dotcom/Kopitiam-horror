@@ -318,7 +318,7 @@ const WPG=new THREE.Group();WPG.position.set(WP.x,0,WP.z);scene.add(WPG);
  const chev=new THREE.Mesh(new THREE.ConeGeometry(.1,.19,4),new THREE.MeshBasicMaterial({color:0xC79A33,transparent:true,opacity:.72,fog:false,depthWrite:false}));chev.scale.setScalar(.78);chev.rotation.x=Math.PI;chev.rotation.y=Math.PI/4;chev.position.y=1.05;WPG.add(chev);
  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW.material.map,color:0xffc850,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,opacity:.5}));halo.scale.set(.7,.7,1);chev.add(halo);chev.userData.halo=halo;
  WPG.userData={ring,disc,beam,chev}}
-function wpTick(){const w=WPS[ZS.state];if(ZS.CINE.on){WPG.visible=false;return}if(!w||ZS.busy){WPG.visible=false;if(!w&&$('obj').textContent!==ZS.OBJB)$('obj').textContent=ZS.OBJB;return}
+function wpTick(){const w=ZS.wpFix?ZS.wpFix(WPS[ZS.state]):WPS[ZS.state];if(ZS.CINE.on){WPG.visible=false;return}if(!w||ZS.busy){WPG.visible=false;if(!w&&$('obj').textContent!==ZS.OBJB)$('obj').textContent=ZS.OBJB;return}
   const d=Math.hypot(ZS.P.x-w.x,ZS.P.z-w.z);WP.x=w.x;WP.z=w.z;WP.r=w.r;WPG.position.set(w.x,0,w.z);WPG.visible=w.go||d>w.r;
   const t=performance.now()/1000,k=1+Math.sin(t*3)*.04;WPG.userData.ring.scale.set(k,k,1);{const fd=Math.max(.2,Math.min(1,(d-.7)/1.6)),pl=.75+Math.sin(t*3)*.25,c=WPG.userData.chev;c.position.y=1.05+Math.sin(t*2.4)*.05;c.rotation.y=t*1.2;c.material.opacity=.72*Math.max(.55,fd)*(.85+.15*pl);c.userData.halo.material.opacity=.16*Math.max(.5,fd)*pl;WPG.userData.ring.material.opacity=.2+.14*fd;WPG.userData.disc.material.opacity=.02+.03*fd}
   const txt=ZS.OBJB&&WPG.visible?ZS.OBJB+'  ·  '+Math.max(0,Math.round(d-w.r))+' m':ZS.OBJB;if($('obj').textContent!==txt)$('obj').textContent=txt}

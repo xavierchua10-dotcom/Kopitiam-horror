@@ -52,7 +52,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready)init();
+  if(!ready){init();setupBikes()}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -62,5 +62,47 @@ G.tick.push(dt=>{
     else if(place==='home'&&P.z<12.0&&P.z>=9.6)jump('shop');
     else{const want=P.z<MID?'shop':'home';if(want!==place)setPlace(want)}}
   else if(!jumping){const want=P.z<MID?'shop':'home';if(want!==place)setPlace(want)}});
-Object.assign(ZS,{setPlace});
+
+/* ---------- the motorbike (placeholder made of simple shapes; Xavier will send a .glb to replace it) ---------- */
+function makeBike(){
+  const g=new THREE.Group(),M=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r==null?.55:r,metalness:.25});
+  const add=(geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);g.add(m);return m};
+  const blk=M(0x15171a,.8),red=M(0x9b1b1b,.4),chr=M(0xb9bcc0,.25),seat=M(0x0e0e10,.9);
+  for(const x of[-.78,.78]){add(new THREE.CylinderGeometry(.33,.33,.12,20),blk,x,.33,0,Math.PI/2,0,0);add(new THREE.CylinderGeometry(.2,.2,.14,14),chr,x,.33,0,Math.PI/2,0,0)}
+  add(new THREE.BoxGeometry(1.1,.1,.16),blk,0,.42,0);
+  add(new THREE.BoxGeometry(.5,.34,.3),blk,-.05,.5,0);
+  add(new THREE.BoxGeometry(.62,.26,.3),red,.12,.82,0);
+  add(new THREE.BoxGeometry(.78,.1,.26),seat,-.34,.78,0);
+  add(new THREE.BoxGeometry(.3,.1,.2),red,-.86,.74,0);
+  add(new THREE.CylinderGeometry(.025,.025,.62,8),chr,.66,.66,.1,0,0,-.35);add(new THREE.CylinderGeometry(.025,.025,.62,8),chr,.66,.66,-.1,0,0,-.35);
+  add(new THREE.CylinderGeometry(.022,.022,.7,8),blk,.52,.98,0,Math.PI/2,0,0);
+  add(new THREE.SphereGeometry(.11,12,8),M(0xfff2c0,.2),.75,.9,0);
+  add(new THREE.CylinderGeometry(.04,.05,.8,8),chr,-.5,.34,.2,0,0,Math.PI/2);
+  add(new THREE.CylinderGeometry(.14,.14,.12,10),M(0x6b1111,.5),-.78,.78,0).visible=false;
+  return g}
+const BIKES={};
+function putBike(name,x,z,ry,layer){const b=makeBike();b.position.set(x,0,z);b.rotation.y=ry;b.userData.__pl0=1;setLayer(b,layer);scene.add(b);BIKES[name]={x,z,g:b};return b}
+const ridable=()=>jumpMode()&&!ZS.busy&&!CINE.on&&!jumping;
+let sb,hb;
+function setupBikes(){
+  sb=putBike('shop',-2.2,8.2,.35,LS);hb=putBike('home',3.4,12.3,-.3,LH);
+  if(ZS.HMODE){ZS.HMODE.bikeS=['reach',900];ZS.HMODE.bikeH=['reach',900]}
+  ZS.it('bikeS',[-2.2,.7,8.2],()=>'Ride home',()=>ridable()&&place==='shop'&&P.z>5.2,()=>ride('home'),[sb]);
+  ZS.it('bikeH',[3.4,.7,12.3],()=>'Ride to the shop',()=>ridable()&&place==='home'&&P.z<14.9,()=>ride('shop'),[hb])}
+async function ride(to){
+  if(jumping||ZS.busy||CINE.on)return;
+  jumping=true;ZS.busy=true;fade.style.transition='opacity .6s ease';fade.style.opacity=1;
+  try{const A=ZS.A;A.nz(1.6,150,320,.07,'lowpass',2);A.tone(95,60,1.7,.06,'sawtooth')}catch(e){}
+  await sleep(1500);
+  if(to==='home'){P.x=6.1;P.z=14.5;P.yaw=P.fy=Math.PI}else{P.x=-.8;P.z=7.0;P.yaw=P.fy=0}
+  P.pitch=0;P.tx=null;P.tz=null;setPlace(to);
+  await sleep(250);fade.style.transition='opacity .9s ease';fade.style.opacity=0;await sleep(600);
+  ZS.busy=false;jumping=false}
+/* the waypoint ring points at the bike when the place you are told to go to is in the other place */
+function wpFix(w){
+  if(!w||!jumpMode()||jumping||!sb)return w;
+  const target=w.z<MID?'shop':'home';if(target===place)return w;
+  const b=place==='shop'?BIKES.shop:BIKES.home;return{x:b.x,z:b.z,r:1.6,go:true,fn:w.fn}}
+
+Object.assign(ZS,{setPlace,wpFix});
 }
