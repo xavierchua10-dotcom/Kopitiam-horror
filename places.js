@@ -53,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();tidy();setupBikes();lots()}
+  if(!ready){init();align();setupBikes();lots()}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -147,28 +147,17 @@ function lotBox(tex,len,y0,h,depth,x,zFront,upperOnly){
   const t=tex.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.set(len/19.2,upperOnly?h/9.6:1);if(upperOnly)t.offset.y=1-h/9.6;
   const m=new THREE.Mesh(new THREE.BoxGeometry(len,h,depth),new THREE.MeshStandardMaterial({map:t,roughness:.95,metalness:0}));
   m.position.set(x,y0+h/2,zFront-depth/2);m.userData.__pl0=1;m.userData.noSoot=1;setLayer(m,LS);scene.add(m);return m}
-/* the shops beside the kopitiam and the coloured floors above it are removed from the shop place; grey lots stand in their place */
-function tidy(){
-  const X=5.6,v=new THREE.Vector3(),m4=new THREE.Matrix4(),p=new THREE.Vector3();
+/* the coloured upper floors sat half a lot off from the shops under them: slide them 5 m so every floor lines up with its shop, and run the dark ceiling the whole length of the row */
+function align(){
   scene.traverse(o=>{
     if(!o.isMesh||!(o.layers.mask&2)||(o.layers.mask&1))return;
-    if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);p.setFromMatrixPosition(m4);if(Math.abs(p.x)>X&&p.z<11.5){m4.makeScale(0,0,0);o.setMatrixAt(i,m4)}}o.instanceMatrix.needsUpdate=true;return}
-    const g=o.geometry;if(!g||!g.attributes.position)return;
-    o.updateWorldMatrix(true,false);bb.setFromObject(o);if(bb.isEmpty())return;
-    const w=bb.max.x-bb.min.x,h=bb.max.y-bb.min.y;
-    if(bb.max.z<7.2&&bb.min.z>6.2&&bb.max.y>3&&w>6){o.visible=false;return}      /* the coloured floors above the shop front */
-    if((bb.max.z>11.5&&(o.name||'').indexOf('thick_')!==0)||(w>30&&h<.6&&bb.max.z-bb.min.z>8))return;
-    if(bb.min.x>X||bb.max.x<-X){o.visible=false;return}
-    if(bb.min.x>=-X&&bb.max.x<=X)return;
-    const pos=g.attributes.position,ix=g.index,cnt=ix?ix.count:pos.count,keep=[];
-    for(let i=0;i<cnt;i+=3){let cx=0,cz=0;for(let k=0;k<3;k++){const j=ix?ix.getX(i+k):i+k;v.fromBufferAttribute(pos,j).applyMatrix4(o.matrixWorld);cx+=v.x;cz+=v.z}cx/=3;cz/=3;
-      if(Math.abs(cx)>X&&cz<5.4)continue;for(let k=0;k<3;k++)keep.push(ix?ix.getX(i+k):i+k)}
-    if(keep.length<cnt){const g2=g.clone();g2.setIndex(keep);o.geometry=g2}})}
+    bb.setFromObject(o);if(bb.isEmpty())return;const w=bb.max.x-bb.min.x;
+    if(bb.max.z<7.2&&bb.min.z>6.2&&bb.max.y>3&&w>6){o.position.x+=5;return}
+    if(o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(bb.min.x+26)<.3&&Math.abs(bb.max.x-26)<.3&&bb.max.y-bb.min.y<.01&&Math.abs(bb.max.y-3)<.05&&bb.min.z>3.9&&bb.max.z<6.7)o.scale.x*=70/26})}
 function lots(){
   const tex=lotTexture();
   const across=lotBox(tex,200,0,9.6,8,0,24,false);across.position.z=20;                 /* across the road */
-  for(const sgn of[-1,1])lotBox(tex,70,0,9.6,10,sgn*(5.7+35),4,false);                      /* beside the kopitiam */
-  lotBox(tex,11.4,3.35,6.25,8,0,4,true)}                                                    /* grey floors above the kopitiam */
+  }
 
 Object.assign(ZS,{setPlace,wpFix});
 }
