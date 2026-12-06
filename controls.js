@@ -2,7 +2,7 @@
 export default function install(ZS){
 const {THREE,$,cv,resize,isLand,scene,camera,ctex,floor,ledge,shutter,AABB,led,fan,L1,L2,LZ,cup,slip,fig,NM,ZONES,LAMPS,doorSeen,animAltar,BALC,A,flicker,P,npcTick,ITS,lab,DOORBLK,doScare,CINE,d1tick}=ZS;
 /* ---------- input ---------- */
-const ray=new THREE.Raycaster();ZS.look=null;ZS.stk=null;
+const ray=new THREE.Raycaster();ZS.ray=ray;ZS.look=null;ZS.stk=null;
 const stickEl=$('stick'),knobEl=$('knob'),SR=52;
 const cap=(e)=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}};
 cv.addEventListener('pointerdown',e=>{if(ZS.state==='title'||ZS.state==='end')return;if(CINE.on){CINE.skip();return}
@@ -20,7 +20,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('mousemove',e=>{if(ZS.PC&&document.pointerLockElement===cv&&!CINE.on){P.tx=null;P.fy=null;P.yaw-=e.movementX*.0024;P.pitch=Math.max(-.85,Math.min(.85,P.pitch-e.movementY*.0024))}});
 const keys={};addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 function tap(x,y){if(ZS.state==='title'||ZS.state==='end')return;
-  ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),camera);
+  ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),camera);ray.layers.mask=camera.layers.mask;
   const hits=ray.intersectObjects(scene.children.filter(o=>o===floor||o.userData.it||o.isGroup&&o!==fan&&o!==fig||o===shutter||o===ledge||o===cup||o===slip),true);
   for(const h of hits){const o=h.object.userData.it;
     if(o){const d=Math.hypot(P.x-o.pos.x,P.z-o.pos.z);if(o.enabled()&&d<3.4&&!ZS.busy){go(o);return}if(d>=3.4&&!isLand()&&!ZS.PC){const dx=o.pos.x-P.x,dz=o.pos.z-P.z,L=Math.hypot(dx,dz);P.tx=o.pos.x-dx/L*1.6;P.tz=o.pos.z-dz/L*1.6;return}return}
