@@ -69,7 +69,7 @@ async function takeOrder(d){
   await say(sp('YOU','Coming right up.'),1800);
   seatWalk(d);await csleep(500)}
 /* stations: the kopi machine, the tea machine (both on the back counter) and the prep table in the middle */
-const ST={kopi:{x:-1.4,z:-8.36,y:.95,px:-.95,pz:-7.7,tx:-1.4,tz:-8.4,pit:-.5},teh:{x:1.75,z:-8.36,y:.95,px:1.3,pz:-7.7,tx:1.75,tz:-8.4,pit:-.5},tab:{x:1.2,z:-6.1,y:.93,px:1.2,pz:-5.35,tx:1.2,tz:-6.2,pit:-.62},toast:{px:1.62,pz:-5.35,tx:1.62,tz:-6.25,pit:-.62}};
+const ST={kopi:{x:-1.4,z:-8.36,y:.95,px:-.95,pz:-7.7,tx:-1.4,tz:-8.4,pit:-.5},teh:{x:-.95,z:-8.36,y:.95,px:-.5,pz:-7.7,tx:-.95,tz:-8.4,pit:-.5},tab:{x:1.2,z:-6.1,y:.93,px:1.2,pz:-5.35,tx:1.2,tz:-6.2,pit:-.62},toast:{px:1.62,pz:-5.35,tx:1.62,tz:-6.25,pit:-.62}};
 const stOf=d=>{const s=ST[d.toast?'toast':(d.st||'kopi')];return{x:s.px,z:s.pz,tx:s.tx,tz:s.tz}};
 const ICEM=new THREE.MeshStandardMaterial({color:0xdff3ff,roughness:.12,transparent:true,opacity:.72,depthWrite:false});
 const ICEC=[0,1,2,3,4].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.034,.034,.034),ICEM);m.visible=false;scene.add(m);return m});
@@ -317,6 +317,9 @@ async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn(
   await say(sp('ATUK',"Do not open it. It does not matter who it is, or what they say."),3200);
   await say(sp('ATUK','Only three knocks. That one is us. Understood?'),3400);
   await say(sp('YOU','Understood, Atuk.'),1800);
+  await say(sp('ATUK','Tomorrow, open the shop at seven. Same as today.'),2600);
+  await say(sp('ATUK','And listen. Atuk will not be here for the next two days. I am going on a short holiday.'),3400);
+  await say(sp('ATUK','You run the shop alone. You can do it.'),2400);
   await say(sp('ATUK','Good. Atuk is going home now. Before you lock up: mop the floor, clear the cups, and take the rubbish out the back.'),3800);
   if(ZS.G.closeInit){ZS.state='d1_close';ZS.G.closeInit()}else{ZS.state='d1_lock';objT('Lock up');setClock('6:00 PM')}
   ZS.busy=false;atukLeave();await cineOut()}

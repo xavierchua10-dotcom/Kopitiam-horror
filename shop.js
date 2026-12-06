@@ -70,8 +70,8 @@ box(4.4,.9,.6,dsteel,-.2,.45,-8.65);box(4.5,.05,.65,steel,-.2,.92,-8.65);
   ZS.mkCupG=(sc=1.2,cy=.045)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P.slice(),3));g.setAttribute('normal',new T.BufferAttribute(N.slice(),3));g.scale(sc,sc,sc);g.translate(0,-cy,0);return g}}
  /* kopi machine (where the old grey block stood, x -1.4) */
  const MX=-1.4,MZ=Z+.05;put(new T.CylinderGeometry(.16,.16,.3,18),dsteelO,MX,Y+.15,MZ);put(new T.CylinderGeometry(.13,.16,.08,18),steelO,MX,Y+.34,MZ);put(new T.CylinderGeometry(.035,.035,.04,12),brassO,MX,Y+.4,MZ);put(new T.CylinderGeometry(.015,.015,.1,8),brassO,MX,Y+.12,MZ+.17,Math.PI/2);
- /* tea machine (teh tarik / teh ais) at the right end of the back counter */
- {const TX=1.75,TZ=Z+.05;
+ /* tea machine (teh tarik / teh ais), right next to the kopi machine */
+ {const TX=-.95,TZ=Z+.05;
   put(new T.BoxGeometry(.42,.03,.38),dsteelO,TX,Y+.015,TZ);
   put(new T.CylinderGeometry(.15,.15,.46,20),steelO,TX,Y+.26,TZ);
   put(new T.CylinderGeometry(.12,.15,.06,20),dsteelO,TX,Y+.52,TZ);put(new T.SphereGeometry(.025,10,8),brassO,TX,Y+.57,TZ);

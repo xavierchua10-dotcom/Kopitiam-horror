@@ -324,8 +324,8 @@ try{
     const hd=add(new THREE.CylinderGeometry(.2,.46,.28,4,1,true),mkS(1,1,0xa8a8a8),3.2,2.2,-8.69);hd.rotation.y=Math.PI/4;hd.scale.set(1,1,.62);hd.material.side=THREE.DoubleSide;
     cy(.11,.11,.7,mkS(1,2,0xa0a0a0),3.2,2.65,-8.75);bx(.4,.04,.4,L(0x55575a),3.2,2.99,-8.75);bx(.5,.02,.1,new THREE.MeshBasicMaterial({color:0xfff1c8}),3.2,1.795,-8.45);
     /* pan rail over the counter */
-    bx(1.5,.03,.03,L(0x777a7d),-.4,1.95,-8.9);
-    [[-1,0x2b2b2e,.13],[-.55,0x2b2b2e,.11],[-.1,0x9a9ea3,.09],[.4,0x9a9ea3,.08],[.8,0x2b2b2e,.12]].forEach(([dx,c,r])=>{cy(r,r,.03,L(c),-.4+dx*.7,1.5,-8.88,16).rotation.x=Math.PI/2;bx(.02,.45,.02,L(0x777a7d),-.4+dx*.7,1.72,-8.9)});
+    bx(1.5,.03,.03,L(0x777a7d),.95,2.28,-8.9);
+    [[-1,0x2b2b2e,.13],[-.55,0x2b2b2e,.11],[-.1,0x9a9ea3,.09],[.4,0x9a9ea3,.08],[.8,0x2b2b2e,.12]].forEach(([dx,c,r])=>{cy(r,r,.03,L(c),.95+dx*.7,1.83,-8.88,16).rotation.x=Math.PI/2;bx(.02,.45,.02,L(0x777a7d),.95+dx*.7,2.05,-8.9)});
     /* pot rack on the west wall, facing east */
     {const rx=-2.28,rz=-7.15,al=L(0xaab0b4),dk=L(0x2b2b2e),tin=L(0xb8892f),bl=L(0x2f5d8a),cr=L(0xc9c2a8);
      for(const sz of[-.42,.42])for(const sx of[-.15,.15])bx(.04,1.75,.04,mkS(.2,3,0xb0b0b0),rx+sx,.875,rz+sz);
