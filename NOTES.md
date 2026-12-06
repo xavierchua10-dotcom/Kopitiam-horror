@@ -481,3 +481,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 308 (202612062250): after the last prep chore there is no objective or marker (free roam). The next regular walks in by himself, rings the bell twice at the hatch, and only then 'Serve the customer' appears (Days 1-3). Chore markers now float over the object (jar, table, machine, customer) instead of a floor ring.
 - Build 309 (202612062305): 'Get kopi powder from the store room' and 'Serve the customer' show the floor ring again (plus the floating marker over the object), so they can be seen.
 - Build 310 (202612062320): chore markers back to the old floor ring + marker at the standing spot for every chore (undo of the over-the-object marker). Free-roam wait, bell and walk-in stay.
+- Build 311 (202612062335): objective ring and arrow are much brighter (bright gold, thicker ring, bigger arrow, stronger glow).
