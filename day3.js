@@ -315,11 +315,11 @@ const KIT={x:-1.4,z:-7.7,tx:-1.4,tz:-8.4};
 const servC=(d,c)=>({x:d.px,z:d.pz,tx:d.sx,tz:d.sz,c});
 const CH=[
  {x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',clk:'7:30 AM',run:async()=>{await chWipe();await say('The cloth comes away black. Soot.',2400);await Y('Soot? In here?')}},
- {...KIT,obj:'Make teh tarik',clk:'7:45 AM',run:()=>mkDrink(DR[0])},
+ {...G.stOf(DR[0]),obj:'Make teh tarik',clk:'7:45 AM',run:()=>mkDrink(DR[0])},
  {...servC(DR[0],1),obj:'Serve Mak Cik',clk:'8:05 AM',run:async()=>{await svDrink(DR[0]);const c=CROWD[1];await Y('Mak Cik... your hand. Are you okay?');await say('She slides her hand under the table. A shiny red mark, up to the wrist.',3000)}},
- {...KIT,obj:'Make kopi susu',clk:'8:20 AM',run:()=>mkDrink(DR[1])},
+ {...G.stOf(DR[1]),obj:'Make kopi susu and roti bakar',clk:'8:20 AM',run:()=>mkDrink(DR[1])},
  {...servC(DR[1],0),obj:'Serve Ah Seng',clk:'8:40 AM',run:async()=>{await svDrink(DR[1]);await Y('Ah Seng, your watch stopped.');await say('The hands are frozen at 5:48.',2600)}},
- {...KIT,obj:'Make Milo ais',clk:'9:20 AM',run:()=>mkDrink(DR[2])},
+ {...G.stOf(DR[2]),obj:'Make Milo ais',clk:'9:20 AM',run:()=>mkDrink(DR[2])},
  {...servC(DR[2],4),obj:'Serve Mei Ling',clk:'9:50 AM',run:async()=>{await svDrink(DR[2]);const c=CROWD[4];await Y('Mei Ling, how is your daughter?');await say('"Her birthday is next week. I must buy a cake..."',3000,c);await say('She said "next week" yesterday too.',2600);await say(sp('YOU','It is just a bad dream. It has to be.'),2600)}},
  {x:-3.4,z:-5.45,tx:-3.75,tz:-6.6,obj:'Get the gas tank from the store room',clk:'10:20 AM',run:chGasStock},
  {x:3.2,z:-7.55,tx:3.2,tz:-8.65,obj:'Change the gas tank',clk:'10:40 AM',run:chGasSwap}];

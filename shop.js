@@ -70,6 +70,20 @@ box(4.4,.9,.6,dsteel,-.2,.45,-8.65);box(4.5,.05,.65,steel,-.2,.92,-8.65);
   ZS.mkCupG=(sc=1.2,cy=.045)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P.slice(),3));g.setAttribute('normal',new T.BufferAttribute(N.slice(),3));g.scale(sc,sc,sc);g.translate(0,-cy,0);return g}}
  /* kopi machine (where the old grey block stood, x -1.4) */
  const MX=-1.4,MZ=Z+.05;put(new T.CylinderGeometry(.16,.16,.3,18),dsteelO,MX,Y+.15,MZ);put(new T.CylinderGeometry(.13,.16,.08,18),steelO,MX,Y+.34,MZ);put(new T.CylinderGeometry(.035,.035,.04,12),brassO,MX,Y+.4,MZ);put(new T.CylinderGeometry(.015,.015,.1,8),brassO,MX,Y+.12,MZ+.17,Math.PI/2);
+ /* tea machine (teh tarik / teh ais) at the right end of the back counter */
+ {const TX=1.75,TZ=Z+.05;
+  put(new T.BoxGeometry(.42,.03,.38),dsteelO,TX,Y+.015,TZ);
+  put(new T.CylinderGeometry(.15,.15,.46,20),steelO,TX,Y+.26,TZ);
+  put(new T.CylinderGeometry(.12,.15,.06,20),dsteelO,TX,Y+.52,TZ);put(new T.SphereGeometry(.025,10,8),brassO,TX,Y+.57,TZ);
+  put(new T.CylinderGeometry(.016,.016,.1,10),brassO,TX,Y+.2,TZ+.17,Math.PI/2);put(new T.CylinderGeometry(.012,.012,.05,10),brassO,TX,Y+.17,TZ+.22);
+  put(new T.BoxGeometry(.05,.04,.02),SM({color:0xb23a2a,roughness:.4,emissive:0x501208}),TX,Y+.36,TZ+.151);
+  put(new T.BoxGeometry(.3,.015,.14),steelO,TX,Y+.037,TZ+.24)}
+ /* things on the prep table: Milo tin, ice bucket with cubes, bread bag (table top y .93, z -6.3) */
+ {const TY=.93,iceO=SM({color:0xdff3ff,roughness:.12,transparent:true,opacity:.72,depthWrite:false});
+  put(new T.CylinderGeometry(.07,.07,.14,16),SM({color:0x2f6b3a,roughness:.5}),.88,TY+.07,-6.3);put(new T.CylinderGeometry(.072,.072,.03,16),SM({color:0x6a3a1a,roughness:.5}),.88,TY+.155,-6.3);
+  put(new T.CylinderGeometry(.11,.085,.2,18),steelO,1.2,TY+.1,-6.3);put(new T.CylinderGeometry(.095,.095,.01,18),iceO,1.2,TY+.205,-6.3);
+  for(const [dx,dz,r] of [[-.04,-.02,.3],[.03,.03,.8],[.0,-.05,1.2],[.05,-.03,.5],[-.03,.04,1.0]])put(new T.BoxGeometry(.04,.04,.04),iceO,1.2+dx,TY+.225,-6.3+dz,r,r*.7,0);
+  put(new T.BoxGeometry(.22,.13,.1),SM({color:0xf1ead6,roughness:.7}),2.0,TY+.065,-6.52);put(new T.BoxGeometry(.22,.03,.11),SM({color:0xb8452e,roughness:.6}),2.0,TY+.12,-6.52)}
  /* sink at x .95 */
  const SX=.95;put(new T.BoxGeometry(.9,.03,.55),steelO,SX,Y,Z);put(new T.BoxGeometry(.7,.02,.4),darkO,SX,Y+.02,Z);
  for(const [dx,dz,w,d] of [[0,-.2,.74,.04],[0,.2,.74,.04],[-.36,0,.04,.4],[.36,0,.04,.4]])put(new T.BoxGeometry(w,.05,d),steelO,SX+dx,Y+.03,Z+dz);
@@ -91,9 +105,10 @@ box(4.4,.9,.6,dsteel,-.2,.45,-8.65);box(4.5,.05,.65,steel,-.2,.92,-8.65);
  for(let i=0;i<7;i++)put(new T.CylinderGeometry(.11,.11,.012,16),whiteO,SX-.8+i*.0,Y+.01+i*.012,Z+.2)}
 box(1.2,.9,.6,M(0x3a3d42),3.2,.45,-8.65);for(const x of[2.9,3.5]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.02,8),M(0x111214));b.position.set(x,.92,-8.65);scene.add(b)}
 box(.9,.9,.6,dsteel,4.5,.45,-8.65);box(.7,.04,.4,M(0x0e1113),4.5,.93,-8.65);box(.04,.3,.04,steel,4.5,1.08,-8.9);
-box(1.4,.06,.7,steel,.8,.9,-5.1);for(const dx of[-.62,.62])for(const dz of[-.28,.28])box(.05,.9,.05,dsteel,.8+dx,.45,-5.1+dz);
+/* prep table in the middle of the kitchen (sugar, ice, toaster sit on it) */
+box(1.8,.06,.8,steel,1.25,.9,-6.3);for(const dx of[-.8,.8])for(const dz of[-.33,.33])box(.05,.9,.05,dsteel,1.25+dx,.45,-6.3+dz);box(1.7,.04,.7,dsteel,1.25,.2,-6.3);
 box(1.6,.05,.3,M(0x5a4a30),-1.2,1.9,-8.85);box(1.6,.05,.3,M(0x5a4a30),-1.2,2.35,-8.85);
-AABB.push([-2.4,2.0,-9,-8.3],[2.6,3.8,-9,-8.3],[4.05,4.95,-9,-8.3],[.05,1.55,-5.5,-4.7]);
+AABB.push([-2.4,2.0,-9,-8.3],[2.6,3.8,-9,-8.3],[4.05,4.95,-9,-8.3],[.3,2.2,-6.75,-5.85]);
 /* hall: x -7..-5, z 2..3 */
 flo(-7,-5,2,3,'#6a6a70','#55555b');wall(2,3,-6,1.5,2,0);wall(2,3,-6,1.5,3,Math.PI);
 /* bathroom: x -9.5..-7, z 1..4 */
