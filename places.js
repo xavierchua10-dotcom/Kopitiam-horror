@@ -53,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();setupBikes();lots()}
+  if(!ready){init();tidy();setupBikes();lots()}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -125,8 +125,8 @@ function wpFix(w){
   const b=place==='shop'?BIKES.shop:BIKES.home;return{x:b.x,z:b.z,r:1.6,go:true,fn:w.fn}}
 
 
-/* ---------- a plain, unbroken row of grey shop lots across the road (seen from the shop only) ---------- */
-function lots(){
+/* ---------- plain grey shop lots: across the road, beside the kopitiam, and the floors above it (shop place only) ---------- */
+function lotTexture(){
   const W=256,H=384,cv=document.createElement('canvas');cv.width=W*3;cv.height=H;const c=cv.getContext('2d');
   const wall=['#8a8e93','#777c82','#999c9f'],shut=['#5d6469','#6b6f6a','#565c62'];
   for(let i=0;i<3;i++){
@@ -142,9 +142,33 @@ function lots(){
     for(let y=290;y<H;y+=9){c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x0+22,y,W-44,2)}
     c.fillStyle='#3d4247';c.fillRect(x0+22,284,W-44,6);
     c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x0,0,5,H);c.fillRect(x0+W-5,0,5,H)}            /* walls between lots */
-  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.repeat.set(200/19.2,1);t.anisotropy=2;
-  const m=new THREE.Mesh(new THREE.BoxGeometry(200,9.6,8),new THREE.MeshStandardMaterial({map:t,roughness:.95,metalness:0}));
-  m.position.set(0,4.8,20);m.userData.__pl0=1;m.userData.noSoot=1;setLayer(m,LS);scene.add(m)}
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.anisotropy=2;return t}
+function lotBox(tex,len,y0,h,depth,x,zFront,upperOnly){
+  const t=tex.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.set(len/19.2,upperOnly?h/9.6:1);if(upperOnly)t.offset.y=1-h/9.6;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(len,h,depth),new THREE.MeshStandardMaterial({map:t,roughness:.95,metalness:0}));
+  m.position.set(x,y0+h/2,zFront-depth/2);m.userData.__pl0=1;m.userData.noSoot=1;setLayer(m,LS);scene.add(m);return m}
+/* the shops beside the kopitiam and the coloured floors above it are removed from the shop place; grey lots stand in their place */
+function tidy(){
+  const X=5.6,v=new THREE.Vector3(),m4=new THREE.Matrix4(),p=new THREE.Vector3();
+  scene.traverse(o=>{
+    if(!o.isMesh||!(o.layers.mask&2)||(o.layers.mask&1))return;
+    if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);p.setFromMatrixPosition(m4);if(Math.abs(p.x)>X&&p.z<11.5){m4.makeScale(0,0,0);o.setMatrixAt(i,m4)}}o.instanceMatrix.needsUpdate=true;return}
+    const g=o.geometry;if(!g||!g.attributes.position)return;
+    o.updateWorldMatrix(true,false);bb.setFromObject(o);if(bb.isEmpty())return;
+    const w=bb.max.x-bb.min.x,h=bb.max.y-bb.min.y;
+    if(bb.max.z<7.2&&bb.min.z>6.2&&bb.max.y>3&&w>6){o.visible=false;return}      /* the coloured floors above the shop front */
+    if((bb.max.z>11.5&&(o.name||'').indexOf('thick_')!==0)||(w>30&&h<.6&&bb.max.z-bb.min.z>8))return;
+    if(bb.min.x>X||bb.max.x<-X){o.visible=false;return}
+    if(bb.min.x>=-X&&bb.max.x<=X)return;
+    const pos=g.attributes.position,ix=g.index,cnt=ix?ix.count:pos.count,keep=[];
+    for(let i=0;i<cnt;i+=3){let cx=0,cz=0;for(let k=0;k<3;k++){const j=ix?ix.getX(i+k):i+k;v.fromBufferAttribute(pos,j).applyMatrix4(o.matrixWorld);cx+=v.x;cz+=v.z}cx/=3;cz/=3;
+      if(Math.abs(cx)>X&&cz<5.4)continue;for(let k=0;k<3;k++)keep.push(ix?ix.getX(i+k):i+k)}
+    if(keep.length<cnt){const g2=g.clone();g2.setIndex(keep);o.geometry=g2}})}
+function lots(){
+  const tex=lotTexture();
+  const across=lotBox(tex,200,0,9.6,8,0,24,false);across.position.z=20;                 /* across the road */
+  for(const sgn of[-1,1])lotBox(tex,70,0,9.6,10,sgn*(5.7+35),4,false);                      /* beside the kopitiam */
+  lotBox(tex,11.4,3.35,6.25,8,0,4,true)}                                                    /* grey floors above the kopitiam */
 
 Object.assign(ZS,{setPlace,wpFix});
 }
