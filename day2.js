@@ -77,7 +77,15 @@ async function greet2(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
 
 /* a landline phone on the hatch counter (only there for the evening call) */
 const PH=new THREE.Group();PH.position.set(.9,1.07,-3.72);PH.visible=false;scene.add(PH);
-G.box(.2,.05,.15,G.M(0x141414),0,.025,0,PH);const PHH=new THREE.Group();PHH.position.set(0,.065,0);PH.add(PHH);G.box(.22,.035,.05,G.M(0x141414),0,0,0,PHH);
+{const R=G.M(0x8a1c1c),K=G.M(0x161616),Br=G.M(0xb89a4a),b=G.box;
+b(.23,.04,.19,R,0,.02,0,PH);const sl=b(.2,.035,.13,R,0,.06,-.012,PH);sl.rotation.x=.32;
+const dl=new THREE.Group();dl.position.set(0,.082,.02);dl.rotation.x=.32;PH.add(dl);
+const dd=new THREE.Mesh(new THREE.CylinderGeometry(.036,.036,.008,20),K);dl.add(dd);
+const dc=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.012,12),Br);dl.add(dc);
+for(let i=0;i<8;i++){const a=i*.62+.4,h=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,.011,8),Br);h.position.set(Math.sin(a)*.027,0,Math.cos(a)*.027);dl.add(h)}
+b(.022,.045,.035,K,-.075,.1,-.045,PH);b(.022,.045,.035,K,.075,.1,-.045,PH);b(.08,.012,.03,K,0,.052,.07,PH)}
+const PHH=new THREE.Group();PHH.position.set(0,.125,-.045);PH.add(PHH);
+G.box(.21,.022,.032,G.M(0x161616),0,0,0,PHH);G.box(.055,.045,.045,G.M(0x161616),-.09,-.018,0,PHH);G.box(.055,.045,.045,G.M(0x161616),.09,-.018,0,PHH);
 
 /* chores, then the five regulars one by one: order, make, serve, and a small scare after each */
 const CH=[{x:2.8,z:-.8,tx:2.8,tz:-1.8,obj:'Wipe the table',clk:'7:20 AM',run:async()=>{await chWipe()}},
@@ -183,7 +191,7 @@ async function evening2(){
   $('fade').style.transition='opacity 1.4s';$('fade').style.opacity=1;await sleep(1600);
   showCrowd(false);G.padReset&&G.padReset();tapOff();
   setTime('dusk');setClock('5:40 PM');P.x=1.0;P.z=-1.5;P.yaw=0;P.pitch=0;P.tx=null;
-  PH.visible=true;PHH.position.y=.065;PHH.rotation.z=0;
+  PH.visible=true;PHH.position.y=.125;PHH.rotation.z=0;
   await card('LATE NIGHT',G.tm('5:40 PM'),1800);
   $('fade').style.opacity=0;G.state='d2_rule';objT('Answer the phone')}
 WPS.d2_rule={x:.9,z:-2.8,r:.7,go:1,fn:phoneRule};
@@ -191,7 +199,7 @@ async function phoneRule(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await camTo(.9,-2.8,yawFrom(.9,-2.8,.9,-3.75),-.35,1000);
   for(let i=0;i<3;i++){A.tone(1400,1200,.18,.07,'square');await csleep(260);A.tone(1400,1200,.18,.07,'square');await csleep(700)}
   await say('The shop phone. Late at night. Nobody ever calls.',2600);
-  handAct('reach',1200);A.click();PHH.position.y=.2;PHH.rotation.z=.5;
+  handAct('reach',1200);A.click();PHH.position.y=.25;PHH.rotation.z=.5;
   await say(sp('YOU','Hello? ...Atuk?'),1800);
   await say(sp('ATUK','Cucu. It is Atuk. Is the shop okay?'),2600);
   await say(sp('YOU','Everyone came. Same as always. Same words, too.'),2800);

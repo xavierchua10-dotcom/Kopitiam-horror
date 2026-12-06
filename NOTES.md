@@ -485,3 +485,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 312 (202612062350): ring is thin again with no solid fill (like the old one); arrow and glow stay bright.
 - Build 315 (202612070020): removed the duplicate figure 'watcher' from Build 313. The game already has watch.js (The Watcher) and dread.js for Days 2-3, so nothing new is added.
 - Build 316 (202612070035): Watcher now runs during Day 3 chores (it was only on old Day 3 states): 3 sightings, 60-90 s apart, each closer (far corner, kitchen, near the tables). Day 2 unchanged (2 sightings).
+- Build 317 (202612070050): shop phone (Day 2 and Day 3 evening call) has a new model: red body with sloped top, round dial, handset on the cradle. Same place and same behaviour.
