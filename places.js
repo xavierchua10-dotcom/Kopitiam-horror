@@ -24,6 +24,7 @@ function kind(o){
   if(o===ZS.FIG||o===ZS.fig)return 0;
   bb.setFromObject(o);if(bb.isEmpty())return 0;
   if(bb.max.z<9||((bb.min.z+bb.max.z)/2<9.5&&bb.max.z<11.2))return 1;   /* on the shop side of the road */
+  if(bb.min.z>=10.2&&bb.max.z<40&&bb.max.y>2.2&&bb.max.y-bb.min.y<40)return 2;   /* the old buildings, trees and poles across the road: only seen from home, the shop sees a plain row of shop lots instead (lots()) */
   if(bb.min.x>=1.5&&bb.max.x<=16.5&&bb.min.z>=12&&!(o.geometry&&/Sphere|Cylinder/.test(o.geometry.type)&&bb.max.x>=12.2))return 2;   /* the house, its porch, roof and plant pots (the tree on the right stays shared) */
   return 0}
 function apply(){camera.layers.mask=bit(0)|bit(place==='shop'?LS:LH);if(ZS.ray)ZS.ray.layers.mask=camera.layers.mask}
@@ -52,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();setupBikes()}
+  if(!ready){init();setupBikes();lots()}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -103,6 +104,28 @@ function wpFix(w){
   if(!w||!jumpMode()||jumping||!sb)return w;
   const target=w.z<MID?'shop':'home';if(target===place)return w;
   const b=place==='shop'?BIKES.shop:BIKES.home;return{x:b.x,z:b.z,r:1.6,go:true,fn:w.fn}}
+
+
+/* ---------- a plain, unbroken row of grey shop lots across the road (seen from the shop only) ---------- */
+function lots(){
+  const W=256,H=384,cv=document.createElement('canvas');cv.width=W*3;cv.height=H;const c=cv.getContext('2d');
+  const wall=['#8a8e93','#777c82','#999c9f'],shut=['#5d6469','#6b6f6a','#565c62'];
+  for(let i=0;i<3;i++){
+    const x0=i*W;c.fillStyle=wall[i];c.fillRect(x0,0,W,H);
+    for(let k=0;k<900;k++){c.fillStyle='rgba('+(k%2?'0,0,0':'255,255,255')+','+(Math.random()*.05).toFixed(3)+')';c.fillRect(x0+Math.random()*W,Math.random()*H,2+Math.random()*10,1+Math.random()*6)}
+    c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x0,0,W,14);c.fillRect(x0,14,W,3);              /* roof edge */
+    for(const fy of[44,150]){                                                                /* two floors of windows */
+      for(const wx of[44,150]){c.fillStyle='#4b4f53';c.fillRect(x0+wx-4,fy-4,70,86);c.fillStyle='#1b2227';c.fillRect(x0+wx,fy,62,78);
+        c.fillStyle='rgba(150,170,185,.18)';c.fillRect(x0+wx,fy,62,30);c.fillStyle='#4b4f53';c.fillRect(x0+wx+29,fy,4,78);c.fillRect(x0+wx,fy+38,62,4)}
+      c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x0,fy+88,W,5)}
+    c.fillStyle=i===1?'#6e7378':'#62676c';c.fillRect(x0+18,250,W-36,30);                  /* plain sign board */
+    c.fillStyle=shut[i];c.fillRect(x0+22,284,W-44,H-284);                                    /* roll-up shutter */
+    for(let y=290;y<H;y+=9){c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x0+22,y,W-44,2)}
+    c.fillStyle='#3d4247';c.fillRect(x0+22,284,W-44,6);
+    c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x0,0,5,H);c.fillRect(x0+W-5,0,5,H)}            /* walls between lots */
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.repeat.set(200/19.2,1);t.anisotropy=2;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(200,9.6,8),new THREE.MeshStandardMaterial({map:t,roughness:.95,metalness:0}));
+  m.position.set(0,4.8,20);m.userData.__pl0=1;m.userData.noSoot=1;setLayer(m,LS);scene.add(m)}
 
 Object.assign(ZS,{setPlace,wpFix});
 }
