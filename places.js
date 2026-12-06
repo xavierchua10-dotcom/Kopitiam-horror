@@ -53,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();align();setupBikes();lots()}
+  if(!ready){init();align();taman();setupBikes();lots()}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -171,6 +171,72 @@ function lots(){
   const tex=lotTexture();
   const across=lotBox(tex,200,0,9.6,8,0,24,false);across.position.z=20;                 /* across the road */
   }
+
+/* ---------- the home side: a Malaysian terrace-house neighbourhood (taman) with a side street, lamps, poles and trees (home place only) ---------- */
+function taman(){
+const T=THREE,sc=scene,LY=LH;
+const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const tex=(c,rx)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=2;if(rx)t.repeat.set(rx,1);return t};
+const rnd=(c,w,h,n,a)=>{for(let k=0;k<n;k++){c.fillStyle='rgba('+(k%2?'0,0,0':'255,255,255')+','+(Math.random()*a).toFixed(3)+')';c.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*6,1+Math.random()*3)}};
+/* one terrace house = 7 m wide, 6 m high (32 px per metre); three colours repeat */
+const HW=224,HH=200,cols=[['#eadcbc','#c9b48c'],['#cfe0d0','#9fb8a2'],['#ecc9b0','#c99f84'],['#d9e2ec','#a7b6c7']];
+const fc=cvs(HW*4,HH),f=fc.getContext('2d');
+cols.forEach((cl,i)=>{const x0=i*HW;f.fillStyle=cl[0];f.fillRect(x0,0,HW,HH);rnd(f,HW*4,HH,500,.05);
+ const g=f.createLinearGradient(0,0,0,HH);g.addColorStop(0,'rgba(60,50,40,.14)');g.addColorStop(.25,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(40,35,30,.12)');f.fillStyle=g;f.fillRect(x0,0,HW,HH);
+ f.fillStyle='#f4f1ea';f.fillRect(x0,0,HW,9);f.fillStyle='rgba(0,0,0,.2)';f.fillRect(x0,9,HW,3);            /* fascia */
+ f.fillStyle=cl[1];f.fillRect(x0,0,6,HH);f.fillRect(x0+HW-6,0,6,HH);                                       /* party walls */
+ for(const wx of[34,134]){f.fillStyle='#f4f1ea';f.fillRect(x0+wx-5,30,68,66);f.fillStyle='#202b33';f.fillRect(x0+wx,35,58,50);f.fillStyle='rgba(170,200,220,.18)';f.fillRect(x0+wx,35,58,18);
+  f.strokeStyle='#15181b';f.lineWidth=2;for(let k=0;k<=6;k++){f.beginPath();f.moveTo(x0+wx+k*9.6,35);f.lineTo(x0+wx+k*9.6,85);f.stroke()}f.beginPath();f.moveTo(x0+wx,60);f.lineTo(x0+wx+58,60);f.stroke();
+  f.fillStyle='#f4f1ea';f.fillRect(x0+wx-7,92,72,6)}                                                       /* window sill */
+ f.fillStyle='#f4f1ea';f.fillRect(x0,104,HW,6);f.fillStyle='rgba(0,0,0,.18)';f.fillRect(x0,110,HW,3);       /* floor slab */
+ f.fillStyle='#262626';f.fillRect(x0+16,118,112,82);f.fillStyle='rgba(255,255,255,.05)';f.fillRect(x0+16,118,112,10);   /* car porch */
+ f.fillStyle='#f4f1ea';f.fillRect(x0+10,118,8,82);f.fillRect(x0+126,118,8,82);                                 /* porch columns */
+ f.fillStyle='#6a4a32';f.fillRect(x0+154,128,40,72);f.strokeStyle='#15181b';f.lineWidth=2;for(let k=0;k<=5;k++){f.beginPath();f.moveTo(x0+157+k*7,131);f.lineTo(x0+157+k*7,200);f.stroke()}   /* door with grille */
+ f.fillStyle='#f4f1ea';f.fillRect(x0+150,122,48,6);
+ f.fillStyle='rgba(30,26,22,.25)';f.fillRect(x0,HH-14,HW,14);                                                /* dirty base */
+ if(i%2===0){f.fillStyle='#b9bcc0';f.fillRect(x0+196,70,20,16);f.fillStyle='#8a8d90';f.fillRect(x0+198,73,16,10)}   /* aircond unit */
+});
+const faceTex=tex(fc,1);
+const fnc=cvs(224,64),fn=fnc.getContext('2d');
+fn.fillStyle='#d6cfbd';fn.fillRect(0,36,224,28);fn.fillStyle='#bdb5a1';fn.fillRect(0,34,224,4);
+fn.fillStyle='#c9c1ae';fn.fillRect(0,4,12,60);fn.fillRect(212,4,12,60);fn.fillStyle='#a79f8c';fn.fillRect(-1,0,14,6);fn.fillRect(211,0,14,6);
+fn.fillStyle='#17191c';for(let x=30;x<196;x+=7)fn.fillRect(x,14,2,22);fn.fillRect(24,12,172,3);fn.fillRect(24,32,172,3);
+const fenTex=tex(fnc,1);
+const rfc=cvs(128,64),rf=rfc.getContext('2d');rf.fillStyle='#9c4a2c';rf.fillRect(0,0,128,64);for(let y=0;y<64;y+=8){rf.fillStyle='rgba(0,0,0,.28)';rf.fillRect(0,y,128,2)}for(let x=0;x<128;x+=8){rf.fillStyle='rgba(0,0,0,.12)';rf.fillRect(x,0,1,64)}rnd(rf,128,64,300,.12);
+function row(x0,x1,tag){ /* builds a row facing local +z, front wall at z=0, 9 m deep, x0..x1 */
+ const L=x1-x0,g=new T.Group();
+ const ft=faceTex.clone();ft.needsUpdate=true;ft.wrapS=T.RepeatWrapping;ft.repeat.set(L/28,1);
+ const dull=new T.MeshStandardMaterial({color:0xcfc6b0,roughness:1});
+ const body=new T.Mesh(new T.BoxGeometry(L,6.2,9),[dull,dull,dull,dull,new T.MeshStandardMaterial({map:ft,roughness:.95}),dull]);body.position.set((x0+x1)/2,3.1,-4.5);g.add(body);
+ const sh=new T.Shape();sh.moveTo(-9.6,6.1);sh.lineTo(.9,6.1);sh.lineTo(-4.35,8.5);sh.lineTo(-9.6,6.1);
+ const rg=new T.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false});rg.rotateY(-Math.PI/2);rg.translate(x1,0,0);
+ 
+ g.add(new T.Mesh(rg,new T.MeshStandardMaterial({color:0xb86a46,roughness:.95})));
+ const ft2=fenTex.clone();ft2.needsUpdate=true;ft2.wrapS=T.RepeatWrapping;ft2.repeat.set(L/7,1);
+ const fence=new T.Mesh(new T.PlaneGeometry(L,2),new T.MeshStandardMaterial({map:ft2,transparent:true,alphaTest:.45,side:T.DoubleSide,roughness:.9}));fence.position.set((x0+x1)/2,1,3.2);g.add(fence);
+ const yard=new T.Mesh(new T.PlaneGeometry(L,3.2),new T.MeshStandardMaterial({color:0x9a968c,roughness:1}));yard.rotation.x=-Math.PI/2;yard.position.set((x0+x1)/2,.03,1.6);g.add(yard);
+ const drain=new T.Mesh(new T.PlaneGeometry(L,.5),new T.MeshStandardMaterial({color:0x4a4c4c,roughness:1}));drain.rotation.x=-Math.PI/2;drain.position.set((x0+x1)/2,.035,3.6);g.add(drain);
+ g.traverse(o=>o.layers.set(LY));sc.add(g);return g}
+/* main lane: facades at z 0.8, with a side street cut in at x -9..-3 */
+let r=row(-91,-9.2,'a');r.position.set(0,0,.8);
+r=row(-2.8,91,'b');r.position.set(0,0,.8);
+/* houses along the side street (left side faces +x, right side faces -x) */
+r=row(0,52,'c');r.rotation.y=Math.PI/2;r.position.set(-12.4,0,-8);
+r=row(-52,0,'d');r.rotation.y=-Math.PI/2;r.position.set(.4,0,-8);
+/* side street road */
+const rc=cvs(64,512),rr=rc.getContext('2d');rr.fillStyle='#34363a';rr.fillRect(0,0,64,512);rnd(rr,64,512,500,.06);rr.fillStyle='#bdb7a4';for(let y=0;y<512;y+=64)rr.fillRect(30,y,4,30);
+const rtx2=tex(rc,1);rtx2.wrapS=T.ClampToEdgeWrapping;rtx2.wrapT=T.RepeatWrapping;rtx2.repeat.set(1,9);
+const road=new T.Mesh(new T.PlaneGeometry(6.4,70),new T.MeshStandardMaterial({map:rtx2,roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(-6,.02,-31);road.layers.set(LY);sc.add(road);
+/* poles with wires + lamps */
+const poleM=new T.MeshStandardMaterial({color:0x4a4640,roughness:1});
+const poles=[[-30,5.2],[-14,5.2],[12,5.2],[30,5.2],[48,5.2]];
+for(const [x,z] of poles){const p=new T.Mesh(new T.CylinderGeometry(.09,.12,7.5,8),poleM);p.position.set(x,3.75,z);p.layers.set(LY);sc.add(p);const b=new T.Mesh(new T.BoxGeometry(1.6,.08,.08),poleM);b.position.set(x,7.1,z);b.layers.set(LY);sc.add(b)}
+const wm=new T.LineBasicMaterial({color:0x151515});
+for(let i=0;i<poles.length-1;i++)for(const dz of[-.0]){for(const ox of[-.7,0,.7]){const pts=[];for(let k=0;k<=12;k++){const t=k/12,x=poles[i][0]+(poles[i+1][0]-poles[i][0])*t;pts.push(new T.Vector3(x+ox*0,7.1-Math.sin(t*Math.PI)*.45,5.2+ox*.35))}const ln=new T.Line(new T.BufferGeometry().setFromPoints(pts),wm);ln.layers.set(LY);sc.add(ln)}}
+for(const [x,z] of[[-9.6,6],[-2.4,6],[-9.6,-14],[-2.4,-14],[-20,6],[20,6]]){const p=new T.Mesh(new T.CylinderGeometry(.06,.08,5,8),new T.MeshStandardMaterial({color:0x2a2c2f}));p.position.set(x,2.5,z);p.layers.set(LY);sc.add(p);const a=new T.Mesh(new T.SphereGeometry(.22,10,8),new T.MeshBasicMaterial({color:0xffd9a0}));a.position.set(x,5.05,z);a.layers.set(LY);sc.add(a)}
+/* a few street trees */
+for(const x of[-24,-16,6,22,38]){const tr=new T.Mesh(new T.CylinderGeometry(.14,.2,2.6,8),new T.MeshStandardMaterial({color:0x4a3a2a}));tr.position.set(x,1.3,5.6);tr.layers.set(LY);sc.add(tr);const lf=new T.Mesh(new T.SphereGeometry(1.7,10,8),new T.MeshStandardMaterial({color:0x3c5a32,roughness:1}));lf.position.set(x,3.6,5.6);lf.scale.y=.85;lf.layers.set(LY);sc.add(lf)}
+}
 
 Object.assign(ZS,{setPlace,wpFix});
 }
