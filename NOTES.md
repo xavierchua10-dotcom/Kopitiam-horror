@@ -482,3 +482,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 309 (202612062305): 'Get kopi powder from the store room' and 'Serve the customer' show the floor ring again (plus the floating marker over the object), so they can be seen.
 - Build 310 (202612062320): chore markers back to the old floor ring + marker at the standing spot for every chore (undo of the over-the-object marker). Free-roam wait, bell and walk-in stay.
 - Build 311 (202612062335): objective ring and arrow are much brighter (bright gold, thicker ring, bigger arrow, stronger glow).
+- Build 312 (202612062350): ring is thin again with no solid fill (like the old one); arrow and glow stay bright.
