@@ -323,11 +323,11 @@ async function throwBag(){
   await pace(4.1,-5.1,1800);
   await camTo(P.x,P.z,yawFrom(P.x,P.z,3.2,-8.2),-.3,800);
   await csleep(900);
-  if(CLD===99){await tween(k=>{CFALL.position.set(3.3,.97,-8.45+.1*k);CFALL.rotation.x=k*.45},500);
+  if(CLD===1){await tween(k=>{CFALL.position.set(3.3,.97,-8.45+.1*k);CFALL.rotation.x=k*.45},500);
    A.tone(900,700,.03,.03);
    camTo(P.x,P.z,yawFrom(P.x,P.z,3.2,-8.0),-.55,900);await tween(k=>{CFALL.position.set(3.3-.05*k,.97-.9*k*k,-8.35+.25*k);CFALL.rotation.x=.45+k*2.4},420);
    A.clink();await tween(k=>{CFALL.position.set(3.25-.35*k,.08+Math.sin(k*Math.PI)*.06,-8.1+.2*k);CFALL.rotation.x=Math.PI/2;CFALL.rotation.z=k*2.4},560);A.clink()}
-  if(CLD===99){await csleep(1200);
+  if(CLD===1){await csleep(1200);
   await say('A cup rolls off the counter. Nobody touched it.',2400)}
   await camTo(P.x,P.z,yawFrom(P.x,P.z,5.1,-5.1),0,700);
   handAct('reach',1200);await csleep(400);
@@ -428,11 +428,10 @@ async function lockStare(cine){
   await flicker([.45,1]);F.visible=false;await csleep(900);
   await say(sp('YOU','...Did I not sleep enough?'),2600);
   G.busy=was}
-G.lockStare=async()=>{};   /* Day 1 is a normal day: no figure in the kitchen at lock-up (the old scare is kept in lockStare) */
-G.lockReveal=()=>{};
+G.lockStare=lockStare;
+G.lockReveal=()=>{if(!lkDone){G.FIG.position.set(LKX,0,LKZ);G.FIG.visible=true}};
 G.tick.push(dt=>{
   if(G.state!=='d1_lock'||lkDone||CINE.on||G.busy)return;
-  if(P.z<2.0||P.z>4.6)return;else return;
   {const F=G.FIG,d=Math.hypot(P.x-LKX,P.z-LKZ);let a=Math.atan2(-(LKX-P.x),-(LKZ-P.z))-P.yaw;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));
    if(!F.visible&&d>6&&a>1.0){F.position.set(LKX,0,LKZ);F.visible=true}   /* it is already standing there before you ever turn */
    if(F.visible)F.rotation.y=Math.atan2(P.x-LKX,P.z-LKZ)}
