@@ -53,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.59,{fwd:.2,lift:.05,arm:1.4,wide:.9});rigNPC(ZS.CROWD[2],'models/raj.glb',1.86,{fwd:.25,sit:0,lift:0});rigNPC(ZS.atuk,'models/atuk.glb',1.7,{sit:0,lift:0});rigNPC(ZS.CROWD[3],'models/hassan.glb',1.82,{fwd:.23,sit:0,lift:.09,arm:1.12});rigNPC(ZS.CROWD[0],'models/seng.glb',1.8,{fwd:.27,sit:0,lift:0});rigNPC(ZS.CROWD[4],'models/mei.glb',1.72,{fwd:.24,sit:0,lift:0})}
+  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.59,{sit:0,fwd:.2,lift:.05,arm:1.4,wide:.9});rigNPC(ZS.CROWD[2],'models/raj.glb',1.86,{fwd:.25,sit:0,lift:0});rigNPC(ZS.atuk,'models/atuk.glb',1.7,{sit:0,lift:0});rigNPC(ZS.CROWD[3],'models/hassan.glb',1.82,{fwd:.23,sit:0,lift:.09,arm:1.12});rigNPC(ZS.CROWD[0],'models/seng.glb',1.8,{fwd:.27,sit:0,lift:0});rigNPC(ZS.CROWD[4],'models/mei.glb',1.72,{fwd:.24,sit:0,lift:0})}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -98,7 +98,7 @@ const _q5=new THREE.Quaternion(),_Y=new THREE.Vector3(0,1,0),_q3=new THREE.Quate
 /* rotate bone b by ang about an axis of the model's own frame (x sideways, y up, z front), on top of its current pose */
 function relRot(r,b,ax,ang){if(!b||!b.parent)return;b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(_q1);r.root.getWorldQuaternion(_q3);_q1.premultiply(_q3.invert());
   _q4.copy(_q1).invert().multiply(_q2.setFromAxisAngle(ax,ang)).multiply(_q1).multiply(b.quaternion);b.quaternion.copy(_q4)}
-function rigPose(r,t){const B=r.B;
+function rigPose(r,t){const B=r.B;if(r.m==='sit'){for(const n of['LeftShoulder','RightShoulder','LeftArm','RightArm','Spine2'])r.sv[n]=B[n].quaternion.clone();relRot(r,B.LeftShoulder,_Y,-.2);relRot(r,B.RightShoulder,_Y,.2);relRot(r,B.Spine2,_X,.07);relRot(r,B.LeftArm,_X,-.12);relRot(r,B.RightArm,_X,-.12)}
   if(r.m==='stand'&&!r.idle){for(const k of r.sk)k.pose();
     relRot(r,B.LeftShoulder,_Z,-.08);relRot(r,B.RightShoulder,_Z,.08);
     relRot(r,B.LeftArm,_Z,-r.arm);relRot(r,B.RightArm,_Z,r.arm);
