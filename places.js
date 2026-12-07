@@ -53,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.59,{lift:.05,arm:1.4,wide:.9});rigNPC(ZS.CROWD[2],'models/raj.glb',1.86,{sit:0,lift:0});rigNPC(ZS.atuk,'models/atuk.glb',1.7,{sit:0,lift:0});rigNPC(ZS.CROWD[3],'models/hassan.glb',1.82,{sit:0,lift:.09,arm:1.12});rigNPC(ZS.CROWD[0],'models/seng.glb',1.8,{sit:0,lift:0});rigNPC(ZS.CROWD[4],'models/mei.glb',1.72,{sit:0,lift:0})}
+  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.59,{fwd:.2,lift:.05,arm:1.4,wide:.9});rigNPC(ZS.CROWD[2],'models/raj.glb',1.86,{fwd:.25,sit:0,lift:0});rigNPC(ZS.atuk,'models/atuk.glb',1.7,{sit:0,lift:0});rigNPC(ZS.CROWD[3],'models/hassan.glb',1.82,{fwd:.23,sit:0,lift:.09,arm:1.12});rigNPC(ZS.CROWD[0],'models/seng.glb',1.8,{fwd:.27,sit:0,lift:0});rigNPC(ZS.CROWD[4],'models/mei.glb',1.72,{fwd:.24,sit:0,lift:0})}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -85,7 +85,7 @@ async function rigNPC(g,url,H,o={}){
     for(const n of['Spine','Spine1','Spine2','Neck','Head','LeftShoulder','RightShoulder','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'])r.B[n]=root.getObjectByName('mixamorig'+n);
     r.neck=r.B.Neck;r.head=r.B.Head;
     /* stand has no clip: the T-pose is relaxed in code (arms down, soft elbows, slow breathing) */
-    const to=(m)=>{r.m=m;holder.position.y=m==='sit'?(o.lift||0):0;const n=A[m];if(cur===n)return;
+    const to=(m)=>{r.m=m;holder.position.y=m==='sit'?(o.lift||0):0;holder.position.z=m==='sit'?(o.fwd||0):0;const n=A[m];if(cur===n)return;
       if(!n){if(cur){cur.stop();cur=null}return}
       n.reset();n.enabled=true;n.paused=false;n.play();
       if(cur){cur.crossFadeTo(n,.18,false)}else n.setEffectiveWeight(1);cur=n};
