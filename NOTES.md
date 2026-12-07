@@ -508,3 +508,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 337 (202612072140): Mei Ling re-rigged in Mixamo (new mei.glb, 12k tris, ~1 MB). Uses the real Mixamo Idle (standing), Walking (in place, named Walk Formal) and Sitting Idle clips with none of the pose fixes (option raw). Same 3 clips can be reused on the other five once they are re-rigged in Mixamo.
 - Build 338 (202612072150): Ah Seng re-rigged in Mixamo (seng.glb, 12k tris, 0.8 MB) with his own Walking_1 and Sitting_Idle_1 clips and the shared Idle. Clips are filtered to the bones his skeleton has (28 joints, fewer finger bones).
 - Build 339 (202612072200): Mak Cik re-rigged in Mixamo (mak.glb, 12k tris, 0.9 MB) with her own Walking_2, Standing_Idle_1 and Sitting_Idle_2 clips. Old slimming and arm fixes removed (raw).
+- Build 340 (202612072210): Raj re-rigged in Mixamo (raj.glb, 12k tris, 0.9 MB) with Strut Walking, Neutral Idle and Sitting Idle 3.
