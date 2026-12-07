@@ -53,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.5)}
+  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.5);rigNPC(ZS.CROWD[2],'models/raj.glb',1.75,{idle:1,sit:0})}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -65,7 +65,7 @@ G.tick.push(dt=>{
 
 /* Xavier's textured, rigged NPC models (Mixamo skeleton, clips: Walk Formal, Sitting Idle, Sitting Exit). The block person is taken out and the game keeps calling pose(); pose() just switches the clip. */
 const RIGS=[];
-async function rigNPC(g,url,H){
+async function rigNPC(g,url,H,o={}){
   if(!g)return;
   try{
     const {GLTFLoader,MeshoptDecoder}=await import('./gltf-loader.js');
@@ -78,9 +78,9 @@ async function rigNPC(g,url,H){
     const u=g.userData,inner=u.body&&u.body.parent;if(!inner)return;
     inner.remove(u.body);inner.add(holder);
     const clip=n=>gltf.animations.find(a=>a.name===n);
-    const mx=new THREE.AnimationMixer(root),A={walk:mx.clipAction(clip('Walk Formal')),sit:mx.clipAction(clip('Sitting Idle'))};
+    const mx=new THREE.AnimationMixer(root),A={walk:mx.clipAction(clip('Walk Formal')),sit:mx.clipAction(clip('Sitting Idle'))};if(o.idle&&clip('Idle'))A.stand=mx.clipAction(clip('Idle'));
     let cur=null;
-    const r={mx,g,root,m:'stand',sk:[],B:{},sv:{}};
+    const r={mx,g,root,m:'stand',sk:[],B:{},sv:{},idle:!!A.stand,sit:o.sit===undefined?1:o.sit};
     root.traverse(o=>{if(o.isSkinnedMesh)r.sk.push(o.skeleton)});
     for(const n of['Spine','Spine1','Spine2','Neck','Head','LeftShoulder','RightShoulder','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'])r.B[n]=root.getObjectByName('mixamorig'+n);
     r.neck=r.B.Neck;r.head=r.B.Head;
@@ -99,13 +99,13 @@ const _q3=new THREE.Quaternion(),_q4=new THREE.Quaternion(),_X=new THREE.Vector3
 function relRot(r,b,ax,ang){if(!b||!b.parent)return;b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(_q1);r.root.getWorldQuaternion(_q3);_q1.premultiply(_q3.invert());
   _q4.copy(_q1).invert().multiply(_q2.setFromAxisAngle(ax,ang)).multiply(_q1).multiply(b.quaternion);b.quaternion.copy(_q4)}
 function rigPose(r,t){const B=r.B;
-  if(r.m==='stand'){for(const k of r.sk)k.pose();
+  if(r.m==='stand'&&!r.idle){for(const k of r.sk)k.pose();
     relRot(r,B.LeftShoulder,_Z,-.08);relRot(r,B.RightShoulder,_Z,.08);
     relRot(r,B.LeftArm,_Z,-1.3);relRot(r,B.RightArm,_Z,1.3);
     relRot(r,B.LeftForeArm,_Z,-.3);relRot(r,B.RightForeArm,_Z,.3);
     relRot(r,B.LeftForeArm,_X,-.28);relRot(r,B.RightForeArm,_X,-.28);
     relRot(r,B.Spine1,_X,Math.sin(t*1.6)*.012)}
-  else if(r.m==='sit'){for(const n of['Spine','Spine1','Spine2'])r.sv[n]=B[n].quaternion.clone();relRot(r,B.Spine,_X,-.1);relRot(r,B.Spine1,_X,-.1);relRot(r,B.Spine2,_X,-.08)}}
+  else if(r.m==='sit'&&r.sit){for(const n of['Spine','Spine1','Spine2'])r.sv[n]=B[n].quaternion.clone();relRot(r,B.Spine,_X,-.1*r.sit);relRot(r,B.Spine1,_X,-.1*r.sit);relRot(r,B.Spine2,_X,-.08*r.sit)}}
 G.tick.push(dt=>{for(const r of RIGS)if(r.g.visible){for(const n in r.sv){r.B[n].quaternion.copy(r.sv[n])}r.sv={};r.mx.update(Math.min(dt,.1));rigPose(r,performance.now()/1000+RIGS.indexOf(r)*1.7);const a=Math.max(-.95,Math.min(.95,r.g.userData.head.rotation.y));if(Math.abs(a)>.01){turnBone(r.neck,a*.4);turnBone(r.head,a*.6)}}});
 
 /* ---------- the motorbike (placeholder made of simple shapes; Xavier will send a .glb to replace it) ---------- */
