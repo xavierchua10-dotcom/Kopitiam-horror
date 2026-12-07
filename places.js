@@ -80,7 +80,7 @@ async function rigNPC(g,url,H,o={}){
     const clip=n=>gltf.animations.find(a=>a.name===n);
     const mx=new THREE.AnimationMixer(root),A={walk:mx.clipAction(clip('Walk Formal')),sit:mx.clipAction(clip('Sitting Idle'))};{const ic=o.idle&&clip(o.idle===1?'Idle':o.idle);if(ic)A.stand=mx.clipAction(ic)}
     let cur=null;
-    const r={mx,g,root,m:'stand',sk:[],B:{},sv:{},idle:!!A.stand,sit:o.sit===undefined?1:o.sit,arm:o.arm||1.3};holder.scale.set(o.wide||1,1,o.wide||1);
+    const r={mx,g,root,H,aw:A.walk,v:0,lp:new THREE.Vector3(),m:'stand',sk:[],B:{},sv:{},idle:!!A.stand,sit:o.sit===undefined?1:o.sit,arm:o.arm||1.3};holder.scale.set(o.wide||1,1,o.wide||1);
     root.traverse(o=>{if(o.isSkinnedMesh)r.sk.push(o.skeleton)});
     for(const n of['Spine','Spine1','Spine2','Neck','Head','LeftShoulder','RightShoulder','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'])r.B[n]=root.getObjectByName('mixamorig'+n);
     r.neck=r.B.Neck;r.head=r.B.Head;
@@ -92,7 +92,7 @@ async function rigNPC(g,url,H,o={}){
     u.rig=(mode)=>to(mode==='sit'?'sit':mode==='walk'?'walk':'stand');
     u.rig(u.mode||'stand');RIGS.push(r);
   }catch(e){console.warn('npc model not loaded',e)}}
-const _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_ax=new THREE.Vector3(0,1,0);
+const _wp=new THREE.Vector3(),_q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_ax=new THREE.Vector3(0,1,0);
 function turnBone(b,ang){if(!b||!b.parent)return;b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(_q1);_q2.setFromAxisAngle(_ax,ang).multiply(_q1).multiply(b.quaternion);b.quaternion.copy(_q1.invert().multiply(_q2))}
 const _q5=new THREE.Quaternion(),_Y=new THREE.Vector3(0,1,0),_q3=new THREE.Quaternion(),_q4=new THREE.Quaternion(),_X=new THREE.Vector3(1,0,0),_Z=new THREE.Vector3(0,0,1);
 /* rotate bone b by ang about an axis of the model's own frame (x sideways, y up, z front), on top of its current pose */
@@ -106,7 +106,8 @@ function rigPose(r,t){const B=r.B;if(r.m==='sit'){for(const n of['LeftShoulder',
     relRot(r,B.LeftForeArm,_X,-.1);relRot(r,B.RightForeArm,_X,-.1);relRot(r,B.Spine1,_X,-.05);relRot(r,B.Spine2,_X,-.05);
     relRot(r,B.Spine1,_X,Math.sin(t*1.6)*.012)}
   else if(r.m==='sit'&&r.sit){for(const n of['Spine','Spine1','Spine2'])r.sv[n]=B[n].quaternion.clone();relRot(r,B.Spine,_X,-.1*r.sit);relRot(r,B.Spine1,_X,-.1*r.sit);relRot(r,B.Spine2,_X,-.08*r.sit)}}
-G.tick.push(dt=>{for(const r of RIGS)if(r.g.visible){for(const n in r.sv){r.B[n].quaternion.copy(r.sv[n])}r.sv={};r.mx.update(Math.min(dt,.1));rigPose(r,performance.now()/1000+RIGS.indexOf(r)*1.7);const a=Math.max(-.95,Math.min(.95,r.g.userData.head.rotation.y));if(Math.abs(a)>.01&&r.neck){r.sv.Neck=r.neck.quaternion.clone();_q5.setFromAxisAngle(_Y,a*1.1);r.neck.quaternion.multiply(_q5)}}});
+G.tick.push(dt=>{const rn=performance.now(),rdt=Math.min(.25,(rn-(RIGS.tp||rn))/1000);RIGS.tp=rn;for(const r of RIGS)if(r.g.visible){for(const n in r.sv){r.B[n].quaternion.copy(r.sv[n])}r.sv={};if(r.m==='walk'){r.g.getWorldPosition(_wp);const vi=r.lp.lengthSq()?Math.hypot(_wp.x-r.lp.x,_wp.z-r.lp.z)/Math.max(rdt,.001):0;r.v+=(vi-r.v)*Math.min(1,rdt*8);r.aw.timeScale=r.v<.1?.3:Math.max(.6,Math.min(1.7,r.v/(.9*r.H/1.75)))}else r.v=0;r.g.getWorldPosition(r.lp);
+    r.mx.update(Math.min(dt,.1));rigPose(r,performance.now()/1000+RIGS.indexOf(r)*1.7);const a=Math.max(-.95,Math.min(.95,r.g.userData.head.rotation.y));if(Math.abs(a)>.01&&r.neck){r.sv.Neck=r.neck.quaternion.clone();_q5.setFromAxisAngle(_Y,a*1.1);r.neck.quaternion.multiply(_q5)}}});
 
 /* ---------- the motorbike (placeholder made of simple shapes; Xavier will send a .glb to replace it) ---------- */
 function makeBike(){
