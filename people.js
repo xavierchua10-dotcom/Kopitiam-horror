@@ -69,7 +69,7 @@ function person(x,z,rot,shirt,hair=0x222222,skin=0xc9a27e,o={}){const g=new THRE
   const mouth=nsph(.04,NM(0x3a0f0c),0,-.075,.158,head,1.5,.08,.5,6,4);mouth.visible=false;
   if(shirt!==0x050506)polishPerson({body,head,L,R,aL,aR,top,bot,sk,hm},shirt,skin,hair,o);
   g.userData={L,R,aL,aR,body,head,mouth,f0:120,talk:null,sit:!!o.sit};pose(g,0,o.sit?'sit':'stand');g.visible=false;return g}
-function pose(g,t,mode){const u=g.userData,s=mode==='walk'?Math.sin(t):0;u.mode=mode;
+function pose(g,t,mode){const u=g.userData,s=mode==='walk'?Math.sin(t):0;u.mode=mode;if(u.rig)u.rig(mode,t);
   if(mode==='sit'){u.L.th.rotation.x=u.R.th.rotation.x=-1.5;u.L.sh.rotation.x=u.R.sh.rotation.x=1.5;u.aL.up.rotation.x=u.aR.up.rotation.x=-.5;u.aL.fo.rotation.x=u.aR.fo.rotation.x=-1.0;u.body.position.y=-.34;u.body.rotation.set(0,0,0);return}
   u.L.th.rotation.x=s*.65;u.R.th.rotation.x=-s*.65;u.L.sh.rotation.x=Math.max(0,-s)*.7;u.R.sh.rotation.x=Math.max(0,s)*.7;
   u.aL.up.rotation.x=-s*.55;u.aR.up.rotation.x=s*.55;u.aL.fo.rotation.x=-.15-Math.max(0,s)*.5;u.aR.fo.rotation.x=-.15-Math.max(0,-s)*.5;

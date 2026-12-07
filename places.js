@@ -53,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();align();taman();setupBikes();lots()}
+  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.5)}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -61,6 +61,34 @@ G.tick.push(dt=>{
     /* walking never travels between the places any more: the ends of the road are walls, the bike is the only way */
     {const want=P.z<MID?'shop':'home';if(want!==place)setPlace(want)}}
   else if(!jumping){const want=P.z<MID?'shop':'home';if(want!==place)setPlace(want)}});
+
+
+/* Xavier's textured, rigged NPC models (Mixamo skeleton, clips: Walk Formal, Sitting Idle, Sitting Exit). The block person is taken out and the game keeps calling pose(); pose() just switches the clip. */
+const RIGS=[];
+async function rigNPC(g,url,H){
+  if(!g)return;
+  try{
+    const {GLTFLoader,MeshoptDecoder}=await import('./gltf-loader.js');
+    const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+    const gltf=await new Promise((ok,no)=>ld.load(url,ok,undefined,no));
+    const root=gltf.scene;root.updateMatrixWorld(true);
+    root.traverse(m=>{if(m.isMesh){m.frustumCulled=false;const mt=m.material;if(mt){mt.envMapIntensity=0;if(mt.isMeshStandardMaterial){if(mt.metalness>.2)mt.metalness=.2;if(mt.roughness<.5)mt.roughness=.5}}}});
+    const b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=H/sz.y;
+    const holder=new THREE.Group();holder.add(root);root.scale.setScalar(k);root.position.set(-c.x*k,-b.min.y*k,-c.z*k);
+    const u=g.userData,inner=u.body&&u.body.parent;if(!inner)return;
+    inner.remove(u.body);inner.add(holder);
+    const clip=n=>gltf.animations.find(a=>a.name===n);
+    const mx=new THREE.AnimationMixer(root),A={walk:mx.clipAction(clip('Walk Formal')),sit:mx.clipAction(clip('Sitting Idle')),stand:mx.clipAction(clip('Sitting Exit'))};
+    A.stand.setLoop(THREE.LoopOnce,1);A.stand.clampWhenFinished=true;
+    let cur=null;
+    const to=(m)=>{const n=A[m]||A.stand;if(cur===n)return;
+      n.reset();n.enabled=true;if(m==='stand'){n.time=n.getClip().duration-.001;n.paused=true;n.play()}else{n.paused=false;n.play()}
+      if(cur){cur.crossFadeTo(n,.18,false)}else n.setEffectiveWeight(1);cur=n};
+    u.rig=(mode)=>to(mode==='sit'?'sit':mode==='walk'?'walk':'stand');
+    u.rig(u.mode||'stand');
+    const r={mx,g};RIGS.push(r);
+  }catch(e){console.warn('npc model not loaded',e)}}
+G.tick.push(dt=>{for(const r of RIGS)if(r.g.visible)r.mx.update(Math.min(dt,.1))});
 
 /* ---------- the motorbike (placeholder made of simple shapes; Xavier will send a .glb to replace it) ---------- */
 function makeBike(){
