@@ -53,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.59,{lift:.05});rigNPC(ZS.CROWD[2],'models/raj.glb',1.86,{sit:0,lift:0});rigNPC(ZS.atuk,'models/atuk.glb',1.7,{sit:0,lift:0});rigNPC(ZS.CROWD[3],'models/hassan.glb',1.82,{sit:0,lift:.09});rigNPC(ZS.CROWD[0],'models/seng.glb',1.8,{sit:0,lift:0});rigNPC(ZS.CROWD[4],'models/mei.glb',1.72,{sit:0,lift:0})}
+  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.59,{lift:.05,arm:1.4,wide:.9});rigNPC(ZS.CROWD[2],'models/raj.glb',1.86,{sit:0,lift:0});rigNPC(ZS.atuk,'models/atuk.glb',1.7,{sit:0,lift:0});rigNPC(ZS.CROWD[3],'models/hassan.glb',1.82,{sit:0,lift:.09,arm:1.12});rigNPC(ZS.CROWD[0],'models/seng.glb',1.8,{sit:0,lift:0});rigNPC(ZS.CROWD[4],'models/mei.glb',1.72,{sit:0,lift:0})}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -80,7 +80,7 @@ async function rigNPC(g,url,H,o={}){
     const clip=n=>gltf.animations.find(a=>a.name===n);
     const mx=new THREE.AnimationMixer(root),A={walk:mx.clipAction(clip('Walk Formal')),sit:mx.clipAction(clip('Sitting Idle'))};{const ic=o.idle&&clip(o.idle===1?'Idle':o.idle);if(ic)A.stand=mx.clipAction(ic)}
     let cur=null;
-    const r={mx,g,root,m:'stand',sk:[],B:{},sv:{},idle:!!A.stand,sit:o.sit===undefined?1:o.sit};
+    const r={mx,g,root,m:'stand',sk:[],B:{},sv:{},idle:!!A.stand,sit:o.sit===undefined?1:o.sit,arm:o.arm||1.3};holder.scale.set(o.wide||1,1,o.wide||1);
     root.traverse(o=>{if(o.isSkinnedMesh)r.sk.push(o.skeleton)});
     for(const n of['Spine','Spine1','Spine2','Neck','Head','LeftShoulder','RightShoulder','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'])r.B[n]=root.getObjectByName('mixamorig'+n);
     r.neck=r.B.Neck;r.head=r.B.Head;
@@ -101,7 +101,7 @@ function relRot(r,b,ax,ang){if(!b||!b.parent)return;b.parent.updateWorldMatrix(t
 function rigPose(r,t){const B=r.B;
   if(r.m==='stand'&&!r.idle){for(const k of r.sk)k.pose();
     relRot(r,B.LeftShoulder,_Z,-.08);relRot(r,B.RightShoulder,_Z,.08);
-    relRot(r,B.LeftArm,_Z,-1.3);relRot(r,B.RightArm,_Z,1.3);
+    relRot(r,B.LeftArm,_Z,-r.arm);relRot(r,B.RightArm,_Z,r.arm);
     relRot(r,B.LeftForeArm,_Z,-.3);relRot(r,B.RightForeArm,_Z,.3);
     relRot(r,B.LeftForeArm,_X,-.1);relRot(r,B.RightForeArm,_X,-.1);relRot(r,B.Spine1,_X,-.05);relRot(r,B.Spine2,_X,-.05);
     relRot(r,B.Spine1,_X,Math.sin(t*1.6)*.012)}
