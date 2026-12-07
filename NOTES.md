@@ -510,3 +510,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 339 (202612072200): Mak Cik re-rigged in Mixamo (mak.glb, 12k tris, 0.9 MB) with her own Walking_2, Standing_Idle_1 and Sitting_Idle_2 clips. Old slimming and arm fixes removed (raw).
 - Build 340 (202612072210): Raj re-rigged in Mixamo (raj.glb, 12k tris, 0.9 MB) with Strut Walking, Neutral Idle and Sitting Idle 3.
 - Build 341 (202612072220): Pak Hassan re-rigged in Mixamo (hassan.glb, 12k tris, 0.9 MB) with Brutal To Happy Walking, Breathing Idle and Sitting Idle 4 (34 skin joints).
+- Build 342 (202612072235): Atuk re-rigged in Mixamo (atuk.glb, 12k tris, 0.9 MB) with Old Man Idle, Walking_3 and the shared Sitting Idle. All six NPCs are now Mixamo-rigged (no pose fixes, option raw).

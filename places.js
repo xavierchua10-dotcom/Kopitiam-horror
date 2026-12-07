@@ -53,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.59,{idle:1,raw:1,fwd:.24,lift:0});rigNPC(ZS.CROWD[2],'models/raj.glb',1.86,{idle:1,raw:1,fwd:.25,lift:0});rigNPC(ZS.atuk,'models/atuk.glb',1.7,{sit:0,lift:0});rigNPC(ZS.CROWD[3],'models/hassan.glb',1.72,{idle:1,raw:1,fwd:.24,lift:0});rigNPC(ZS.CROWD[0],'models/seng.glb',1.8,{idle:1,raw:1,fwd:.24,lift:0});rigNPC(ZS.CROWD[4],'models/mei.glb',1.72,{idle:1,raw:1,fwd:.24,lift:0})}
+  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.59,{idle:1,raw:1,fwd:.24,lift:0});rigNPC(ZS.CROWD[2],'models/raj.glb',1.86,{idle:1,raw:1,fwd:.25,lift:0});rigNPC(ZS.atuk,'models/atuk.glb',1.7,{idle:1,raw:1,fwd:.24,lift:0});rigNPC(ZS.CROWD[3],'models/hassan.glb',1.72,{idle:1,raw:1,fwd:.24,lift:0});rigNPC(ZS.CROWD[0],'models/seng.glb',1.8,{idle:1,raw:1,fwd:.24,lift:0});rigNPC(ZS.CROWD[4],'models/mei.glb',1.72,{idle:1,raw:1,fwd:.24,lift:0})}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
