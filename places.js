@@ -72,7 +72,7 @@ async function rigNPC(g,url,H,o={}){
     const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
     const gltf=await new Promise((ok,no)=>ld.load(url,ok,undefined,no));
     const root=gltf.scene;root.updateMatrixWorld(true);
-    root.traverse(m=>{if(m.isMesh){m.frustumCulled=false;const mt=m.material;if(mt){mt.envMapIntensity=0;if(mt.isMeshStandardMaterial){if(mt.metalness>.2)mt.metalness=.2;if(mt.roughness<.5)mt.roughness=.5}}}});
+    root.traverse(m=>{if(m.isMesh){m.frustumCulled=false;const mt=m.material;if(mt){mt.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n float l=dot(gl_FragColor.rgb,vec3(.299,.587,.114));gl_FragColor.rgb=mix(vec3(l),gl_FragColor.rgb,.72)*vec3(1.,.86,.74);')};mt.customProgramCacheKey=()=>'npcgrade';mt.envMapIntensity=0;if(mt.isMeshStandardMaterial){if(mt.metalness>.2)mt.metalness=.2;if(mt.roughness<.5)mt.roughness=.5}}}});
     const b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=H/sz.y;
     const holder=new THREE.Group();holder.add(root);root.scale.setScalar(k);root.position.set(-c.x*k,-b.min.y*k,-c.z*k);
     const u=g.userData,inner=u.body&&u.body.parent;if(!inner)return;
