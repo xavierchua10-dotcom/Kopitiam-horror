@@ -86,9 +86,11 @@ async function rigNPC(g,url,H){
       if(cur){cur.crossFadeTo(n,.18,false)}else n.setEffectiveWeight(1);cur=n};
     u.rig=(mode)=>to(mode==='sit'?'sit':mode==='walk'?'walk':'stand');
     u.rig(u.mode||'stand');
-    const r={mx,g};RIGS.push(r);
+    const r={mx,g,neck:root.getObjectByName('mixamorigNeck'),head:root.getObjectByName('mixamorigHead')};RIGS.push(r);
   }catch(e){console.warn('npc model not loaded',e)}}
-G.tick.push(dt=>{for(const r of RIGS)if(r.g.visible)r.mx.update(Math.min(dt,.1))});
+const _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_ax=new THREE.Vector3(0,1,0);
+function turnBone(b,ang){if(!b||!b.parent)return;b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(_q1);_q2.setFromAxisAngle(_ax,ang).multiply(_q1).multiply(b.quaternion);b.quaternion.copy(_q1.invert().multiply(_q2))}
+G.tick.push(dt=>{for(const r of RIGS)if(r.g.visible){r.mx.update(Math.min(dt,.1));const a=Math.max(-.95,Math.min(.95,r.g.userData.head.rotation.y));if(Math.abs(a)>.01){turnBone(r.neck,a*.4);turnBone(r.head,a*.6)}}});
 
 /* ---------- the motorbike (placeholder made of simple shapes; Xavier will send a .glb to replace it) ---------- */
 function makeBike(){
