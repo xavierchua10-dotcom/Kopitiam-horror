@@ -26,7 +26,7 @@ function fakeBuild(){if(FAKE)return;FAKE={};
   bx(.4,.25,.1,0xfff2b0,-.8,.9,-1.28,0xffe890);bx(.4,.25,.1,0xfff2b0,.8,.9,-1.28,0xffe890);
   for(const x of[-1.2,1.2])for(const z of[-.4,2.6]){const w=new T.Mesh(new T.CylinderGeometry(.5,.5,.35,10),new T.MeshLambertMaterial({color:0x111111}));w.rotation.z=Math.PI/2;w.position.set(x,.5,z);L.add(w)}
   const hl=new T.SpotLight(0xfff0c0,6,25,.7,.5);hl.position.set(0,1,-1.2);hl.target.position.set(0,0,-10);L.add(hl);L.add(hl.target);
-  const fl=new T.PointLight(0xff7a20,0,14);fl.position.set(0,2,3);scene.add(fl);FAKE.fl=fl;LOR=L;FAKE.L=L}
+  const fl=new T.PointLight(0xff7a20,0,14);fl.position.set(0,2,3);scene.add(fl);FAKE.fl=fl;LOR=L;FAKE.L=L;L.children.forEach(o=>{if(o.isMesh&&o.material&&o.material.emissive&&o.material.emissive.getHex()===0xffe890)o.userData.keep=1});if(G.truckSwap)G.truckSwap(L,6,Math.PI/2,0,1.72,0)}
 async function footage(){
   ccBuild();fakeBuild();mkFire();
   const cv=$('c'),fov0=G.camera.fov,P0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch},ey0=EYE.y,cl=$('cctime');

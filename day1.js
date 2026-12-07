@@ -279,7 +279,24 @@ function lorryMesh(){if(LORRY)return LORRY;const T=THREE,L=new T.Group(),lm=c=>n
   for(const x of[-3,.2,2.6])for(const z of[-1.15,1.15]){const w=add(wg,wmat,x,.55,z);w.rotation.x=Math.PI/2}
   L.userData.tl=[];
   for(const z of[-.8,.8]){add(new T.SphereGeometry(.16,6,5),bm(0xfff3c0),-3.85,1.2,z);L.userData.tl.push(add(new T.SphereGeometry(.15,6,5),bm(0x4a0e08),4.25,1.1,z))}
-  L.visible=false;scene.add(L);LORRY=L;return L}
+  L.children.forEach(o=>{if(o.geometry&&o.geometry.type==='SphereGeometry')o.userData.keep=1});
+  L.visible=false;scene.add(L);LORRY=L;truckSwap(L,6,Math.PI,0,0,1);return L}
+/* Xavier's white cargo truck (models/truck.glb, his 8 MB file shrunk to 0.6 MB). Replaces the box lorry; the old shapes stay if it fails to load. Model front is +x. */
+let TRKP=null;
+function truckLoad(){if(TRKP)return TRKP;
+  TRKP=(async()=>{const {GLTFLoader,MeshoptDecoder}=await import('./gltf-loader.js');const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+    const gl=await new Promise((ok,no)=>ld.load('models/truck.glb',ok,undefined,no));const root=gl.scene;root.updateMatrixWorld(true);
+    root.traverse(m=>{if(m.isMesh&&m.material){const mt=m.material;if(mt.metalness>.3)mt.metalness=.3;if(mt.roughness<.4)mt.roughness=.4;mt.envMapIntensity=0}});
+    const wrap=new THREE.Group();wrap.add(root);return wrap})();
+  TRKP.catch(e=>console.warn('truck model not loaded',e));return TRKP}
+async function truckSwap(L,len,ry,cx,cz,lights){
+  try{const tpl=await truckLoad();const wrap=tpl.clone(true);wrap.updateMatrixWorld(true);
+    const b=new THREE.Box3().setFromObject(wrap),sz=b.getSize(new THREE.Vector3()),k=len/sz.x,c=b.getCenter(new THREE.Vector3());
+    const inner=new THREE.Group();inner.add(wrap);wrap.scale.setScalar(k);wrap.position.set(-c.x*k,-b.min.y*k,-c.z*k);
+    const pv=new THREE.Group();pv.add(inner);pv.rotation.y=ry;pv.position.set(cx,0,cz);pv.userData.truck=1;L.add(pv);
+    L.children.forEach(o=>{if(o!==pv&&o.isMesh&&!o.userData.keep)o.visible=false});
+    if(lights){let i=0;for(const o of L.children){if(!(o.userData&&o.userData.keep))continue;const front=i<4&&o.position.x<0;o.position.set(front?-len/2-.12:len/2+.06,front?.95:.95,(o.position.z<0?-1:1)*.85);o.scale.setScalar(.5);i++}}
+  }catch(e){}}
 async function d1Lorry(){
   const p0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch},L=lorryMesh(),C=CROWD,PH=C[3],hm=HOME[3];
   const walkTo=async(q,pts)=>{let cx=q.position.x,cz=q.position.z;for(const [tx,tz] of pts){const dx=tx-cx,dz=tz-cz,D=Math.hypot(dx,dz);if(D<.01)continue;const x0=cx,z0=cz,ry=q.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
@@ -452,5 +469,5 @@ function d1tick(dt){
   if(CHATST.includes(ZS.state)){chatT-=dt;
     if(chatT<0&&!ZS.busy&&!$('sub').classList.contains('on')){let bi=-1,bd2=2.6;CROWD.forEach((c,i)=>{const d=c.visible?Math.hypot(c.position.x-P.x,c.position.z-P.z):9;if(d<bd2){bd2=d;bi=i}});if(bi>=0){const left=CHAT[bi].map((_,k)=>k).filter(k=>!CHATUSED.has(bi+':'+k));if(left.length){const k=left[Math.random()*left.length|0];CHATUSED.add(bi+':'+k);chatT=9+Math.random()*7;say('"'+CHAT[bi][k]+'"',2600,CROWD[bi])}else chatT=5}}
     ambT-=dt;if(ambT<0){ambT=1+Math.random()*1.8;const v=P.z<4?1:.25;A.nz(.4,300+Math.random()*300,600+Math.random()*400,.03*v,'bandpass',1.2);if(Math.random()<.4)A.tone(2400,1800,.06,.025*v)}}}
-Object.assign(ZS,{custArrive,mkSteps,padReset,padAdd,padDone,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
+Object.assign(ZS,{truckSwap,custArrive,mkSteps,padReset,padAdd,padDone,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
 }
