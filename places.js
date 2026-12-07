@@ -53,7 +53,7 @@ async function jump(to){
   P.tx=null;P.tz=null;setPlace(to);
   await sleep(80);fade.style.transition='opacity .5s ease';fade.style.opacity=0;await sleep(320);jumping=false}
 G.tick.push(dt=>{
-  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.5);rigNPC(ZS.CROWD[2],'models/raj.glb',1.75,{idle:1,sit:0})}
+  if(!ready){init();align();taman();setupBikes();lots();rigNPC(ZS.CROWD[1],'models/mak.glb',1.5);rigNPC(ZS.CROWD[2],'models/raj.glb',1.75,{idle:1,sit:0});rigNPC(ZS.atuk,'models/atuk.glb',1.6,{idle:1,sit:0})}
   const jm=jumpMode();if(street)street[3]=jm?9.6:STREET_Z1;
   peopleTick();
   const free=!CINE.on&&!ZS.busy&&!CINE.noclip&&!jumping;
@@ -78,7 +78,7 @@ async function rigNPC(g,url,H,o={}){
     const u=g.userData,inner=u.body&&u.body.parent;if(!inner)return;
     inner.remove(u.body);inner.add(holder);
     const clip=n=>gltf.animations.find(a=>a.name===n);
-    const mx=new THREE.AnimationMixer(root),A={walk:mx.clipAction(clip('Walk Formal')),sit:mx.clipAction(clip('Sitting Idle'))};if(o.idle&&clip('Idle'))A.stand=mx.clipAction(clip('Idle'));
+    const mx=new THREE.AnimationMixer(root),A={walk:mx.clipAction(clip('Walk Formal')),sit:mx.clipAction(clip('Sitting Idle'))};{const ic=o.idle&&clip(o.idle===1?'Idle':o.idle);if(ic)A.stand=mx.clipAction(ic)}
     let cur=null;
     const r={mx,g,root,m:'stand',sk:[],B:{},sv:{},idle:!!A.stand,sit:o.sit===undefined?1:o.sit};
     root.traverse(o=>{if(o.isSkinnedMesh)r.sk.push(o.skeleton)});
