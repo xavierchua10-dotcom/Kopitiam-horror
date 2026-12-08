@@ -50,6 +50,45 @@ const FIG=new THREE.Group();FIG.position.set(-6,0,10.3);FIG.visible=false;scene.
    lx=FIG.position.x;lz=FIG.position.z;pm.userData.head.rotation.x=.2;
    if(FIG.userData.hunch){pm.userData.body.rotation.x=.4;pm.userData.head.rotation.x=.75}else if(FIG.userData.up){pm.userData.head.rotation.x=-.45}})}
 
+/* the real model of the black figure (Mixamo rig). the block figure above stays only as a fallback until it has loaded. */
+(async()=>{try{
+ const {GLTFLoader,MeshoptDecoder}=await import('./gltf-loader.js');
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+ const gltf=await new Promise((ok,no)=>ld.load('models/shadow.glb',ok,undefined,no));
+ const root=gltf.scene,blk=new THREE.MeshLambertMaterial({color:0x050506});let sm=null;
+ root.traverse(m=>{if(m.isMesh){m.frustumCulled=false;m.material=blk;if(m.isSkinnedMesh)sm=m}});
+ root.updateMatrixWorld(true); const b0=new THREE.Box3().setFromObject(root),sz=b0.getSize(new THREE.Vector3()),c0=b0.getCenter(new THREE.Vector3()),H=1.88,k=H/sz.y;
+ const holder=new THREE.Group();holder.add(root);root.scale.setScalar(k);root.position.set(-c0.x*k,-b0.min.y*k,-c0.z*k);FIG.add(holder);
+ holder.updateMatrixWorld(true);
+ const hd=root.getObjectByName('mixamorigHead'),sp=root.getObjectByName('mixamorigSpine1');
+ /* the eyes: find the face by shooting rays at the model while it is still in its T-pose, then fix them to the head bone */
+ {const rc=new THREE.Raycaster(),hp=hd.getWorldPosition(new THREE.Vector3());let top=hp.y+.2;
+  rc.set(new THREE.Vector3(hp.x,hp.y+1,hp.z),new THREE.Vector3(0,-1,0));let h=rc.intersectObject(sm,false)[0];if(h)top=h.point.y;
+  const ey=top-.105,wm=new THREE.MeshBasicMaterial({color:0xf2f0e6,fog:false,side:THREE.DoubleSide});
+  for(const q of[-1,1]){rc.set(new THREE.Vector3(hp.x+q*.042,ey,hp.z+2),new THREE.Vector3(0,0,-1));h=rc.intersectObject(sm,false)[0];if(!h)continue;
+   const e=new THREE.Mesh(new THREE.CircleGeometry(.5,14),wm);e.scale.set(.05,.02,1);
+   const n=new THREE.Vector3(0,0,1);e.position.copy(h.point).addScaledVector(n,.006);e.quaternion.setFromEuler(new THREE.Euler(0,0,-q*.38));
+   scene.add(e);e.updateMatrixWorld(true);hd.attach(e)}}
+ const clip=n=>gltf.animations.find(a=>a.name===n),mx=new THREE.AnimationMixer(root);
+ const A={stand:mx.clipAction(clip('Idle')),walk:mx.clipAction(clip('Walk Formal')),sit:mx.clipAction(clip('Sitting Idle'))};
+ let cur=null,mode='';const go=m=>{if(m===mode)return;mode=m;holder.position.z=m==='sit'?.24:0;const n=A[m];n.reset();n.enabled=true;n.play();if(cur)cur.crossFadeTo(n,.18,false);else n.setEffectiveWeight(1);cur=n};go('stand');
+ /* the old code poses the figure through these; they now steer the bones instead */
+ const pm0=FIG.userData.pm,pr=()=>({rotation:{x:0}}),U={head:pr(),body:pr(),aL:{up:pr(),fo:pr()},aR:{up:pr(),fo:pr()}};
+ FIG.userData.pm={userData:U};if(pm0)pm0.visible=false;
+ const _a=new THREE.Quaternion(),_b=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0);
+ const rel=(bn,ang)=>{if(!bn||!ang)return;bn.parent.updateWorldMatrix(true,false);bn.parent.getWorldQuaternion(_a);root.getWorldQuaternion(_b);_a.premultiply(_b.invert());
+  _b.copy(_a).invert().multiply(new THREE.Quaternion().setFromAxisAngle(X,ang)).multiply(_a).multiply(bn.quaternion);bn.quaternion.copy(_b)};
+ const la=root.getObjectByName('mixamorigLeftArm'),ra=root.getObjectByName('mixamorigRightArm'),nk=root.getObjectByName('mixamorigNeck');
+ let lx=null,lz=null,v=0;
+ G.tick.push(dt=>{if(!FIG.visible){lx=null;return}
+  if(lx!==null){const d=Math.hypot(FIG.position.x-lx,FIG.position.z-lz),vi=d<3?d/Math.max(dt,.001):0;v+=(vi-v)*Math.min(1,dt*8)}
+  lx=FIG.position.x;lz=FIG.position.z;
+  const m=v>.4?'walk':FIG.userData.sit?'sit':'stand';go(m);if(m==='walk')A.walk.timeScale=Math.max(.5,Math.min(1.5,v/2.4));
+  mx.update(dt);
+  if(FIG.userData.hunch){rel(sp,.4);rel(nk,.6)}else if(FIG.userData.up)rel(nk,-.45);
+  const ua=U.aL.up.rotation.x;if(ua){rel(la,ua);rel(ra,ua)}});
+}catch(e){console.warn('shadow model not loaded',e)}})();
+
 
 /* the little things that are wrong with each customer (they show up from Day 3) */
 const sph=(r,m,x,y,z,p,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
