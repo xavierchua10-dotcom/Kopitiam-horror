@@ -425,7 +425,7 @@ async function d1Intro(){
   const loadV=async()=>{const ac=ZS.ac;if(!ac)return;try{ac.resume&&ac.resume()}catch(_){}
     const dec=async u=>{const r=await fetch(u);const ab=await r.arrayBuffer();return new Promise((ok,no)=>ac.decodeAudioData(ab,ok,no))};
     dec('music/kopi_intro.mp3').then(b=>{MB=b;if(wantM)musicOn()}).catch(e=>console.warn('music',e));   /* music loads in the background, it never holds the intro back */
-    await Promise.all([1,2,3,4,5].map(n=>dec('voice/intro'+n+'.mp3').then(b=>{VB[n-1]=b}).catch(e=>console.warn('voice',n,e))))};
+    await Promise.all([1,2,3,4,5].map(n=>dec('voice/v2_'+n+'.mp3').then(b=>{VB[n-1]=b}).catch(e=>console.warn('voice',n,e))))};
   const L=(t,ms,n)=>{if(sk)return 0;let dur=ms;try{ZS.ac&&ZS.ac.resume()}catch(_){}
     if(n&&VB[n-1]&&ZS.ac){try{const ac=ZS.ac,src=ac.createBufferSource();src.buffer=VB[n-1];const g=ac.createGain();g.gain.value=1.6;src.connect(g);g.connect(ZS.master);src.start();VS.push(src);dur=Math.ceil(VB[n-1].duration*1000)+500}catch(_){}}
     return Promise.race([say(sp('YOU',t),dur),skipP])};
