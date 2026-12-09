@@ -421,20 +421,21 @@ async function d1Intro(){
   const Z=ms=>sk?0:Promise.race([sleep(ms),skipP]);
   /* Xavier's own voice: decoded into WebAudio buffers first (reliable on phones), then played exactly when each subtitle shows */
   const VB=[],VS=[];
-  let MB=null,MG=null,MS=null;
+  let MB=null,MG=null,MS=null,wantM=false;
   const loadV=async()=>{const ac=ZS.ac;if(!ac)return;try{ac.resume&&ac.resume()}catch(_){}
     const dec=async u=>{const r=await fetch(u);const ab=await r.arrayBuffer();return new Promise((ok,no)=>ac.decodeAudioData(ab,ok,no))};
-    await Promise.all([dec('music/kopi_intro.mp3').then(b=>{MB=b}).catch(e=>console.warn('music',e)),...[1,2,3,4,5].map(n=>dec('voice/intro'+n+'.mp3').then(b=>{VB[n-1]=b}).catch(e=>console.warn('voice',n,e)))])};
-  const L=(t,ms,n)=>{if(sk)return 0;let dur=ms;
+    dec('music/kopi_intro.mp3').then(b=>{MB=b;if(wantM)musicOn()}).catch(e=>console.warn('music',e));   /* music loads in the background, it never holds the intro back */
+    await Promise.all([1,2,3,4,5].map(n=>dec('voice/intro'+n+'.mp3').then(b=>{VB[n-1]=b}).catch(e=>console.warn('voice',n,e))))};
+  const L=(t,ms,n)=>{if(sk)return 0;let dur=ms;try{ZS.ac&&ZS.ac.resume()}catch(_){}
     if(n&&VB[n-1]&&ZS.ac){try{const ac=ZS.ac,src=ac.createBufferSource();src.buffer=VB[n-1];const g=ac.createGain();g.gain.value=1.6;src.connect(g);g.connect(ZS.master);src.start();VS.push(src);dur=Math.ceil(VB[n-1].duration*1000)+500}catch(_){}}
     return Promise.race([say(sp('YOU',t),dur),skipP])};
-  const musicOn=()=>{const ac=ZS.ac;if(!MB||!ac||MS)return;try{MS=ac.createBufferSource();MS.buffer=MB;MG=ac.createGain();MG.gain.value=0;MG.gain.setTargetAtTime(.34,ac.currentTime,1.2);MS.connect(MG);MG.connect(ZS.master);MS.start()}catch(_){}};
-  const musicOff=sec=>{const ac=ZS.ac;if(!MS||!ac)return;const m=MS,g=MG;MS=null;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,sec/3);setTimeout(()=>{try{m.stop()}catch(_){}},sec*1000+300)}catch(_){}};
+  const musicOn=()=>{wantM=true;const ac=ZS.ac;if(!MB||!ac||MS||sk)return;try{MS=ac.createBufferSource();MS.buffer=MB;MG=ac.createGain();MG.gain.value=0;MG.gain.setTargetAtTime(.34,ac.currentTime,1.2);MS.connect(MG);MG.connect(ZS.master);MS.start()}catch(_){}};
+  const musicOff=sec=>{wantM=false;const ac=ZS.ac;if(!MS||!ac)return;const m=MS,g=MG;MS=null;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,sec/3);setTimeout(()=>{try{m.stop()}catch(_){}},sec*1000+300)}catch(_){}};
   const drift=(a,b,ms)=>new Promise(r=>{const t0=performance.now();(function f(){if(sk)return r();const k=Math.min(1,(performance.now()-t0)/ms);P.x=a[0]+(b[0]-a[0])*k;P.z=a[1]+(b[1]-a[1])*k;P.yaw=a[2]+(b[2]-a[2])*k;P.pitch=.0;k<1?requestAnimationFrame(f):r()})()});
   const shot=async(a,b,ms)=>{if(sk)return;P.x=a[0];P.z=a[1];P.yaw=a[2];P.pitch=.0;F.style.transition='opacity 1s';F.style.opacity=0;await drift(a,b,ms)};
   const cut=async()=>{if(sk)return;F.style.transition='opacity .6s';F.style.opacity=1;await Z(700)};
   F.style.transition='none';F.style.opacity=1;CINE.noclip=true;await cineIn();
-  await Promise.race([loadV(),sleep(7000)]);
+  await Promise.race([loadV(),sleep(15000)]);
   musicOn();
   await Z(1200);
   const y1=yawFrom(.9,9.5,.9,3.9),y2a=yawFrom(2.8,3.0,-1.4,-8.4),y2b=yawFrom(1.6,.6,-1.4,-8.4),y3a=yawFrom(-4,3.2,0,-2),y3b=yawFrom(-2,2.2,1.5,-3);

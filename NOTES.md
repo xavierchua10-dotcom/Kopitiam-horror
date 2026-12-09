@@ -550,3 +550,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 369: intro now plays Xavier's own voice (Chinese, voice/intro1-5.mp3, trimmed + normalised); subtitles stay English.
 - Build 370: intro voice now decoded into WebAudio and started exactly with each subtitle; subtitle length = real clip length (Audio element version played late/bunched on phone).
 - Build 371: intro music (music/kopi_intro.mp3, warm guitar, fades in with shot 1, fades out before the alarm); monitor beep removed. Generated mock-up, can be swapped for a real track.
+- Build 372: music loads in background (no longer holds the intro), voice wait up to 15 s, audio context resumed before each line. (Build 371 gave no sound on Xavier's phone.)
