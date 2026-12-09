@@ -251,19 +251,16 @@ const ALT={fl:[],sm:[],tip:[]};
  const bx=(w,h,d,c,x,y,z,e)=>box(w,h,d,M(c,e?{emissive:e}:{}),x,y,z,gp);
  const cy=(r,h,c,x,y,z,e,r2)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r2||r,r,h,10),M(c,e?{emissive:e}:{}));m.position.set(x,y,z);gp.add(m);return m};
  const RED=0x8a1a14,DR=0x5e0f0b,GOLD=0xd2a640;
- bx(1.3,.9,.42,RED,0,.45,0);bx(1.36,.05,.48,GOLD,0,.93,-.01);bx(1.34,.05,.46,GOLD,0,.03,-.01);
- bx(.58,.68,.02,DR,-.32,.46,-.22);bx(.58,.68,.02,DR,.32,.46,-.22);bx(.04,.14,.03,GOLD,-.04,.46,-.24);bx(.04,.14,.03,GOLD,.04,.46,-.24);
- bx(1.2,.05,.02,GOLD,0,.84,-.22);bx(.5,.04,.02,GOLD,-.32,.1,-.22);bx(.5,.04,.02,GOLD,.32,.1,-.22);
- bx(1.3,.05,.34,RED,0,1.5,.04);bx(1.36,.04,.38,GOLD,0,1.53,.04);
- const plT=ctex(160,100,c=>{c.fillStyle='#8a1a14';c.fillRect(0,0,160,100);c.strokeStyle='#d2a640';c.lineWidth=4;c.strokeRect(5,5,150,90);c.lineWidth=1;c.strokeRect(12,12,136,76);
-   c.fillStyle='#e8c25a';c.font='900 33px "Noto Serif CJK SC","Noto Sans CJK SC","Microsoft YaHei",serif';c.textAlign='center';c.textBaseline='middle';['天','官','赐','福'].forEach((h,i)=>c.fillText(h,32+i*32,50))});
- const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.82),B(0xffffff,{map:plT}));pl.position.set(0,2.05,.2);pl.rotation.y=Math.PI;gp.add(pl);
- cy(.09,.04,GOLD,0,1.57,.04,0x3a2a08);cy(.07,.22,GOLD,0,1.7,.04,0x3a2a08,.1);{const hd=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),M(GOLD,{emissive:0x3a2a08}));hd.position.set(0,1.87,.04);gp.add(hd)}
+ /* the altar cabinet is one flat picture (tex/altar_home.webp: carved gold, dragon doors, plaque, couplets) against the wall, with a real shelf slab in front for the offerings */
+ {const at=new THREE.TextureLoader().load('tex/altar_home.webp');at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=4;
+  const cab=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.3),new THREE.MeshLambertMaterial({map:at,alphaTest:.5,emissive:0xffffff,emissiveMap:at,emissiveIntensity:.32}));cab.position.set(0,1.15,.2);cab.rotation.y=Math.PI;gp.add(cab);
+  bx(1.1,.05,.34,0x6a1a14,0,.93,.02);bx(1.14,.025,.38,GOLD,0,.9,.0)}
+ cy(.09,.04,GOLD,0,1.19,.0,0x3a2a08);cy(.07,.22,GOLD,0,1.32,.0,0x3a2a08,.1);{const hd=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),M(GOLD,{emissive:0x3a2a08}));hd.position.set(0,1.49,.0);gp.add(hd)}
  const stex=d=>{const cv=document.createElement('canvas');cv.width=cv.height=64;d(cv.getContext('2d'));return new THREE.CanvasTexture(cv)};
  const fxT=stex(c=>{const gr=c.createRadialGradient(32,36,2,32,34,28);gr.addColorStop(0,'rgba(255,240,170,1)');gr.addColorStop(.4,'rgba(255,150,40,.8)');gr.addColorStop(1,'rgba(255,70,10,0)');c.fillStyle=gr;c.fillRect(0,0,64,64)});
  const smT=stex(c=>{const gr=c.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(235,235,235,.5)');gr.addColorStop(1,'rgba(235,235,235,0)');c.fillStyle=gr;c.fillRect(0,0,64,64)});
  const sp=(x,y,z,s,tex,op,add)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:op,depthWrite:false,fog:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));m.position.set(x,y,z);m.scale.set(s,s,1);gp.add(m);return m};
- for(const [x,y,h] of[[-.5,1.64,.2],[.5,1.64,.2],[-.55,1.01,.16],[.55,1.01,.16]]){cy(.035,h,0xc0201a,x,y,-.04,0x300604);const f=sp(x,y+h/2+.13,-.04,.22,fxT,1,1);ALT.fl.push([f,.22])}
+ for(const [x,y,h] of[[-.2,1.27,.2],[.2,1.27,.2],[-.55,1.01,.16],[.55,1.01,.16]]){cy(.035,h,0xc0201a,x,y,-.04,0x300604);const f=sp(x,y+h/2+.13,-.04,.22,fxT,1,1);ALT.fl.push([f,.22])}
  cy(.1,.1,GOLD,0,.99,-.08,0x3a2a08,.12);cy(.085,.02,0x3a2a14,0,1.045,-.08);
  for(const [dx,dz] of[[-.04,0],[0,-.03],[.04,0],[-.02,.03],[.02,.03]]){cy(.005,.26,0x9a2a1a,dx,1.18,-.08+dz,0x200604);const tp=sp(dx,1.31,-.08+dz,.1,fxT,.9,1);ALT.tip.push(tp)}
  cy(.14,.015,0xe8e0d0,-.4,.96,-.08);for(const [x,z] of[[-.45,-.1],[-.35,-.1],[-.4,-.02]]){const o=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),M(0xf08a1a,{emissive:0x301800}));o.position.set(x,1.01,z);gp.add(o)}
