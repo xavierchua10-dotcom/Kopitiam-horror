@@ -522,3 +522,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 351: night visibility — screen vignette removed, brighter night ambient, moon + street light, softer floor shine.
 - Build 352: sun / moon through the shop door with real shadows (one shadow light; falls back to soft light when FX off or lite).
 - Build 353: shop lamps stay off in daylight; kitchen, hall and bathroom get real ceiling lamps with one light that follows the room you are in.
+- Build 354: the dark hallway scene (hall.js, test only: ?hall or the dev menu 'Hallway (test)'). No items, no knocking: walk a looping hallway, look at 3 wrong things (photo, backwards clock, crossed-out calendar), the lights die, the shadow figure shows, the door opens. Not connected to any day yet (Day 3 or 4 undecided).

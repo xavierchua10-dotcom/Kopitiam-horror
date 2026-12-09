@@ -28,14 +28,14 @@ const SCENES=[
   ['s3_kitchen','Kitchen smoke check',null],['s3_chores','Chores: soot, drinks, gas tank',null],['s3_rules','Atuk rules, then closing chores',null],['s3_wc','Toilet crying + figure',null],['s3_lock','Shutter + figure beside you',null],['s3_close','Closing chores + crying figure',null]]],
  ['Day 4 (play it)',[['s4_find','Search the burning shop',null],['s4_driver','Driver in the hall (end of search)',null]]],
  ['Day 5 (play it)',[['s5_hospital','Waking up in hospital, parents, the news',null]]],
- ['Later days',[['d2','Day 2 start',null],['d3','Day 3 start',null],['d4','Day 4 start',null],['d5','Day 5 start',null]]]];
+ ['Later days',[['d2','Day 2 start',null],['d3','Day 3 start',null],['d4','Day 4 start',null],['d5','Day 5 start',null],['hall','Hallway (test)',null]]]];
 const SCRUN={s_greet:()=>cineAtuk(),s_report:()=>cineAtuk(),s_bath:()=>cineBath(),s_back:()=>cineAtuk(),s_evening:()=>cineAtuk(),s_fuse:()=>d1FuseAct(),s_lock:()=>cineLock(),s_home:()=>cineHome(),s_midnight:()=>midnight()};
 function scEnd(key){let e=$('scEnd');if(!e){e=document.createElement('div');e.id='scEnd';e.style.cssText='position:fixed;right:14px;bottom:14px;z-index:99999;display:flex;gap:8px';
   const mk=(t,f,hl)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='margin:0;padding:10px 16px;border-radius:22px;font-size:14px;font-weight:600;background:rgba(15,15,20,.9);box-shadow:none;border:1px solid '+(hl?'#f2b84b':'#3a3a42')+';color:'+(hl?'#f2b84b':'#eee');b.addEventListener('click',f);return b};
   e.append(mk('⟲ Replay scene',()=>{location.href=location.pathname+'?scene='+key},1),mk('Scenes ☰',()=>{location.href=location.pathname+'?menu=1'}));document.body.appendChild(e)}e.style.display='flex'}
 ZS.SCONLY=false;
 async function playScene(key){
-  if(['d1','d2','d3','d4','d5'].includes(key))return chapter(key);
+  if(['d1','d2','d3','d4','d5','hall'].includes(key))return chapter(key);
   if(key==='d1_close')return chapter('d1_close');
   if(key.startsWith('s2_'))return chapter(key);
   if(key.startsWith('s3_'))return chapter(key);
@@ -49,7 +49,7 @@ async function playScene(key){
 async function chapter(key){
   goFull();$('title').style.display='none';$('chap').style.display='none';initAudio();if(ZS.ac&&ZS.ac.state==='suspended')ZS.ac.resume();
   if(key==='d1')return beginDay1();
-  if(key==='d2'&&G.day2)return G.day2();if(key==='d3'&&G.day3)return G.day3();if(key==='d4'&&G.day4)return G.day4();if(key==='d5'&&G.day5)return G.day5();
+  if(key==='d2'&&G.day2)return G.day2();if(key==='d3'&&G.day3)return G.day3();if(key==='d4'&&G.day4)return G.day4();if(key==='d5'&&G.day5)return G.day5();if(key==='hall'&&G.hall)return G.hall();
   if(key==='s5_hospital'){dayBase('day','7:00 AM');showCrowd(false);D.crowd=false;atuk.visible=false;ZS.state='d5_scene';G.d5hospital();return}
   if(key.startsWith('s4_')){dayBase('night','3:40 AM');showCrowd(true);D.crowd=true;atuk.visible=false;ZS.state='d4_find';G.d4wreck&&G.d4wreck();P.x=.6;P.z=2.9;P.yaw=yawFrom(.6,2.9,-2,-.5);if(key==='s4_find')G.d4find();else G.d4driver();return}
   if(key.startsWith('s3_')){const d3b=(t,c)=>{ZS.state='d3_scene';dayBase(t,c);drawBoard(3);day1Props(true);SERVED.forEach(x=>x.visible=false);showCrowd(true);D.crowd=true;CROWD.forEach((c,i)=>{c.position.set(HOME[i][0],0,HOME[i][1]);c.rotation.y=HOME[i][2];pose(c,0,'sit')});atuk.visible=true;pose(atuk,0,'stand')};

@@ -250,6 +250,7 @@ import('./day2.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day2 not load
 import('./day3.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day3 not loaded',e));
 import('./day4.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day4 not loaded',e));
 import('./day5.js'+V).then(m=>m.default(G)).catch(e=>console.warn('day5 not loaded',e));
+import('./hall.js'+V).then(m=>m.default(G)).catch(e=>console.warn('hall not loaded',e));
 G.d1Lorry=d1Lorry;
 import('./store.js'+V).then(m=>m.default(G)).catch(e=>console.warn('store not loaded',e));
 import('./close.js'+V).then(m=>m.default(G)).catch(e=>console.warn('close not loaded',e));

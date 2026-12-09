@@ -22,6 +22,7 @@ async function warm(){
 resize();
 async function goFull(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'})}catch(_){}try{await screen.orientation.lock('landscape')}catch(_){}}
 async function begin(){gearOn(false);goFull();$('title').style.display='none';initAudio();await warm();if(ZS.ac&&ZS.ac.state==='suspended')ZS.ac.resume();
+  if(/[?&]hall/.test(location.search)&&G.hall)return G.hall();
   if(/[?&]day5/.test(location.search)&&G.day5)return G.day5();
   if(/[?&]day4/.test(location.search)&&G.day4)return G.day4();
   if(/[?&]day3/.test(location.search)&&G.day3)return G.day3();
