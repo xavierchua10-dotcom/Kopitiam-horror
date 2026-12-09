@@ -13,9 +13,10 @@ const shutter=new THREE.Mesh(new THREE.PlaneGeometry(4,2.4),M(0xffffff,{map:ctex
 shutter.position.set(0,3.6,3.96);shutter.rotation.y=Math.PI;scene.add(shutter);
 /* menu board + clock */
 const menu=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.1),M(0xffffff,{map:ctex(64,80,c=>{c.fillStyle='#1a1a15';c.fillRect(0,0,64,80);c.fillStyle='#e8c35a';c.font='bold 9px monospace';c.fillText('KOPI  2.20',6,16);c.fillText('TEH   2.00',6,30);c.fillText('MILO  2.80',6,44);c.fillText('ROTI BAKAR',6,58);c.fillText('3.50',6,70)})}));menu.position.set(2.0,1.9,-3.97);scene.add(menu);
-const clock=new THREE.Mesh(new THREE.CircleGeometry(.24,20),new THREE.MeshBasicMaterial({map:ctex(64,64,c=>{c.fillStyle='#f3efe2';c.beginPath();c.arc(32,32,30,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=3;c.stroke();c.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;c.fillRect(32+Math.sin(a)*24-1.4,32-Math.cos(a)*24-1.4,2.8,2.8)}})}));clock.position.set(-3.2,2.3,-3.96);scene.add(clock);
+const CKFACE=new THREE.TextureLoader().load('tex/clockface.jpg');CKFACE.colorSpace=THREE.SRGBColorSpace;CKFACE.anisotropy=4;  /* worn kopitiam clock face (no hands: the game draws them) */
+const clock=new THREE.Mesh(new THREE.CircleGeometry(.24,24),new THREE.MeshBasicMaterial({map:CKFACE}));clock.position.set(-3.2,2.3,-3.96);scene.add(clock);
 {const gp=new THREE.Group();gp.position.set(-3.2,2.3,-3.95);gp.name='shopClock';scene.add(gp);
- const hh=new THREE.Group(),mh=new THREE.Group();gp.add(hh,mh);box(.028,.11,.008,B(0x111111),0,.05,0,hh);box(.016,.17,.008,B(0x111111),0,.08,0,mh);box(.04,.04,.01,B(0x111111),0,0,0,gp);
+ const hh=new THREE.Group(),mh=new THREE.Group();gp.add(hh,mh);box(.018,.105,.006,B(0x111111),0,.047,0,hh);box(.01,.18,.006,B(0x111111),0,.08,0,mh);box(.03,.03,.01,B(0x111111),0,0,0,gp);
  gp.userData={hh,mh}}
 /* tables + stools */
 const TABLES=[[-3,-1.8],[-3,1.2],[2.8,-1.8],[-.7,-.1]],AABB=[];

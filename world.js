@@ -217,10 +217,10 @@ box(1.6,.06,.95,M(0x7a5a38),11.1,.75,21.3);for(const dx of[-.7,.7])for(const dz 
 for(const [cx,cz] of[[10.55,22.150000000000002],[11.65,22.150000000000002],[10.55,20.45],[11.65,20.45]]){box(.42,.05,.42,M(0xb0453a),cx,.45,cz);box(.42,.5,.05,M(0xb0453a),cx,.72,cz+(cz>21.3?.2:-.2));for(const dx of[-.17,.17])for(const dz of[-.17,.17])box(.04,.43,.04,M(0x3a2a18),cx+dx,.22,cz+dz)}
 {const ck=ctex(32,32,c=>{c.fillStyle='#f3efe2';c.beginPath();c.arc(16,16,15,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=1.5;c.stroke();c.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;c.fillRect(16+Math.sin(a)*12.5-.8,16-Math.cos(a)*12.5-.8,1.6,1.6)}});
 
- /* big wall clock above sofa */const wc=new THREE.Mesh(new THREE.CircleGeometry(.32,20),new THREE.MeshBasicMaterial({map:ck}));wc.position.set(3.04,2.05,18.5);wc.rotation.y=Math.PI/2;scene.add(wc);
+ /* big wall clock above sofa */const wc=new THREE.Mesh(new THREE.CircleGeometry(.32,24),new THREE.MeshBasicMaterial({map:(()=>{const t=new THREE.TextureLoader().load('tex/clockface.jpg');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})()}));wc.position.set(3.04,2.05,18.5);wc.rotation.y=Math.PI/2;scene.add(wc);
  /* the living-room clock keeps real time (the shop clock stays stopped at 5:48) */
  {const gp=new THREE.Group();gp.position.set(3.05,2.05,18.5);gp.rotation.y=Math.PI/2;gp.name='lrClock';scene.add(gp);
-  const hh=new THREE.Group(),mh=new THREE.Group();gp.add(hh,mh);box(.034,.14,.008,B(0x111111),0,.065,.006,hh);box(.02,.22,.008,B(0x111111),0,.105,.007,mh);box(.05,.05,.01,B(0x111111),0,0,.006,gp);gp.userData={hh,mh}}}
+  const hh=new THREE.Group(),mh=new THREE.Group();gp.add(hh,mh);box(.022,.14,.006,B(0x111111),0,.063,.006,hh);box(.012,.24,.006,B(0x111111),0,.105,.007,mh);box(.04,.04,.01,B(0x111111),0,0,.006,gp);gp.userData={hh,mh}}}
 /* TV cupboard on the west wall (where the photo table used to be) */
 box(.5,.7,1.4,M(0x5a3a28),3.3,.35,18.5);box(.56,.05,1.5,M(0x6b4a30),3.3,.72,18.5);box(.04,.5,.04,M(0x3a2a18),3.3,.77,18.5);
 box(.1,.56,.98,M(0x111114),3.42,1.04,18.5);{const sc=new THREE.Mesh(new THREE.BoxGeometry(.02,.48,.88),new THREE.MeshBasicMaterial({color:0x232b2e}));sc.position.set(3.475,1.04,18.5);scene.add(sc)}
