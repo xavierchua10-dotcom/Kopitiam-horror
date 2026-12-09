@@ -417,14 +417,20 @@ async function lids(open,ms){const h=(1-open)*50;for(const l of[lidT,lidB]){l.st
 async function d1Intro(){
   let sk=false,res;const skipP=new Promise(r=>res=r);const F=$('fade');
   const B=document.createElement('button');B.textContent='Skip \u25B8';B.style.cssText='position:fixed;right:14px;bottom:18px;z-index:99999;padding:9px 18px;border:1px solid #fff7;border-radius:20px;background:#000a;color:#fff;font:600 14px system-ui,sans-serif;touch-action:manipulation';
-  B.onpointerdown=e=>{e.preventDefault();e.stopPropagation();sk=true;res();$('sub').classList.remove('on');VA.forEach(a=>{try{a.pause()}catch(_){}})};document.body.appendChild(B);
+  B.onpointerdown=e=>{e.preventDefault();e.stopPropagation();sk=true;res();$('sub').classList.remove('on');VS.forEach(a=>{try{a.stop()}catch(_){}})};document.body.appendChild(B);
   const Z=ms=>sk?0:Promise.race([sleep(ms),skipP]);
-  const VA=[1,2,3,4,5].map(n=>{const a=new Audio('voice/intro'+n+'.mp3');a.preload='auto';return a});   /* Xavier's own voice */
-  const L=(t,ms,n)=>{if(sk)return 0;if(n){const a=VA[n-1];try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(_){}}return Promise.race([say(sp('YOU',t),ms),skipP])};
+  /* Xavier's own voice: decoded into WebAudio buffers first (reliable on phones), then played exactly when each subtitle shows */
+  const VB=[],VS=[];
+  const loadV=async()=>{const ac=ZS.ac;if(!ac)return;try{ac.resume&&ac.resume()}catch(_){}
+    await Promise.all([1,2,3,4,5].map(async n=>{try{const r=await fetch('voice/intro'+n+'.mp3');const ab=await r.arrayBuffer();VB[n-1]=await new Promise((ok,no)=>ac.decodeAudioData(ab,ok,no))}catch(e){console.warn('voice',n,e)}}))};
+  const L=(t,ms,n)=>{if(sk)return 0;let dur=ms;
+    if(n&&VB[n-1]&&ZS.ac){try{const ac=ZS.ac,src=ac.createBufferSource();src.buffer=VB[n-1];const g=ac.createGain();g.gain.value=1.6;src.connect(g);g.connect(ZS.master);src.start();VS.push(src);dur=Math.ceil(VB[n-1].duration*1000)+500}catch(_){}}
+    return Promise.race([say(sp('YOU',t),dur),skipP])};
   const drift=(a,b,ms)=>new Promise(r=>{const t0=performance.now();(function f(){if(sk)return r();const k=Math.min(1,(performance.now()-t0)/ms);P.x=a[0]+(b[0]-a[0])*k;P.z=a[1]+(b[1]-a[1])*k;P.yaw=a[2]+(b[2]-a[2])*k;P.pitch=.0;k<1?requestAnimationFrame(f):r()})()});
   const shot=async(a,b,ms)=>{if(sk)return;P.x=a[0];P.z=a[1];P.yaw=a[2];P.pitch=.0;F.style.transition='opacity 1s';F.style.opacity=0;await drift(a,b,ms)};
   const cut=async()=>{if(sk)return;F.style.transition='opacity .6s';F.style.opacity=1;await Z(700)};
   F.style.transition='none';F.style.opacity=1;CINE.noclip=true;await cineIn();
+  await Promise.race([loadV(),sleep(7000)]);
   let beepT=setInterval(()=>{try{A.tone(880,880,.16,.05,'sine')}catch(_){}},1300);
   await Z(1200);
   const y1=yawFrom(.9,9.5,.9,3.9),y2a=yawFrom(2.8,3.0,-1.4,-8.4),y2b=yawFrom(1.6,.6,-1.4,-8.4),y3a=yawFrom(-4,3.2,0,-2),y3b=yawFrom(-2,2.2,1.5,-3);

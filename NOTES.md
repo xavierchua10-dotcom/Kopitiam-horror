@@ -548,3 +548,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 ## Build 368 - intro cutscene
 - d1Intro (day1.js): black + faint monitor beep, 3 slow in-game shots (shutter, counter, tables), YOU talks to himself (4 lines), beep becomes the alarm ("...Okay. Maybe the day after."), then day card + existing wake-up. Skip button bottom right. `?skipwake` bypasses it. Dev scene: s_intro.
 - Build 369: intro now plays Xavier's own voice (Chinese, voice/intro1-5.mp3, trimmed + normalised); subtitles stay English.
+- Build 370: intro voice now decoded into WebAudio and started exactly with each subtitle; subtitle length = real clip length (Audio element version played late/bunched on phone).
