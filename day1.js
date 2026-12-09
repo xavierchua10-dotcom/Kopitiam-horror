@@ -417,9 +417,10 @@ async function lids(open,ms){const h=(1-open)*50;for(const l of[lidT,lidB]){l.st
 async function d1Intro(){
   let sk=false,res;const skipP=new Promise(r=>res=r);const F=$('fade');
   const B=document.createElement('button');B.textContent='Skip \u25B8';B.style.cssText='position:fixed;right:14px;bottom:18px;z-index:99999;padding:9px 18px;border:1px solid #fff7;border-radius:20px;background:#000a;color:#fff;font:600 14px system-ui,sans-serif;touch-action:manipulation';
-  B.onpointerdown=e=>{e.preventDefault();e.stopPropagation();sk=true;res();$('sub').classList.remove('on')};document.body.appendChild(B);
+  B.onpointerdown=e=>{e.preventDefault();e.stopPropagation();sk=true;res();$('sub').classList.remove('on');VA.forEach(a=>{try{a.pause()}catch(_){}})};document.body.appendChild(B);
   const Z=ms=>sk?0:Promise.race([sleep(ms),skipP]);
-  const L=(t,ms)=>sk?0:Promise.race([say(sp('YOU',t),ms),skipP]);
+  const VA=[1,2,3,4,5].map(n=>{const a=new Audio('voice/intro'+n+'.mp3');a.preload='auto';return a});   /* Xavier's own voice */
+  const L=(t,ms,n)=>{if(sk)return 0;if(n){const a=VA[n-1];try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(_){}}return Promise.race([say(sp('YOU',t),ms),skipP])};
   const drift=(a,b,ms)=>new Promise(r=>{const t0=performance.now();(function f(){if(sk)return r();const k=Math.min(1,(performance.now()-t0)/ms);P.x=a[0]+(b[0]-a[0])*k;P.z=a[1]+(b[1]-a[1])*k;P.yaw=a[2]+(b[2]-a[2])*k;P.pitch=.0;k<1?requestAnimationFrame(f):r()})()});
   const shot=async(a,b,ms)=>{if(sk)return;P.x=a[0];P.z=a[1];P.yaw=a[2];P.pitch=.0;F.style.transition='opacity 1s';F.style.opacity=0;await drift(a,b,ms)};
   const cut=async()=>{if(sk)return;F.style.transition='opacity .6s';F.style.opacity=1;await Z(700)};
@@ -427,14 +428,14 @@ async function d1Intro(){
   let beepT=setInterval(()=>{try{A.tone(880,880,.16,.05,'sine')}catch(_){}},1300);
   await Z(1200);
   const y1=yawFrom(.9,9.5,.9,3.9),y2a=yawFrom(2.8,3.0,-1.4,-8.4),y2b=yawFrom(1.6,.6,-1.4,-8.4),y3a=yawFrom(-4,3.2,0,-2),y3b=yawFrom(-2,2.2,1.5,-3);
-  const s1=shot([.9,9.5,y1],[.9,6.8,y1],9500);await Z(900);await L('This is Atuk\u2019s kopitiam. My family built it before I was born.',3600);await s1;
+  const s1=shot([.9,9.5,y1],[.9,6.8,y1],8200);await Z(600);await L('This is Atuk\u2019s kopitiam. My family built it before I was born.',6000,1);await s1;
   await cut();
-  const s2=shot([2.8,3.0,y2a],[1.6,.6,y2b],8500);await Z(900);await L('Every morning it smells of kopi and toast.',3200);await Z(600);await L('Mama says I should find a real job. But I like it here.',3600);await s2;
+  const s2=shot([2.8,3.0,y2a],[1.6,.6,y2b],11500);await Z(600);await L('Every morning it smells of kopi and toast.',4100,2);await Z(500);await L('Mama says I should find a real job. But I like it here.',6000,3);await s2;
   await cut();
-  const s3=shot([-4,3.2,y3a],[-2,2.2,y3b],5500);await Z(1000);await L('Tomorrow, I will open on time.',3000);await s3;
+  const s3=shot([-4,3.2,y3a],[-2,2.2,y3b],6000);await Z(700);await L('Tomorrow, I will open on time.',4000,4);await s3;
   await cut();
   clearInterval(beepT);
-  if(!sk){startAlarm();await Z(1800);await L('...Okay. Maybe the day after.',2400)}
+  if(!sk){startAlarm();await Z(1700);stopAlarm();await Z(500);await L('...Okay. Maybe the day after.',6200,5)}
   stopAlarm();clearInterval(beepT);B.remove();$('sub').classList.remove('on');
   F.style.transition='none';F.style.opacity=1;CINE.noclip=false;await cineOut()}
 async function wakeUp(){
