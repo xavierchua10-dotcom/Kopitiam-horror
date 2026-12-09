@@ -48,7 +48,15 @@ drawBoard(1);
 {const gnd=new THREE.Mesh(new THREE.PlaneGeometry(280,280),M(0x5f6459));gnd.rotation.x=-Math.PI/2;gnd.position.set(0,-.03,10);scene.add(gnd)}
 facade(-3.5,3,'#f1deb0');facade(3.5,3,'#f1deb0');
 {const m=new THREE.Mesh(new THREE.PlaneGeometry(4,.6),M(0xffffff,{map:ctex(32,6,c=>{c.fillStyle='#f1deb0';c.fillRect(0,0,32,6);c.fillStyle='#c4352a';c.fillRect(0,0,32,1)})}));m.position.set(0,2.7,4.03);scene.add(m)}
-for(const lx of[-1.9,1.9]){const L=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),B(0xd63a2a));L.scale.y=1.2;L.position.set(lx,2.45,5.0);scene.add(L);box(.02,.4,.02,B(0x222222),lx,2.85,5.0);box(.14,.03,.14,B(0xe8c35a),lx,2.2,5.0)}
+/* red paper lanterns: the textured paper (tex/lantern.jpg: ribs, worn gold 福) wraps a round body; dir = which way the 福 faces (1 = towards -z, -1 = towards +z) */
+const LANTEX=(()=>{const t=new THREE.TextureLoader().load('tex/lantern.jpg');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})();
+const hangLantern=(x,y,z,r,top,dir)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+  const body=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshBasicMaterial({map:LANTEX,color:0xffc8b8}));body.scale.set(1,.85,1);body.rotation.y=dir*Math.PI/2;g.add(body);
+  const gold=new THREE.MeshBasicMaterial({color:0xc9a23e});
+  for(const yy of[1,-1]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.42,r*.42,.05,12),gold);cap.position.y=yy*r*.83;g.add(cap)}
+  const tas=new THREE.Mesh(new THREE.CylinderGeometry(.012,.022,.22,6),new THREE.MeshBasicMaterial({color:0xb02a1c}));tas.position.y=-r*.83-.14;g.add(tas);
+  const L=top-(y+r*.83+.02),str=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,L,4),new THREE.MeshBasicMaterial({color:0x222222}));str.position.y=r*.83+.02+L/2;g.add(str);return g};
+for(const lx of[-1.9,1.9])hangLantern(lx,2.45,5.0,.24,3.05,-1);
 function plant(x,z){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.4,8),M(0xb85a3a));pot.position.set(x,.2,z);scene.add(pot);
   for(const [dx,dy,dz,r] of[[0,.75,0,.38],[.18,.6,.1,.28],[-.18,.62,-.08,.26]]){const l=new THREE.Mesh(new THREE.SphereGeometry(r,7,5),M(0x3da34f));l.position.set(x+dx,dy,z+dz);scene.add(l)}
   for(const [dx,dy,dz] of[[.12,.95,.2],[-.2,.8,.15],[.22,.7,-.1]]){const f=new THREE.Mesh(new THREE.SphereGeometry(.07,5,4),B(0xff6f91));f.position.set(x+dx,dy,z+dz);scene.add(f)}}
@@ -200,12 +208,7 @@ const doorMesh=window.__doorG.children[0];
  couplet('祖德流芳远',5.22,1.58,22.93);couplet('子孙绳武长',7.0,1.58,22.93);
  const fu=new THREE.Mesh(new THREE.PlaneGeometry(.26,.26),new THREE.MeshBasicMaterial({map:tx(64,64,(g,w,h)=>{g.translate(32,32);g.rotate(Math.PI/4);g.fillStyle='#c01a14';g.fillRect(-22,-22,44,44);g.rotate(-Math.PI/4);g.fillStyle='#f0cc62';g.font=FONT.replace('%s',34);g.textAlign='center';g.textBaseline='middle';g.fillText('福',0,2)}),transparent:true}));
  fu.position.set(.6,1.3,-.04);fu.rotation.y=Math.PI;fu.userData.noSoot=1;window.__doorG.add(fu);
- const lantern=(x,y,z,r)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
-   const body=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshBasicMaterial({color:0xd01e14}));body.scale.set(1,.82,1);g.add(body);
-   for(const yy of[1,-1]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.45,r*.45,.05,10),new THREE.MeshBasicMaterial({color:0xe0b84a}));cap.position.y=yy*r*.8;g.add(cap)}
-   const tas=new THREE.Mesh(new THREE.CylinderGeometry(.012,.02,.2,6),new THREE.MeshBasicMaterial({color:0xe0b84a}));tas.position.y=-r*.8-.12;g.add(tas);
-   const str=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.35,4),new THREE.MeshBasicMaterial({color:0x222222}));str.position.y=r*.8+.2;g.add(str)};
- lantern(4.75,2.7,14.2,.2);lantern(7.45,2.7,14.2,.2)}
+ hangLantern(4.75,2.3,14.2,.22,2.92,1);hangLantern(7.45,2.3,14.2,.22,2.92,1)}
 /* sofa faces the TV; the aisle from the front door to the altar stays clear */
 {const SC=0x6a5a7a,SD=0x5a4a6a;box(.8,.42,1.8,M(SC),4.6,.21,18.5);box(.2,.58,1.8,M(SC),5.1,.71,18.5);box(.8,.18,.2,M(SD),4.6,.5,17.7);box(.8,.18,.2,M(SD),4.6,.5,19.3);box(.6,.12,.62,M(0x7a6a8a),4.55,.48,18.15);box(.6,.12,.62,M(0x7a6a8a),4.55,.48,18.85);AABB.push([4.0,5.2,17.6,19.4])}
 /* dining table + chairs + clock */
