@@ -544,3 +544,6 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 365: after the fuse box, ONE camera move straight to the empty seats (no bathroom look, no swing back to Atuk).
 - Build 366: removed Mak Cik and Ah Seng from the shutter scene (Atuk alone teases you).
 - Build 367: customers walk in about 1 s after the last job (was random 4-10 s wait), both the first and second order.
+
+## Build 368 - intro cutscene
+- d1Intro (day1.js): black + faint monitor beep, 3 slow in-game shots (shutter, counter, tables), YOU talks to himself (4 lines), beep becomes the alarm ("...Okay. Maybe the day after."), then day card + existing wake-up. Skip button bottom right. `?skipwake` bypasses it. Dev scene: s_intro.

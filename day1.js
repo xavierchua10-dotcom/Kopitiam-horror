@@ -413,6 +413,30 @@ function startAlarm(){stopAlarm();let k=0;const ring=()=>{for(let i=0;i<4;i++)se
 function stopAlarm(){clearInterval(alarmTI);clearInterval(rattleTI);alarmTI=rattleTI=0;ALK.rotation.z=0;ALK.position.y=.6}
 const lidT=$('lidT'),lidB=$('lidB');
 async function lids(open,ms){const h=(1-open)*50;for(const l of[lidT,lidB]){l.style.transition='height '+ms+'ms ease';l.style.height=h+'%';l.classList.toggle('soft',open>0&&open<1)}await sleep(ms)}
+/* ---- intro cutscene (skippable): faint monitor beep, three slow shots of the kopitiam, you talk to yourself, the beep becomes the alarm ---- */
+async function d1Intro(){
+  let sk=false,res;const skipP=new Promise(r=>res=r);const F=$('fade');
+  const B=document.createElement('button');B.textContent='Skip \u25B8';B.style.cssText='position:fixed;right:14px;bottom:18px;z-index:99999;padding:9px 18px;border:1px solid #fff7;border-radius:20px;background:#000a;color:#fff;font:600 14px system-ui,sans-serif;touch-action:manipulation';
+  B.onpointerdown=e=>{e.preventDefault();e.stopPropagation();sk=true;res();$('sub').classList.remove('on')};document.body.appendChild(B);
+  const Z=ms=>sk?0:Promise.race([sleep(ms),skipP]);
+  const L=(t,ms)=>sk?0:Promise.race([say(sp('YOU',t),ms),skipP]);
+  const drift=(a,b,ms)=>new Promise(r=>{const t0=performance.now();(function f(){if(sk)return r();const k=Math.min(1,(performance.now()-t0)/ms);P.x=a[0]+(b[0]-a[0])*k;P.z=a[1]+(b[1]-a[1])*k;P.yaw=a[2]+(b[2]-a[2])*k;P.pitch=.0;k<1?requestAnimationFrame(f):r()})()});
+  const shot=async(a,b,ms)=>{if(sk)return;P.x=a[0];P.z=a[1];P.yaw=a[2];P.pitch=.0;F.style.transition='opacity 1s';F.style.opacity=0;await drift(a,b,ms)};
+  const cut=async()=>{if(sk)return;F.style.transition='opacity .6s';F.style.opacity=1;await Z(700)};
+  F.style.transition='none';F.style.opacity=1;CINE.noclip=true;await cineIn();
+  let beepT=setInterval(()=>{try{A.tone(880,880,.16,.05,'sine')}catch(_){}},1300);
+  await Z(1200);
+  const y1=yawFrom(.9,9.5,.9,3.9),y2a=yawFrom(2.8,3.0,-1.4,-8.4),y2b=yawFrom(1.6,.6,-1.4,-8.4),y3a=yawFrom(-4,3.2,0,-2),y3b=yawFrom(-2,2.2,1.5,-3);
+  const s1=shot([.9,9.5,y1],[.9,6.8,y1],9500);await Z(900);await L('This is Atuk\u2019s kopitiam. My family built it before I was born.',3600);await s1;
+  await cut();
+  const s2=shot([2.8,3.0,y2a],[1.6,.6,y2b],8500);await Z(900);await L('Every morning it smells of kopi and toast.',3200);await Z(600);await L('Mama says I should find a real job. But I like it here.',3600);await s2;
+  await cut();
+  const s3=shot([-4,3.2,y3a],[-2,2.2,y3b],5500);await Z(1000);await L('Tomorrow, I will open on time.',3000);await s3;
+  await cut();
+  clearInterval(beepT);
+  if(!sk){startAlarm();await Z(1800);await L('...Okay. Maybe the day after.',2400)}
+  stopAlarm();clearInterval(beepT);B.remove();$('sub').classList.remove('on');
+  F.style.transition='none';F.style.opacity=1;CINE.noclip=false;await cineOut()}
 async function wakeUp(){
   CINE.noclip=true;ZS.EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;
   lids(0,0);cv.style.filter='blur(8px)';await cineIn();
@@ -435,7 +459,7 @@ async function beginDay1(){
   shutter.position.y=1.2;shutBlock(true);showCrowd(false);D.crowd=false;padReset();CHATUSED.clear();DRINKS.forEach(d=>d.lesson=false);seatedN=0;QUEUE.forEach((q,i)=>{q.userData.wait=false;q.visible=false;q.position.set(QPOS[i][0],0,QPOS[i][1]);q.rotation.y=QPOS[i][2];pose(q,0,'stand')});atuk.visible=true;atuk.position.set(1.9,0,5.0);atuk.rotation.y=yawFrom(1.9,5.0,.3,4.6);pose(atuk,0,'stand');drawBoard(1);day1Props(true);
   P.x=13;P.z=17.4;P.yaw=Math.PI/2;P.pitch=0;P.tx=null;
   window.__doorG.rotation.y=0;if(AABB.indexOf(DOORBLK)<0)AABB.push(DOORBLK);
-  ZS.state='d1_intro';await ZS.dayCard(1,'6:30 AM',2800);
+  ZS.state='d1_intro';if(!/[?&]skipwake/.test(location.search))await d1Intro();await ZS.dayCard(1,'6:30 AM',2800);
   if(/[?&]skipwake/.test(location.search)){setClock('6:55 AM');$('fade').style.transition='opacity 1.6s';$('fade').style.opacity=0;P.x=13.1;P.z=18.2;P.yaw=Math.PI}else await wakeUp();
   ZS.state='d1_go';objT('Go to the kopitiam');$('hint').textContent=ZS.PC?'WASD: move · Mouse: look · E: interact · Esc: free the mouse':isLand()?'Left thumb: move · Right thumb: look':'Tap the floor to walk · drag to look';$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),8000);
   setTimeout(()=>{if(ZS.state==='d1_go')say("Atuk's bed is empty. He must be waiting outside already.",3200)},1500)}
@@ -460,5 +484,5 @@ function d1tick(dt){
   if(CHATST.includes(ZS.state)){chatT-=dt;
     if(chatT<0&&!ZS.busy&&!$('sub').classList.contains('on')){let bi=-1,bd2=2.6;CROWD.forEach((c,i)=>{const d=c.visible?Math.hypot(c.position.x-P.x,c.position.z-P.z):9;if(d<bd2){bd2=d;bi=i}});if(bi>=0){const left=CHAT[bi].map((_,k)=>k).filter(k=>!CHATUSED.has(bi+':'+k));if(left.length){const k=left[0];CHATUSED.add(bi+':'+k);chatT=9+Math.random()*7;say('"'+CHAT[bi][k]+'"',2600,CROWD[bi])}else chatT=5}}
     ambT-=dt;if(ambT<0){ambT=1+Math.random()*1.8;const v=P.z<4?1:.25;A.nz(.4,300+Math.random()*300,600+Math.random()*400,.03*v,'bandpass',1.2);if(Math.random()<.4)A.tone(2400,1800,.06,.025*v)}}}
-Object.assign(ZS,{d1Look,d1Open,truckSwap,custArrive,mkSteps,padReset,padAdd,padDone,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
+Object.assign(ZS,{d1Intro,d1Look,d1Open,truckSwap,custArrive,mkSteps,padReset,padAdd,padDone,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
 }

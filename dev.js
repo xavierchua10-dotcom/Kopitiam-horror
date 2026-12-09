@@ -12,6 +12,7 @@ function dayBase(time,clock){setTime(time);ZS.lightsOn=true;applyLights(1);objT(
 const SCENES=[
  ['Day 1',[
   ['d1','Start: wake-up, front door',null],
+  ['s_intro','Intro cutscene (skippable)',()=>{dayBase('day','6:30 AM');ZS.state='d1_go'}],
   ['s_arrive','Arrive: teasing, lift shutter',()=>{dayBase('day','7:00 AM');shutter.position.y=1.2;shutBlock(true);atuk.visible=true;atuk.position.set(1.9,0,5.0);P.x=.9;P.z=6.6;P.yaw=0;ZS.state='d1_go'}],
   ['s_greet','Atuk greets you',()=>{dayBase('day','7:02 AM');atuk.visible=true;P.x=2.8;P.z=3.05;P.yaw=-2;ZS.state='d1_greet'}],
   ['s_report','Report to Atuk',()=>{dayBase('day','11:30 AM');atuk.visible=true;P.x=2.8;P.z=3.05;P.yaw=-2;ZS.state='d1_report'}],
@@ -31,7 +32,7 @@ const SCENES=[
  ['Day 4 (play it)',[['s4_find','Search the burning shop',null],['s4_driver','Driver in the hall (end of search)',null]]],
  ['Day 5 (play it)',[['s5_hospital','Waking up in hospital, parents, the news',null]]],
  ['Later days',[['d2','Day 2 start',null],['d3','Day 3 start',null],['d4','Day 4 start',null],['d5','Day 5 start',null],['hall','Hallway (test)',null]]]];
-const SCRUN={s_look:()=>ZS.d1Look(),s_arrive:async()=>{await ZS.d1Knock();await ZS.d1Open()},s_greet:()=>cineAtuk(),s_report:()=>cineAtuk(),s_bath:()=>cineBath(),s_back:()=>cineAtuk(),s_evening:()=>cineAtuk(),s_fuse:()=>d1FuseAct(),s_lock:()=>cineLock(),s_home:()=>cineHome(),s_midnight:()=>midnight()};
+const SCRUN={s_intro:()=>ZS.d1Intro(),s_look:()=>ZS.d1Look(),s_arrive:async()=>{await ZS.d1Knock();await ZS.d1Open()},s_greet:()=>cineAtuk(),s_report:()=>cineAtuk(),s_bath:()=>cineBath(),s_back:()=>cineAtuk(),s_evening:()=>cineAtuk(),s_fuse:()=>d1FuseAct(),s_lock:()=>cineLock(),s_home:()=>cineHome(),s_midnight:()=>midnight()};
 function scEnd(key){let e=$('scEnd');if(!e){e=document.createElement('div');e.id='scEnd';e.style.cssText='position:fixed;right:14px;bottom:14px;z-index:99999;display:flex;gap:8px';
   const mk=(t,f,hl)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='margin:0;padding:10px 16px;border-radius:22px;font-size:14px;font-weight:600;background:rgba(15,15,20,.9);box-shadow:none;border:1px solid '+(hl?'#f2b84b':'#3a3a42')+';color:'+(hl?'#f2b84b':'#eee');b.addEventListener('click',f);return b};
   e.append(mk('⟲ Replay scene',()=>{location.href=location.pathname+'?scene='+key},1),mk('Scenes ☰',()=>{location.href=location.pathname+'?menu=1'}));document.body.appendChild(e)}e.style.display='flex'}
