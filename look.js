@@ -17,6 +17,16 @@ const {THREE,cv,scene,M,ctex,TABLES,AABB,L1,L2,LZ,applyLights,P,CINE,d1Lorry,G}=
     o.receiveShadow=true;if(sy<2.1&&sx<2.8&&sz<2.8&&sy>.05)o.castShadow=true;m.needsUpdate=true})};
   G.tick.push(dt=>{if(!SH)return;shT-=dt;if(shT<=0){shT=3.5;flag()}
     const cs=ZS.FXM!=='off'&&!(window.__lite&&ZS.FXM==='auto')&&!/^d4_/.test(ZS.state);if(SH.castShadow!==cs)SH.castShadow=cs;const near=cs&&P.x>-10&&P.x<7&&P.z>-5&&P.z<16?1:0;SH.userData.z=(SH.userData.z||0)+(near-(SH.userData.z||0))*Math.min(1,dt*2.5);SH.intensity=SH.userData.z*Math.min(1,ZS.lightF)*({day:16,dusk:28,night:52})[ZS.TIME||'night']});
+  /* ---- sun / moon through the shop door: one directional light that casts real shadows (same light as fx.js MOONL) ---- */
+  try{const SU=ZS.MOONL;if(SU){const c=SU.shadow.camera;SU.shadow.mapSize.set(1024,1024);c.left=-9;c.right=9;c.top=9;c.bottom=-9;c.near=1;c.far=40;SU.shadow.bias=-.0005;SU.shadow.normalBias=.03;SU.target.position.set(0,0,0);
+    const SK={day:[0xffe3b0,4.5,4.2,14,2.6,1.1],dusk:[0xff9a50,7,2.6,14,1.8,.8],night:[0x7f98dc,-3,6,14,1.7,1.1]};let sT=0,sOn=false;
+    const flagS=()=>{scene.traverse(o=>{if(!o.isMesh||o.userData.__su)return;o.userData.__su=1;const m=o.material;if(!m||m.transparent||Array.isArray(m))return;if(o.isSkinnedMesh||o.isInstancedMesh)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;if(b.max.distanceTo(b.min)>40)return;const w=new T.Vector3();o.getWorldPosition(w);if(w.x<-10||w.x>9||w.z<-6||w.z>9)return;o.castShadow=true;o.receiveShadow=true;m.needsUpdate=true})};
+    G.tick.push(dt=>{sT-=dt;if(sT<=0){sT=3.5;flagS()}
+      const t=ZS.TIME||'night',k=SK[t]||SK.night,dk=/^d4_(find|atuk|driver)$/.test(ZS.state)?.3:1;
+      const cs=ZS.FXM!=='off'&&!(window.__lite&&ZS.FXM==='auto')&&!/^d4_/.test(ZS.state);
+      if(SU.castShadow!==cs){SU.castShadow=cs;scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))o.material.needsUpdate=true})}
+      SU.color.setHex(k[0]);SU.position.set(k[1],k[2],k[3]);SU.intensity=(cs?k[4]:k[5])*dk;
+      if(!cs){SU.position.set(0,9,15);SU.target.position.set(0,0,-3)}else SU.target.position.set(0,0,0)})}}catch(e){}
   document.head.insertAdjacentHTML('beforeend','<style>#grade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,4,8,.5) 100%),linear-gradient(180deg,rgba(20,50,80,.10),rgba(70,35,5,.08))}#grain{position:fixed;inset:0;pointer-events:none;opacity:.025;background-size:96px 96px}</style>');
   try{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),d=x.createImageData(96,96);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);
     cv.insertAdjacentHTML('afterend','<div id="grade"></div><div id="grain"></div>');document.getElementById('grain').style.backgroundImage='url('+c.toDataURL()+')'}catch(e){}

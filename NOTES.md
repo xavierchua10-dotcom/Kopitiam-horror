@@ -520,3 +520,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 349 (202612091445): the home altar is a solid block now: a box body (35 cm deep) with the cabinet picture as its front, dark red sides, a roof slab, and a real shelf in front for the offerings. The altar group moved 10 cm out from the wall.
 - Build 350 (202612091510): the home altar niche is a real recess (40 x 43 cm, 30 cm deep): see-through hole in the picture, block built around it, dark wood back, gold figure and two candles standing inside.
 - Build 351: night visibility — screen vignette removed, brighter night ambient, moon + street light, softer floor shine.
+- Build 352: sun / moon through the shop door with real shadows (one shadow light; falls back to soft light when FX off or lite).
