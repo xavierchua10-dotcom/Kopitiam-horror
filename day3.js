@@ -190,7 +190,7 @@ async function start(){
   await say(sp('YOU','...A dream. There was fire. Everyone was...'),2800);
   await say(sp('YOU','Just a dream.'),1500);
   setClock('6:55 AM');drawClock(6,55);await say(sp('YOU','6:55.'),1300);
-  await say('A faint smell of smoke.',2200);
+  await say('A faint smell of smoke.',2200);A.tone(900,900,.1,.05,'sine');await csleep(700);A.tone(900,900,.1,.05,'sine');await say('Somewhere very far away, a soft beep. Then nothing.',2600);
   await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);
   EYE.y=1.6;CINE.noclip=false;await cineOut();
   G.state='d3_go';objT('Go to the kopitiam');G.busy=false}
@@ -387,7 +387,7 @@ async function scMei(){
   tvSet('static');A.static(.2);await say('The TV turns itself on. Static.',2400);
   CROWD.forEach(c=>{if(c.visible)c.rotation.y=yawFrom(c.position.x,c.position.z,4.9,.5)});
   tvSet('news');A.static(.08);await csleep(600);
-  await say('"...a lorry lost control and crashed into a coffee shop on Jalan—"',3400);
+  await say('"...lorry... Jalan Besar... five forty-eight..."',3400);
   tvSet('static');A.static(.5);await csleep(500);
   tvSet('off');A.static(0);A.tone(60,40,.7,.1,'sine');await csleep(900);
   await say('Everyone is staring at the black screen. Nobody blinks.',2800);

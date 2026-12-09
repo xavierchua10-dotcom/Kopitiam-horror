@@ -56,7 +56,7 @@ async function start(){
   await camTo(14.5,17.0,0,-.02,1000);
   handAct('knock',900);await sleep(480);A.click();stopAlarm();await sleep(500);
   setClock('6:55 AM');drawClock(6,55);await say(sp('YOU','6:55.'),1400);
-  await say(sp('YOU','Seven o\'clock, Atuk said. I must hurry.'),2600);
+  await say(sp('YOU','Seven o\'clock, Atuk said. I must hurry.'),2600);A.tone(900,900,.1,.05,'sine');await csleep(700);A.tone(900,900,.1,.05,'sine');await say('Somewhere very far away, a soft beep. Then nothing.',2600);
   await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);
   EYE.y=1.6;CINE.noclip=false;await cineOut();
   G.state='d2_go';objT('Go to the kopitiam');G.busy=false}

@@ -36,7 +36,7 @@ function drinkCup(col,ice){const g=new THREE.Group();const c=new THREE.Mesh(ZS.m
 const DRINKS=[
  {k:'xmak',who:'MAK CIK',col:0xc08a52,st:'teh',ci:1,hx:-.35,ord:'Boy, one teh tarik. Pull it high like Atuk does.',note:'Mak Cik: teh tarik',name:'teh tarik',mk:'Teh tarik. Pull it high until the foam sits right.',sx:-3,sz:-2.6,px:-2.05,pz:-2.3,cz:-1.8,cx:-3,line:'Boy, teh tarik. Pull it high like Atuk does. Have you eaten yet? Today Mak Cik wants to go home early... something does not feel right.'},
  {k:'xseng',who:'AH SENG',col:0x7a5030,toast:true,ci:0,hx:.55,ord:'Kopi susu, one spoon only. And a roti bakar, less butter.',note:'Ah Seng: kopi susu + roti bakar',name:'kopi susu and roti bakar',mk:'Kopi susu. One spoon of condensed milk, stir slowly.',sx:-3,sz:-1.0,px:-2.05,pz:-1.2,cz:-1.8,cx:-3,line:'Boy, kopi susu. One spoon only. You remember or not? Last time you put two, I still never complain.'},
- {k:'xhas',who:'PAK HASSAN',col:0x2a1608,ci:3,hx:-.2,ord:'Kopi-O kosong, please. Black, no sugar.',note:'Pak Hassan: kopi-O kosong',name:'kopi-O kosong',mk:'Kopi-O kosong. Black, no sugar. Easy.',sx:-.7,sz:-.9,px:0.0,pz:-.9,cz:-.1,cx:-.7,line:'Cucu Atuk! Kopi-O kosong. Your Atuk says you can brew it with your eyes closed now. ...That lorry outside again. Brakes sound funny.'},
+ {k:'xhas',who:'PAK HASSAN',col:0x2a1608,ci:3,hx:-.2,ord:'Kopi-O kosong, please. Black, no sugar.',note:'Pak Hassan: kopi-O kosong',name:'kopi-O kosong',mk:'Kopi-O kosong. Black, no sugar. Easy.',sx:-.7,sz:-.9,px:0.0,pz:-.9,cz:-.1,cx:-.7,line:'Cucu Atuk! Kopi-O kosong. Your Atuk says you can brew it with your eyes closed now. ...It is already evening outside.'},
  {k:'xmei',who:'MEI LING',col:0x6a4630,ci:4,hx:.3,ord:'Milo ais, please. Extra Milo on top.',note:'Mei Ling: Milo ais',st:'tab',ice:true,name:'Milo ais',mk:'Milo ais. Scoop, stir, ice, a little extra Milo on top.',sx:-.7,sz:.7,px:0.0,pz:.7,cz:-.1,cx:-.7,line:'You look tired, boy. Not sleeping? Eat first, then work. Your mama will scold me if you faint.'},
  {k:'xraj',who:'RAJ',col:0x2a1a10,ci:2,hx:.15,ord:'Hello, the usual please. Black coffee, less sugar.',note:'Raj: kopi-O kurang manis',name:'kopi-O kurang manis',mk:'Kopi-O kurang manis. Black, a little less sugar.',sx:-3,sz:.4,px:-2.05,pz:.5,cz:1.62,cx:-3,line:'Hello, the usual please. Black coffee, less sugar. By the way, the fan you fixed for me last week is still running well.'}];
 /* ---- order notebook, tap steps, tray, hatch customers ---- */
@@ -316,17 +316,17 @@ async function d1Lorry(){
   /* you turn round, then step back toward the front to peek out */
   await camTo(P.x,P.z,yawFrom(P.x,P.z,1.5,9.5),.0,700);
   await camTo(1.0,3.4,yawFrom(1.0,3.4,-1.5,9.8),.0,1300);
-  await say(sp('AH SENG','Oh no, that lorry was driving so fast.'),2200,C[0]);
-  await say(sp('MEI LING',"What if it crashes into a shop?"),2400,C[4]);
+  await say(sp('AH SENG','That vehicle was moving quickly.'),2200,C[0]);
+  await say(sp('MEI LING',"The road is busy at this hour."),2400,C[4]);
   /* behind you, Pak Hassan gets up and walks out, the way the customers do at closing */
   await camTo(1.0,3.4,yawFrom(1.0,3.4,-.7,-.9),.0,800);
   const out=walkTo(PH,[[-.7,-.5],[-.6,2.6],[-.9,4.9]]);
   await csleep(2600);await camTo(1.0,3.4,yawFrom(1.0,3.4,-.7,3.4),.0,500);
   await out;PH.rotation.y=yawFrom(-.9,4.9,-12,10);
   await camTo(.9,4.2,yawFrom(.9,4.2,-11,9.6),.04,1000);
-  await say(sp('PAK HASSAN',"The brakes sound strange again... it seems he is turning away now."),3400,PH);
+  await say(sp('PAK HASSAN',"Evening comes fast."),3400,PH);
   await run;
-  await say(sp('RAJ','Phew. For one second, I thought it would really crash in.'),3000,C[2]);
+  await say(sp('RAJ','The shop feels warm today.'),3000,C[2]);
   /* he walks back to his seat while you turn back to Atuk */
   await camTo(P.x,P.z,yawFrom(P.x,P.z,-.7,-.9),.0,700);
   await walkTo(PH,[[-.6,2.6],[-.7,-.5],[hm[0],hm[1]]]);PH.position.set(hm[0],0,hm[1]);PH.rotation.y=hm[2];pose(PH,0,'sit');
