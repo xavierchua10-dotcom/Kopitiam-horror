@@ -17,7 +17,8 @@ const SCENES=[
   ['s_report','Report to Atuk',()=>{dayBase('day','11:30 AM');atuk.visible=true;P.x=2.8;P.z=3.05;P.yaw=-2;ZS.state='d1_report'}],
   ['s_bath','Bathroom light',()=>{dayBase('day','11:40 AM');P.x=-1.2;P.z=2.5;P.yaw=Math.PI/2;ZS.state='d1_bath'}],
   ['s_back','Atuk: "Fixed? Good boy" then evening',()=>{dayBase('day','2:00 PM');atuk.visible=true;P.x=2.8;P.z=3.05;P.yaw=-2;ZS.state='d1_back'}],
-  ['s_evening','Evening talk then blackout',()=>{dayBase('dusk','5:40 PM');showCrowd(true);atuk.visible=true;P.x=.6;P.z=2.3;P.yaw=-2.14;ZS.state='d1_rule'}],
+  ['s_look','Look outside, vanish, blackout',()=>{dayBase('dusk','5:44 PM');showCrowd(true);atuk.visible=true;P.x=.9;P.z=3.0;P.yaw=0;ZS.state='d1_look'}],
+  ['s_evening','Evening talk, lorry passes',()=>{dayBase('dusk','5:40 PM');showCrowd(true);atuk.visible=true;P.x=.6;P.z=2.3;P.yaw=-2.14;ZS.state='d1_rule'}],
   ['s_fuse','Fuse box, crowd wakes, the rules',()=>{dayBase('dusk','5:48 PM');showCrowd(true);atuk.visible=true;lightsOffNow();torch.intensity=12;P.x=-3.0;P.z=.6;P.yaw=yawFrom(-3.0,.6,-4.9,.5);ZS.state='d1_fuse'}],
   ['d1_close','Closing chores (play it, kitchen stare)',null],
   ['s_lock','Lock the shutter',()=>{dayBase('dusk','6:30 PM');if(G.closeInit)G.closeInit();P.x=.3;P.z=5.3;P.yaw=yawFrom(.3,5.3,0,3.9);ZS.state='d1_lock'}],
@@ -30,7 +31,7 @@ const SCENES=[
  ['Day 4 (play it)',[['s4_find','Search the burning shop',null],['s4_driver','Driver in the hall (end of search)',null]]],
  ['Day 5 (play it)',[['s5_hospital','Waking up in hospital, parents, the news',null]]],
  ['Later days',[['d2','Day 2 start',null],['d3','Day 3 start',null],['d4','Day 4 start',null],['d5','Day 5 start',null],['hall','Hallway (test)',null]]]];
-const SCRUN={s_arrive:async()=>{await ZS.d1Knock();await ZS.d1Open()},s_greet:()=>cineAtuk(),s_report:()=>cineAtuk(),s_bath:()=>cineBath(),s_back:()=>cineAtuk(),s_evening:()=>cineAtuk(),s_fuse:()=>d1FuseAct(),s_lock:()=>cineLock(),s_home:()=>cineHome(),s_midnight:()=>midnight()};
+const SCRUN={s_look:()=>ZS.d1Look(),s_arrive:async()=>{await ZS.d1Knock();await ZS.d1Open()},s_greet:()=>cineAtuk(),s_report:()=>cineAtuk(),s_bath:()=>cineBath(),s_back:()=>cineAtuk(),s_evening:()=>cineAtuk(),s_fuse:()=>d1FuseAct(),s_lock:()=>cineLock(),s_home:()=>cineHome(),s_midnight:()=>midnight()};
 function scEnd(key){let e=$('scEnd');if(!e){e=document.createElement('div');e.id='scEnd';e.style.cssText='position:fixed;right:14px;bottom:14px;z-index:99999;display:flex;gap:8px';
   const mk=(t,f,hl)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='margin:0;padding:10px 16px;border-radius:22px;font-size:14px;font-weight:600;background:rgba(15,15,20,.9);box-shadow:none;border:1px solid '+(hl?'#f2b84b':'#3a3a42')+';color:'+(hl?'#f2b84b':'#eee');b.addEventListener('click',f);return b};
   e.append(mk('⟲ Replay scene',()=>{location.href=location.pathname+'?scene='+key},1),mk('Scenes ☰',()=>{location.href=location.pathname+'?menu=1'}));document.body.appendChild(e)}e.style.display='flex'}

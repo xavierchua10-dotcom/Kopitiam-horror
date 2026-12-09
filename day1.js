@@ -154,6 +154,7 @@ async function mkDrink(d){
   await camTo(s.px,s.pz,yawFrom(s.px,s.pz,s.tx,s.tz),s.pit,1100);
   KLIQ.material.color.setHex(d.col);KST.material.color.setHex(d.col);KC.position.set(s.x,s.y,s.z);KC.scale.setScalar(1.05);KC.visible=true;KLIQ.scale.y=.01;await csleep(300);
   await scoopStep(s,POW[key],1,.05);await scoopStep(s,POW[key],2,.1);
+  if(d.k==='xmak'&&!d.lesson){d.lesson=1;await say(sp('ATUK','Higher, cucu. Pull it higher. My father taught me this. Now I teach you.'),3600);await say(sp('ATUK','Your mama says I should rest. But who will teach you my kopi?'),3400)}
   await tapGate(key==='tab'?'Add cold water':'Pour hot water');
   KLIQ.material.color.setHex(d.col);
   if(key==='tab'){ZS.handAct('reach',2400);A.nz(2.4,700,400,.07,'bandpass');await tween(k=>{KLIQ.scale.y=.11+.6*k},1500)}
@@ -298,38 +299,20 @@ async function truckSwap(L,len,ry,cx,cz,lights){
     if(lights){let i=0;for(const o of L.children){if(!(o.userData&&o.userData.keep))continue;const front=i<4&&o.position.x<0;o.position.set(front?-len/2-.12:len/2+.06,front?.95:.95,(o.position.z<0?-1:1)*.85);o.scale.setScalar(.5);i++}}
   }catch(e){}}
 async function d1Lorry(){
-  const p0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch},L=lorryMesh(),C=CROWD,PH=C[3],hm=HOME[3];
-  const walkTo=async(q,pts)=>{let cx=q.position.x,cz=q.position.z;for(const [tx,tz] of pts){const dx=tx-cx,dz=tz-cz,D=Math.hypot(dx,dz);if(D<.01)continue;const x0=cx,z0=cz,ry=q.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
-    await tween(k=>{q.position.set(x0+dx*k,0,z0+dz*k);q.rotation.y=ry+dyy*Math.min(1,k*5);pose(q,performance.now()/220,'walk')},D/1.25*1000);cx=tx;cz=tz}pose(q,0,'stand')};
-  /* a horn cuts Atuk off mid-sentence; the lorry thunders past */
+  /* just the horn and the rumble of a lorry passing the shop: the crowd turns to the window (nobody walks out) */
+  const p0={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch},L=lorryMesh(),C=CROWD;
   L.rotation.set(0,0,0);L.position.set(26,0,10.8);L.visible=true;L.userData.tl.forEach(m=>m.material.color.setHex(0x4a0e08));
   A.tone(196,190,.55,.2,'sawtooth');A.tone(247,240,.55,.15,'square');
   setTimeout(()=>{A.tone(196,190,.5,.2,'sawtooth');A.tone(247,240,.5,.15,'square')},750);
   /* the real recorded lorry: starts 3 s in so its loudest moment lands as it passes the shop */
   try{if(ZS.G.SFX&&ZS.G.SFX.has('truck_pass'))ZS.G.SFX.play('truck_pass',{g:.9,off:3,wet:.15});else A.nz(8,120,55,.2,'lowpass',.8)}catch(_){A.nz(8,120,55,.2,'lowpass',.8)}
   A.tone(66,46,7,.05,'sawtooth');
-  const run=(async()=>{await tween(k=>{L.position.x=26-30*k},3800);
-    L.userData.tl.forEach(m=>m.material.color.setHex(0xff2a1a));try{ZS.G.SFX&&ZS.G.SFX.play('screech_drag',{g:.18,lp:2600,rate:1.5})}catch(_){}
-    await tween(k=>{L.position.x=-4-32*k;const t=Math.max(0,(k-.72)/.28);L.rotation.y=t*.9;L.position.z=10.8+t*3},14000);
-    L.visible=false})();
-  C.forEach(c=>{if(c!==PH)c.rotation.y=yawFrom(c.position.x,c.position.z,2,9.5)});PH.rotation.y=yawFrom(PH.position.x,PH.position.z,2,9.5);
-  /* you turn round, then step back toward the front to peek out */
+  const run=(async()=>{await tween(k=>{L.position.x=26-30*k},3800);L.visible=false})();
+  C.forEach(c=>{c.rotation.y=yawFrom(c.position.x,c.position.z,2,9.5)});
   await camTo(P.x,P.z,yawFrom(P.x,P.z,1.5,9.5),.0,700);
-  await camTo(1.0,3.4,yawFrom(1.0,3.4,-1.5,9.8),.0,1300);
   await say(sp('AH SENG','That vehicle was moving quickly.'),2200,C[0]);
   await say(sp('MEI LING',"The road is busy at this hour."),2400,C[4]);
-  /* behind you, Pak Hassan gets up and walks out, the way the customers do at closing */
-  await camTo(1.0,3.4,yawFrom(1.0,3.4,-.7,-.9),.0,800);
-  const out=walkTo(PH,[[-.7,-.5],[-.6,2.6],[-.9,4.9]]);
-  await csleep(2600);await camTo(1.0,3.4,yawFrom(1.0,3.4,-.7,3.4),.0,500);
-  await out;PH.rotation.y=yawFrom(-.9,4.9,-12,10);
-  await camTo(.9,4.2,yawFrom(.9,4.2,-11,9.6),.04,1000);
-  await say(sp('PAK HASSAN',"Evening comes fast."),3400,PH);
   await run;
-  await say(sp('RAJ','The shop feels warm today.'),3000,C[2]);
-  /* he walks back to his seat while you turn back to Atuk */
-  await camTo(P.x,P.z,yawFrom(P.x,P.z,-.7,-.9),.0,700);
-  await walkTo(PH,[[-.6,2.6],[-.7,-.5],[hm[0],hm[1]]]);PH.position.set(hm[0],0,hm[1]);PH.rotation.y=hm[2];pose(PH,0,'sit');
   C.forEach((c,i)=>{c.rotation.y=HOME[i][2]});
   await camTo(p0.x,p0.z,p0.yaw,p0.pitch,900)}
 async function d1Evening(){
@@ -340,19 +323,34 @@ async function d1Evening(){
   await d1Lorry();
   await say(sp('ATUK','...Since morning. It has never gone cold.'),2400);
   await say(sp('YOU','Atuk... what did we do before we opened today?'),2800);
-  await say(sp('ATUK','Hm? ...Cucu. Atuk wants to tell you one thing. Whatever happens later, you must not--'),3600);
+  await say(sp('ATUK','Hm? The usual, cucu. Kopi and toast.'),2400);
+  await say(sp('ATUK','That lorry drove like a madman. Go and look outside.'),3000);
+  ZS.state='d1_look';objT('Look outside');ZS.busy=false}
+/* ---- you step outside: the lorry's red lights fade down the road, silence, then you look back and the shop is empty ---- */
+async function d1Look(){ZS.busy=true;ZS.state='d1_looking';await cineIn();
+  const L=lorryMesh();
+  L.rotation.set(0,0,0);L.position.set(-12,0,10.8);L.visible=true;L.userData.tl.forEach(m=>m.material.color.setHex(0xff2a1a));
+  await camTo(.9,5.2,yawFrom(.9,5.2,-9,10.4),.03,1100);
+  A.tone(66,40,6,.03,'sawtooth');
+  const away=tween(k=>{L.position.x=-12-44*k},7000).then(()=>{L.visible=false});
+  await camTo(.9,5.2,yawFrom(.9,5.2,-30,10.8),.03,6500);
+  await away;
+  await csleep(3500);   /* nothing but silence */
+  await camTo(.9,5.2,yawFrom(.9,5.2,atuk.position.x,atuk.position.z),.0,1100);
+  /* a blink, and everyone is gone */
+  $('fade').style.transition='opacity .25s';$('fade').style.opacity=1;await sleep(320);
+  QUEUE.forEach(q=>{q.visible=false;pose(q,0,'stand')});showCrowd(false);D.crowd=false;
+  $('fade').style.opacity=0;await sleep(900);
+  await say(sp('ATUK','Cucu. Atuk wants to tell you one thing. Whatever happens later, you must not--'),3600);
   A.tone(190,184,1.1,.04,'sawtooth');await sleep(900);A.tone(190,184,1.6,.05,'sawtooth');await sleep(1000);
-  await d1Blackout()}
+  await d1Blackout();await cineOut()}
 async function d1Blackout(){
   lightsOffNow();torch.intensity=12;
   A.rumble();A.tone(46,36,1.8,.32,'sine');try{ZS.G.SFX&&ZS.G.SFX.play&&ZS.G.SFX.play('drone_doom',{g:.5})}catch(_){}
-  CROWD.forEach((c,i)=>{const n=CROWD[(i+1)%CROWD.length];c.rotation.y=Math.atan2(-(n.position.x-c.position.x),-(n.position.z-c.position.z))});
   await sleep(900);
   {const y0=P.yaw,ty=yawFrom(P.x,P.z,-2.4,-.5),dy=((ty-y0+Math.PI*3)%(Math.PI*2))-Math.PI;await tween(k=>{P.yaw=y0+dy*(k*k*(3-2*k))},1100)}
   await say(sp('YOU','Damn... what happened?'),2000);
   await sleep(600);
-  await say('The whole shop is dark. Nobody screams.',2600);
-  await say('They are all staring at each other.',2600);
   await say(sp('YOU','Atuk...?'),1500);
   {const y0=P.yaw,p0=P.pitch,ty=yawFrom(P.x,P.z,-4.9,.5),dy=((ty-y0+Math.PI*3)%(Math.PI*2))-Math.PI;tween(k=>{const e=k*k*(3-2*k);P.yaw=y0+dy*e;P.pitch=p0+(.06-p0)*e},1300)}
   await say(sp('ATUK','A power cut, cucu. Go and check the fuse box. It is in the same place.'),3200);
@@ -381,16 +379,11 @@ async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn(
   if(ZS.G.closeInit){ZS.state='d1_close';ZS.G.closeInit()}else{ZS.state='d1_lock';objT('Lock up');setClock('6:00 PM')}
   ZS.busy=false;atukLeave();await cineOut()}
 async function crowdWake(){
-  /* you turn away from the breaker wall: when you look back the customers are gone, only Atuk is left */
+  /* the regulars already vanished before the blackout: Atuk just says they went home */
   await sleep(700);
-  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,-6.5,4.5),.02,1100);
-  QUEUE.forEach(q=>{q.visible=false;pose(q,0,'stand')});
-  await sleep(1200);
-  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,-2.3,-.3),.02,1100);
-  await sleep(900);
-  await say(sp('YOU','Huh? ...Where is everybody?'),2400);
-  atuk.visible=true;
   await camTo(-4.5,2.5,yawFrom(-4.5,2.5,atuk.position.x,atuk.position.z),.02,900);
+  atuk.visible=true;
+  await say(sp('YOU','Atuk... where did everybody go?'),2400);
   await say(sp('ATUK','They have all gone home, cucu. Everyone has gone home.'),3000);
   await sleep(500)}
 async function d1Knock(){ZS.busy=true;ZS.state='d1_knock';await cineIn();
@@ -451,21 +444,22 @@ async function wakeUp(){
   ZS.EYE.y=1.6;CINE.noclip=false;await cineOut();cv.style.transition='';cv.style.filter=''}
 async function beginDay1(){
   setTime('day');ZS.lightsOn=true;applyLights(1);objT('');bulbSet(1);tapOff();ci=0;KC.visible=false;setClock('6:30 AM');
-  shutter.position.y=1.2;shutBlock(true);showCrowd(false);D.crowd=false;padReset();seatedN=0;QUEUE.forEach((q,i)=>{q.userData.wait=false;q.visible=false;q.position.set(QPOS[i][0],0,QPOS[i][1]);q.rotation.y=QPOS[i][2];pose(q,0,'stand')});atuk.visible=true;atuk.position.set(1.9,0,5.0);atuk.rotation.y=yawFrom(1.9,5.0,.3,4.6);pose(atuk,0,'stand');drawBoard(1);day1Props(true);
+  shutter.position.y=1.2;shutBlock(true);showCrowd(false);D.crowd=false;padReset();CHATUSED.clear();DRINKS.forEach(d=>d.lesson=false);seatedN=0;QUEUE.forEach((q,i)=>{q.userData.wait=false;q.visible=false;q.position.set(QPOS[i][0],0,QPOS[i][1]);q.rotation.y=QPOS[i][2];pose(q,0,'stand')});atuk.visible=true;atuk.position.set(1.9,0,5.0);atuk.rotation.y=yawFrom(1.9,5.0,.3,4.6);pose(atuk,0,'stand');drawBoard(1);day1Props(true);
   P.x=13;P.z=17.4;P.yaw=Math.PI/2;P.pitch=0;P.tx=null;
   window.__doorG.rotation.y=0;if(AABB.indexOf(DOORBLK)<0)AABB.push(DOORBLK);
   ZS.state='d1_intro';await ZS.dayCard(1,'6:30 AM',2800);
   if(/[?&]skipwake/.test(location.search)){setClock('6:55 AM');$('fade').style.transition='opacity 1.6s';$('fade').style.opacity=0;P.x=13.1;P.z=18.2;P.yaw=Math.PI}else await wakeUp();
   ZS.state='d1_go';objT('Go to the kopitiam');$('hint').textContent=ZS.PC?'WASD: move · Mouse: look · E: interact · Esc: free the mouse':isLand()?'Left thumb: move · Right thumb: look':'Tap the floor to walk · drag to look';$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),8000);
   setTimeout(()=>{if(ZS.state==='d1_go')say("Atuk's bed is empty. He must be waiting outside already.",3200)},1500)}
-const CHAT=[
- ["Petrol went up again, you know?","Last night's football, you didn't watch?","My knee hurts when it rains.","These drivers go too fast on this road.","My wife says I drink too much kopi.","Same seat, every morning. Thirty years already."],
- ["The toast here is really the best.","Before, one toast was only fifty sen.","Fish is so expensive these days.","My grandchild never calls me anymore.","Atuk never changes. That is why I come.","Do not stay too late, boy."],
- ["So hot today.","The coffee here is the same as always.","Is the fan always this noisy?","I came all the way from Klang for this kopi.","Work has been so busy lately.","My phone is almost out of battery."],
- ["Young one, so hardworking. Looking after it alone?","The coffee here is the same as before.","The newspaper is all bad news today.","I have sat here for thirty years.","Your Atuk is a good man. Remember that.","Strong kopi, no sugar. Doctor's orders."],
- ["Boss, can you hurry a bit? I need to go to work.","Excuse me, is the sugar finished?","My boss will shout at me if I am late again.","I should have taken the earlier bus.","It is my child's birthday soon.","I will just drink it quickly."]];
+const CHAT=[   /* fixed lines, said in this order: [0] Ah Seng, [1] Mak Cik, [2] Raj, [3] Pak Hassan, [4] Mei Ling */
+ ["The delivery lorry is late again. Every week the same.","Thirty years on this seat. The kopi has never changed."],
+ ["Warm hands make good tea, boy. Remember that.","Your Atuk never changes. That is why I come."],
+ ["I must be at work soon. Please make it quick.","The coffee here is the best. I will be back tomorrow."],
+ ["I read the newspaper to page seven. I have not reached it yet.","Strong kopi, no sugar. Doctor's orders."],
+ ["My daughter's birthday is next week. I must buy a cake.","She wants a chocolate one. She always does."]];
 const CHATUSED=new Set();   /* a line is said once only, never again */
 
+WPS.d1_look={x:.9,z:5.2,r:.6,go:1,fn:(...a)=>ZS.d1Look(...a)};
 const CHATST=['d1_greet','d1_chores','d1_report','d1_bath','d1_back'];
 let chatT=4,ambT=1;
 function revealCrowd(){if(D.crowd)return;D.crowd=true;CROWD.forEach(c=>c.visible=true)}
@@ -476,7 +470,7 @@ function d1tick(dt){
   {const w=WPS[ZS.state];if(w&&w.manual)MAN.pos.set(w.tx,1.1,w.tz);else if(w&&w.fn&&!ZS.busy&&!CINE.on&&Math.hypot(P.x-w.x,P.z-w.z)<w.r)w.fn()}
   wpTick();
   if(CHATST.includes(ZS.state)){chatT-=dt;
-    if(chatT<0&&!ZS.busy&&!$('sub').classList.contains('on')){let bi=-1,bd2=2.6;CROWD.forEach((c,i)=>{const d=c.visible?Math.hypot(c.position.x-P.x,c.position.z-P.z):9;if(d<bd2){bd2=d;bi=i}});if(bi>=0){const left=CHAT[bi].map((_,k)=>k).filter(k=>!CHATUSED.has(bi+':'+k));if(left.length){const k=left[Math.random()*left.length|0];CHATUSED.add(bi+':'+k);chatT=9+Math.random()*7;say('"'+CHAT[bi][k]+'"',2600,CROWD[bi])}else chatT=5}}
+    if(chatT<0&&!ZS.busy&&!$('sub').classList.contains('on')){let bi=-1,bd2=2.6;CROWD.forEach((c,i)=>{const d=c.visible?Math.hypot(c.position.x-P.x,c.position.z-P.z):9;if(d<bd2){bd2=d;bi=i}});if(bi>=0){const left=CHAT[bi].map((_,k)=>k).filter(k=>!CHATUSED.has(bi+':'+k));if(left.length){const k=left[0];CHATUSED.add(bi+':'+k);chatT=9+Math.random()*7;say('"'+CHAT[bi][k]+'"',2600,CROWD[bi])}else chatT=5}}
     ambT-=dt;if(ambT<0){ambT=1+Math.random()*1.8;const v=P.z<4?1:.25;A.nz(.4,300+Math.random()*300,600+Math.random()*400,.03*v,'bandpass',1.2);if(Math.random()<.4)A.tone(2400,1800,.06,.025*v)}}}
-Object.assign(ZS,{d1Open,truckSwap,custArrive,mkSteps,padReset,padAdd,padDone,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
+Object.assign(ZS,{d1Look,d1Open,truckSwap,custArrive,mkSteps,padReset,padAdd,padDone,takeOrder,hatchIn,stOf,stain,cupsD,day1Props,SERVED,DRINKS,mkDrink,svDrink,chStock,chRefill,KC,chWipe,chCups,queueIn,atukLeave,atukAct,d1Lorry,d1FuseAct,d1Knock,drawClock,ALK,startAlarm,stopAlarm,lids,beginDay1,d1tick});
 }
