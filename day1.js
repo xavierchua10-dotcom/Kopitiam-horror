@@ -379,14 +379,10 @@ async function crowdWake(){
   await say(sp('ATUK','They have all gone home, cucu. Everyone has gone home.'),3000);
   await sleep(500)}
 async function d1Knock(){ZS.busy=true;ZS.state='d1_knock';await cineIn();
-  /* Atuk and two regulars (Ah Seng, Mak Cik) wait outside the shutter and tease you; then YOU lift the shutter (d1Open) */
-  const AS=CROWD[0],MC=CROWD[1];
-  [[AS,-1.3,5.4],[MC,-.35,5.9]].forEach(([q,x,z])=>{q.position.set(x,0,z);q.rotation.y=yawFrom(x,z,.9,5.5);q.visible=true;q.userData.wait=true;pose(q,0,'stand')});
+  /* Atuk waits outside the shutter and teases you; then YOU lift the shutter (d1Open) */
   atuk.visible=true;atuk.rotation.y=yawFrom(1.9,5.0,.9,5.5);
   await camTo(.9,5.5,yawFrom(.9,5.5,.3,5.3),.03,1200);
   await say(sp('ATUK','Oh, the owner has arrived. The shutter has been waiting for you.'),3000);
-  await say(sp('MAK CIK','Boy, even the roosters woke up before you.'),2600,MC);
-  await say(sp('AH SENG','Another minute and I would have opened it myself.'),2800,AS);
   await say(sp('YOU','Sorry, Atuk. My alarm clock betrayed me.'),2400);
   await say(sp('ATUK','Every morning, your alarm clock betrays you.'),2600);
   await camTo(.9,5.5,0,.03,800);
