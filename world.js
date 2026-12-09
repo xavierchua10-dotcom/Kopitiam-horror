@@ -247,14 +247,16 @@ async function doorOut(){ZS.busy=true;await ZS.cineIn();const dg=window.__doorG;
   await ZS.camTo(6.1,14.5,0,0,700);ZS.CINE.noclip=false;ZS.busy=false;await ZS.cineOut()}
 /* family altar facing the front door: red cabinet, plaque, candles, burning joss sticks */
 const ALT={fl:[],sm:[],tip:[]};
-{const gp=new THREE.Group();gp.position.set(6.1,0,22.7);scene.add(gp);
+{const gp=new THREE.Group();gp.position.set(6.1,0,22.6);scene.add(gp);
  const bx=(w,h,d,c,x,y,z,e)=>box(w,h,d,M(c,e?{emissive:e}:{}),x,y,z,gp);
  const cy=(r,h,c,x,y,z,e,r2)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r2||r,r,h,10),M(c,e?{emissive:e}:{}));m.position.set(x,y,z);gp.add(m);return m};
  const RED=0x8a1a14,DR=0x5e0f0b,GOLD=0xd2a640;
  /* the altar cabinet is one flat picture (tex/altar_home.webp: carved gold, dragon doors, plaque, couplets) against the wall, with a real shelf slab in front for the offerings */
  {const at=new THREE.TextureLoader().load('tex/altar_home.webp');at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=4;
-  const cab=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.3),new THREE.MeshLambertMaterial({map:at,alphaTest:.5,emissive:0xffffff,emissiveMap:at,emissiveIntensity:.32}));cab.position.set(0,1.15,.2);cab.rotation.y=Math.PI;gp.add(cab);
-  bx(1.1,.05,.34,0x6a1a14,0,.93,.02);bx(1.14,.025,.38,GOLD,0,.9,.0)}
+  /* a solid block: the picture is the front, the sides and top are plain dark red lacquer */
+  const cab=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.3),new THREE.MeshLambertMaterial({map:at,alphaTest:.5,emissive:0xffffff,emissiveMap:at,emissiveIntensity:.32}));cab.position.set(0,1.15,-.004);cab.rotation.y=Math.PI;gp.add(cab);
+  bx(1.1,2.12,.35,0x5a1812,0,1.06,.175);bx(1.2,.07,.35,0x4a1410,0,2.15,.175);
+  bx(1.1,.05,.3,0x6a1a14,0,.93,-.15);bx(1.14,.025,.34,GOLD,0,.9,-.15)}
  cy(.09,.04,GOLD,0,1.19,.0,0x3a2a08);cy(.07,.22,GOLD,0,1.32,.0,0x3a2a08,.1);{const hd=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),M(GOLD,{emissive:0x3a2a08}));hd.position.set(0,1.49,.0);gp.add(hd)}
  const stex=d=>{const cv=document.createElement('canvas');cv.width=cv.height=64;d(cv.getContext('2d'));return new THREE.CanvasTexture(cv)};
  const fxT=stex(c=>{const gr=c.createRadialGradient(32,36,2,32,34,28);gr.addColorStop(0,'rgba(255,240,170,1)');gr.addColorStop(.4,'rgba(255,150,40,.8)');gr.addColorStop(1,'rgba(255,70,10,0)');c.fillStyle=gr;c.fillRect(0,0,64,64)});
