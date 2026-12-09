@@ -40,7 +40,26 @@ function mkArm(){const g=new THREE.Group();hands.add(g);const up=new THREE.Group
   const cup=new THREE.Group();cup.position.set(0,.07,-.74);cup.visible=false;up.add(cup);
   const cb=new THREE.Mesh(new THREE.CylinderGeometry(.06,.045,.1,8),cupH);cb.renderOrder=41;cup.add(cb);const ct=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.012,8),cupT);ct.position.y=.045;ct.renderOrder=42;cup.add(ct);
   return {g,up,hd,cloth,cup}}
-const HR=mkArm(),HL=mkArm();ZS.hMode='idle';let hT=0;ZS.hV=0;let hGoal=0;let hTO=0;
+const HR=mkArm(),HL=mkArm();
+/* the player's real arms: cut out of the main character model (bind pose, palms down), turned to point forward, and used in place of the simple shapes */
+(async()=>{try{
+  const {GLTFLoader,MeshoptDecoder}=await import('./gltf-loader.js');const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+  const gl=await new Promise((ok,no)=>ld.load('models/player.glb',ok,undefined,no));gl.scene.updateMatrixWorld(true);
+  let sm=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh)sm=o});const tx=sm.material.map,G0=sm.geometry,pa=G0.attributes.position,ua=G0.attributes.uv,ix=G0.index.array;
+  const W=new THREE.Vector3(),K=1.25,X0=.26;
+  for(const [A,side] of [[HR,-1],[HL,1]]){   /* the character's right arm is at -x */
+    const pos=[],uv=[],ok=new Map();
+    const get=i=>{if(ok.has(i))return ok.get(i);W.fromBufferAttribute(pa,i).applyMatrix4(sm.matrixWorld);const a=side*W.x-X0;
+      const ay=1.346+.044*Math.abs(W.x),az=-.027-.104*Math.abs(W.x),y=(W.y-ay)*K,t=(W.z-az)*K;   /* a = along the arm, y = up, t = towards the character's front */
+      const r=[-side*t,y,-a*K];ok.set(i,r);return r};
+    for(let t=0;t<ix.length;t+=3){let good=true;for(let k=0;k<3;k++){W.fromBufferAttribute(pa,ix[t+k]).applyMatrix4(sm.matrixWorld);if(side*W.x<X0||W.y<1.1||W.y>1.7){good=false;break}}
+      if(!good)continue;for(let k=0;k<3;k++){const i=ix[t+k],r=get(i);pos.push(r[0],r[1],r[2]);uv.push(ua.getX(i),ua.getY(i))}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+    const m=new THREE.MeshLambertMaterial({map:tx,side:THREE.DoubleSide,depthTest:false,transparent:true});
+    const me=new THREE.Mesh(g,m);me.renderOrder=40;me.frustumCulled=false;me.position.set(0,0,-.02);
+    A.up.children.slice(0,3).forEach(c=>c.visible=false);A.up.add(me);A.real=me}
+}catch(e){console.warn('player arms not loaded',e)}})();
+ZS.hMode='idle';let hT=0;ZS.hV=0;let hGoal=0;let hTO=0;
 const handle=new THREE.Mesh(new THREE.BoxGeometry(.7,.07,.09),NM(0x2c2f33));handle.position.set(0,-1.12,0);shutter.add(handle);
 const _v=new THREE.Vector3(),_u=new THREE.Vector3(0,0,-1),_d=new THREE.Vector3();
 function aim(a,side,tx,ty,tz){a.g.position.set(side*.3,-.55,-.05);_d.set(tx-side*.3,ty+.55,tz+.05);const L=_d.length();_d.normalize();a.g.quaternion.setFromUnitVectors(_u,_d);a.up.scale.set(.85,.85,Math.max(.6,L/.78))}
