@@ -178,7 +178,7 @@ async function scareWall(){
   CROWD.forEach((c,i)=>{if(c.visible)c.rotation.y=HOME[i][2]});
   A.click();await say('"Petrol went up again, you know?"',2300,CROWD[0]);
   await say(sp('YOU','Like nothing happened.'),2000)}
-const D2=G.DRINKS,ORD=[D2[1],D2[0],D2[4],D2[2],D2[3]],SC=[scareRadio,scareCup,scareShadow,scareWall,null];
+const D2=G.DRINKS,ORD=[D2[1],D2[0],D2[4],D2[2],D2[3]],SC=[scareRadio,scareCup,null,scareWall,null];
 const clk2=m=>{const h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+':'+String(mm).padStart(2,'0')+(h>=12?' PM':' AM')};
 ORD.forEach((d,k)=>{const nm=d.who.replace(/^(\w)(\w*)/,(m,a,b)=>a+b.toLowerCase()).replace(/ (\w)(\w*)/,(m,a,b)=>' '+a+b.toLowerCase());const t=495+k*75;
   {const c={x:d.hx,z:-5.0,tx:d.hx,tz:-3.3,my:2.1,ring:1,obj:"Serve the customer",auto:true,clk:clk2(t),run:async()=>{await G.takeOrder(d);if(k===0)await say(sp('YOU','He said that yesterday. Every word.'),2400)}};c.arrive=()=>G.custArrive(d,c);CH.push(c)}
