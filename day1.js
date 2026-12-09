@@ -381,7 +381,7 @@ async function crowdWake(){
 async function d1Knock(){ZS.busy=true;ZS.state='d1_knock';await cineIn();
   /* Atuk waits outside the shutter and teases you; then YOU lift the shutter (d1Open) */
   atuk.visible=true;atuk.rotation.y=yawFrom(1.9,5.0,.9,5.5);
-  await camTo(.9,5.5,yawFrom(.9,5.5,.3,5.3),.03,1200);
+  await camTo(.9,5.5,yawFrom(.9,5.5,1.9,5.0),-.12,1200);
   await say(sp('ATUK','Oh, the owner has arrived. The shutter has been waiting for you.'),3000);
   await say(sp('YOU','Sorry, Atuk. My alarm clock betrayed me.'),2400);
   await say(sp('ATUK','Every morning, your alarm clock betrays you.'),2600);
