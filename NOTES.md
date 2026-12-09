@@ -541,3 +541,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 ## Build 364
 - Evening reworked per Xavier: only the player goes outside (lorry leaves) -> turn back (cutscene): regulars still there, chat -> power cut, they are shocked -> Atuk: turn the power back on. Everyone vanishes while the lights are out; at the fuse box the shop is empty ("Everyone has gone home").
 - Dropped the cut-off "you must not--" line and the black figure for now; Day 5 payoff still open.
+- Build 365: after the fuse box, ONE camera move straight to the empty seats (no bathroom look, no swing back to Atuk).

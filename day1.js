@@ -357,10 +357,9 @@ async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn(
   try{led.material=led.material.clone();led.material.color.setHex(0x3cff5a)}catch(_){}await csleep(350);
   QUEUE.forEach(q=>{q.visible=false;pose(q,0,'stand')});showCrowd(false);D.crowd=false;
   torch.intensity=0;await lightsOnNow();setClock('5:55 PM');
-  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,-2.3,-.3),.02,1200);
-  await say('The lights are back.',1600);
+  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,0,-.6),.0,1500);   /* one move: straight to the seats, all empty */
+  await sleep(1800);
   await crowdWake();
-  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,atuk.position.x,atuk.position.z),.02,900);
   await say(sp('ATUK','Okay. The shop is closed now. Tonight, if anybody knocks on our door...'),3200);
   await say(sp('ATUK',"Do not open it. It does not matter who it is, or what they say."),3200);
   await say(sp('ATUK','Only three knocks. That one is us. Understood?'),3400);
@@ -375,8 +374,6 @@ async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn(
   ZS.busy=false;atukLeave();await cineOut()}
 async function crowdWake(){
   /* the regulars vanished while the lights were out: Atuk just says they went home */
-  await sleep(700);
-  await camTo(-4.5,2.5,yawFrom(-4.5,2.5,atuk.position.x,atuk.position.z),.02,900);
   atuk.visible=true;
   await say(sp('YOU','Atuk... where did everybody go?'),2400);
   await say(sp('ATUK','They have all gone home, cucu. Everyone has gone home.'),3000);
