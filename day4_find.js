@@ -49,7 +49,7 @@ async function startFind(){G.busy=true;await cineIn();
   G.haze.style.background='radial-gradient(ellipse at 50% 58%,rgba(255,120,50,.08) 0%,rgba(46,22,14,.74) 100%)';
   applyLights(.1);scene.fog.density=S.fogD0*1.1;scene.fog.color.set(0x140b08);   /* dark brown air, orange only near the flames */
   drvOn=false;drvAt=0;drvWait=0;drvRev=false;G.FIG.visible=false;
-  FIND.forEach(k=>{const c=CROWD[k.c];c.visible=true;c.position.set(k.pos[0],0,k.pos[1]);c.rotation.y=k.pos[2];pose(c,0,k.pos[3]);fadeP(c,.7)});
+  CROWD.forEach(c=>c.visible=false);   /* you cannot reach them tonight: only their voices (the five are found on Day 5) */
   mkSoot();
   try{(G.DOORS||[]).forEach(d=>{d.g.rotation.y=d.open});G.laneDoor&&G.laneDoor(true)}catch(_){}
   tapOn();
@@ -59,7 +59,18 @@ async function startFind(){G.busy=true;await cineIn();
   await camTo(.6,2.9,yawFrom(.6,2.9,-2,-.5),-.05,1200);
   await say('Smoke. Small fires. Nobody is sitting where they were.',3000);
   await say(sp('YOU','Where are you...? Where did you go?'),2400);
-  ci2=0;objT(FIND[0].obj);await csleep(300);G.busy=false;await cineOut()}
+  /* voices from every corner: you run to each one and find only smoke */
+  A.tone(380,300,.9,.09,'triangle');await csleep(500);A.tone(260,220,.7,.09,'sawtooth');await csleep(500);A.nz(.6,5000,3000,.08,'highpass');
+  await say('A voice, far off. Then another. From every corner of the shop.',3200);
+  await camTo(-.6,2.5,yawFrom(-.6,2.5,-4,-3),-.05,1100);
+  await say(sp('YOU','I am coming! Where are you?'),2200);
+  await camTo(-3.2,-3.4,yawFrom(-3.2,-3.4,-4.2,-6),-.05,1500);
+  await say('Only smoke. The voices are gone.',2600);
+  await say(sp('YOU','I cannot reach them. I cannot reach any of them.'),3000);
+  setClock('3:52 AM');
+  clearInterval(cueI);
+  G.state='d4_driver';objT('Someone is crying behind you');driverSpawn();
+  await csleep(300);G.busy=false;await cineOut()}
 let ci2=0,cueI=0;
 const cue=()=>{const k=FIND[Math.min(ci2,FIND.length-1)],c=CROWD[k.c];if(G.state!=='d4_find'||!c.visible)return;const d=Math.hypot(P.x-c.position.x,P.z-c.position.z),v=Math.max(0,1-d/16);if(v<.03)return;const q=.2*v+.03;
   if(k.cue==='tick'){A.tone(2200,1800,.03,q,'square');setTimeout(()=>A.tone(2200,1800,.03,q,'square'),500)}

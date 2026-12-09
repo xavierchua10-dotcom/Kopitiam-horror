@@ -190,7 +190,14 @@ async function atukTable(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await say(sp('ATUK','"Makan dulu, cucu."'),2600);
   await say(sp('YOU','He always said that first. Before anything else.'),3200);
   await say('His newspaper, folded at the same page. His glasses on top. You pick them up.',3600);
-  await say(sp('NURSE','...squeeze my hand.'),3200);
+  await say(sp('ATUK','Go now, cucu. Wake up.'),3000);
+  await say(sp('NURSE','...squeeze my hand.'),3000);
+  /* the last thing you do in the dream: squeeze the hand (tap the button; it also goes on by itself after 25 s) */
+  await new Promise(res=>{const b=document.createElement('button');b.textContent='Squeeze her hand';
+    b.style.cssText='position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:70;padding:16px 30px;font:600 18px Georgia,serif;color:#f6efe0;background:rgba(40,12,10,.82);border:1px solid rgba(240,220,190,.55);border-radius:30px;letter-spacing:.5px;box-shadow:0 0 28px rgba(255,230,190,.35)';
+    let done=0;const go=()=>{if(done)return;done=1;b.remove();A.tone(180,170,.5,.16,'sine');setTimeout(()=>A.tone(180,170,.5,.16,'sine'),420);res()};
+    b.addEventListener('click',go);b.addEventListener('touchend',e=>{e.preventDefault();go()});document.body.appendChild(b);setTimeout(go,25000)});
+  await csleep(900);
   /* the shop is empty. a bright light fills the open shutter; you walk into it and wake up */
   await csleep(1800);
   await say('The shop is empty now. Quiet. Warm.',3000);
