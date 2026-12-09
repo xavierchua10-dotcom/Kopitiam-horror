@@ -89,7 +89,7 @@ async function cineLock(){if(ZS.busy||ZS.CINE.on||ZS.D.walking)return;ZS.busy=tr
   await ZS.camTo(.3,5.2,ZS.yawFrom(.3,5.2,6.1,14),0,1200);
   ZS.state='d1_home';window.__doorG.rotation.y=0;ZS.setClock('6:45 PM');objT('Go home');ZS.busy=false;await ZS.cineOut()}
 async function shutterAct(){A.click();
-  if(ZS.state==='d1_open'){ZS.busy=true;A.shutter();ZS.shutBlock(false);atuk.visible=true;await ZS.tween(k=>{shutter.position.y=1.2+2.4*k},1700);ZS.state='d1_greet';ZS.setClock('7:02 AM');objT('Talk to Atuk');ZS.busy=false;ZS.queueIn();say('Warm air. Toast. The queue shuffles in behind you.',2800);return}
+  if(ZS.state==='d1_open'){return ZS.d1Open()}
   if(ZS.state==='d3_open'||ZS.state==='d4_popen'){const p4=ZS.state==='d4_popen';ZS.busy=true;A.shutter();ZS.shutBlock(false);await ZS.tween(k=>{shutter.position.y=1.2+2.4*k},1700);ZS.state=p4?'d4_pin':'d3_in';ZS.setClock('7:00 AM');objT('Go inside');ZS.busy=false;say(p4?'Cold air. It smells of rain and petrol.':'Warm air. And a thin smell of smoke.',2600);return}
   if(ZS.state==='d2_open'){ZS.busy=true;A.shutter();ZS.shutBlock(false);await ZS.tween(k=>{shutter.position.y=1.2+2.4*k},1700);ZS.state='d2_in';ZS.setClock('7:00 AM');objT('Go inside');ZS.busy=false;say('Warm air. Empty tables. Just you.',2600);return}
   if(ZS.state==='d1_lock'){if(P.z<4.3){say('Lock up from the outside.',2200);return}ZS.busy=true;A.shutter();await ZS.tween(k=>{shutter.position.y=3.6-2.4*k},1700);ZS.shutBlock(true);A.jiggle();await sleep(1200);A.click();await say('You pull the padlock through. Click.',2400);ZS.state='d1_home';window.__doorG.rotation.y=0;ZS.setClock('6:45 PM');objT('Go home');ZS.busy=false;return}
