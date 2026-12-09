@@ -41,40 +41,52 @@ function mkArm(){const g=new THREE.Group();hands.add(g);const up=new THREE.Group
   const cb=new THREE.Mesh(new THREE.CylinderGeometry(.06,.045,.1,8),cupH);cb.renderOrder=41;cup.add(cb);const ct=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.012,8),cupT);ct.position.y=.045;ct.renderOrder=42;cup.add(ct);
   return {g,up,hd,cloth,cup}}
 const HR=mkArm(),HL=mkArm();
-/* the player's real arms: cut out of the main character model (bind pose, palms down), turned to point forward, and used in place of the simple shapes */
+/* the player's real arms: cut out of the main character model (T-pose, palms down), skinned, turned to point forward. The fingers curl for grips. */
+const _Z=new THREE.Vector3(0,0,1),_X=new THREE.Vector3(1,0,0),_Y=new THREE.Vector3(0,1,0),_q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_Rq=new THREE.Quaternion(),_Rq2=new THREE.Quaternion();
+function applyPose(A){if(!A.real)return;A.roll.rotation.z=A.r;const g=A.gr,sd=A.side;
+  /* curl: fingers (index bones carry all four fingers in this rig) turn towards the palm, the thumb turns down and in */
+  _Rq.set(0,0,0,1);let Pq=_q1.copy(A.hq);
+  for(const [b,k] of A.fb){_Rq.setFromAxisAngle(_Z,-sd*k*g);_q2.copy(Pq).invert();b.quaternion.copy(_q2.multiply(_Rq).multiply(Pq).multiply(b.userData.q0));Pq=Pq.clone().multiply(b.quaternion)}
+  Pq=_q1.copy(A.hq);
+  for(const [b,k] of A.tb){_Rq.setFromAxisAngle(_X,k*g);_Rq2.setFromAxisAngle(_Y,sd*.45*k*g);_Rq.premultiply(_Rq2);_q2.copy(Pq).invert();b.quaternion.copy(_q2.multiply(_Rq).multiply(Pq).multiply(b.userData.q0));Pq=Pq.clone().multiply(b.quaternion)}}
 (async()=>{try{
   const {GLTFLoader,MeshoptDecoder}=await import('./gltf-loader.js');const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
-  const gl=await new Promise((ok,no)=>ld.load('models/player.glb',ok,undefined,no));gl.scene.updateMatrixWorld(true);
-  let sm=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh)sm=o});const tx=sm.material.map,G0=sm.geometry,pa=G0.attributes.position,ua=G0.attributes.uv,ix=G0.index.array;
-  const W=new THREE.Vector3(),K=1.25,X0=.26;
+  const buf=await (await fetch('models/player.glb')).arrayBuffer(),X0=.26,K=1.25;let map=null;
   for(const [A,side] of [[HR,-1],[HL,1]]){   /* the character's right arm is at -x */
-    const pos=[],uv=[],ok=new Map();
-    const get=i=>{if(ok.has(i))return ok.get(i);W.fromBufferAttribute(pa,i).applyMatrix4(sm.matrixWorld);const a=side*W.x-X0;
-      const ay=1.346+.044*Math.abs(W.x),az=-.027-.104*Math.abs(W.x),y=(W.y-ay)*K,t=(W.z-az)*K;   /* a = along the arm, y = up, t = towards the character's front */
-      const r=[-side*t,y,-a*K];ok.set(i,r);return r};
+    const gl=await new Promise((ok,no)=>ld.parse(buf.slice(0),'',ok,no));gl.scene.updateMatrixWorld(true);
+    let sm=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh)sm=o});if(!map)map=sm.material.map;
+    const pa=sm.geometry.attributes.position,ix=sm.geometry.index.array,W=new THREE.Vector3(),keep=[];
     for(let t=0;t<ix.length;t+=3){let good=true;for(let k=0;k<3;k++){W.fromBufferAttribute(pa,ix[t+k]).applyMatrix4(sm.matrixWorld);if(side*W.x<X0||W.y<1.1||W.y>1.7){good=false;break}}
-      if(!good)continue;for(let k=0;k<3;k++){const i=ix[t+k],r=get(i);pos.push(r[0],r[1],r[2]);uv.push(ua.getX(i),ua.getY(i))}}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
-    const m=new THREE.MeshLambertMaterial({map:tx,side:THREE.DoubleSide,depthTest:false,transparent:true});
-    const me=new THREE.Mesh(g,m);me.renderOrder=40;me.frustumCulled=false;me.position.set(0,0,-.02);
-    A.up.children.slice(0,3).forEach(c=>c.visible=false);A.up.add(me);A.real=me}
+      if(good)keep.push(ix[t],ix[t+1],ix[t+2])}
+    const g=sm.geometry.clone();g.setIndex(keep);sm.geometry=g;sm.frustumCulled=false;sm.renderOrder=40;
+    sm.material=new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,depthTest:false,transparent:true});
+    const bn=n=>gl.scene.getObjectByName('mixamorig'+(side<0?'Right':'Left')+n),pre=n=>{const b=bn(n);b.userData.q0=b.quaternion.clone();return b};
+    const hand=bn('Hand');A.hq=hand.getWorldQuaternion(new THREE.Quaternion());
+    A.fb=[[pre('HandIndex1'),.9],[pre('HandIndex2'),1.15],[pre('HandIndex3'),.8]];A.tb=[[pre('HandThumb1'),.35],[pre('HandThumb2'),.5],[pre('HandThumb3'),.4]];
+    /* model space -> hand space: shoulder point on the arm axis at the origin, arm pointing forward (-z), up stays up, thumb on the inside */
+    const S=new THREE.Vector3(side*X0,1.346+.044*X0,-.027-.104*X0),Rc=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(side,.044,-.104).normalize(),new THREE.Vector3(side,0,0));
+    const Mx=side<0?new THREE.Matrix4().set(0,0,-1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1):new THREE.Matrix4().set(0,0,1,0, 0,1,0,0, -1,0,0,0, 0,0,0,1);
+    const Mt=new THREE.Matrix4().makeTranslation(-S.x,-S.y,-S.z),Mr=new THREE.Matrix4().makeRotationFromQuaternion(Rc),Ms=new THREE.Matrix4().makeScale(K,K,K);
+    gl.scene.matrixAutoUpdate=false;gl.scene.matrix.copy(Mx).multiply(Ms).multiply(Mr).multiply(Mt);gl.scene.matrixWorldNeedsUpdate=true;
+    const roll=new THREE.Group();roll.position.z=-.02;roll.add(gl.scene);A.up.add(roll);A.roll=roll;
+    A.up.children.slice(0,3).forEach(c=>c.visible=false);A.side=side;A.gr=.15;A.r=0;A.tg=.15;A.tr=0;A.real=true;applyPose(A)}
 }catch(e){console.warn('player arms not loaded',e)}})();
 ZS.hMode='idle';let hT=0;ZS.hV=0;let hGoal=0;let hTO=0;
 const handle=new THREE.Mesh(new THREE.BoxGeometry(.7,.07,.09),NM(0x2c2f33));handle.position.set(0,-1.12,0);shutter.add(handle);
 const _v=new THREE.Vector3(),_u=new THREE.Vector3(0,0,-1),_d=new THREE.Vector3();
 function aim(a,side,tx,ty,tz){a.g.position.set(side*.3,-.55,-.05);_d.set(tx-side*.3,ty+.55,tz+.05);const L=_d.length();_d.normalize();a.g.quaternion.setFromUnitVectors(_u,_d);a.up.scale.set(.85,.85,Math.max(.6,L/.78))}
-function setHands(mode,t,ht){HR.cloth.visible=HL.cloth.visible=HR.cup.visible=HL.cup.visible=false;HR.hd.scale.set(1,.7,1.35);
+function setHands(mode,t,ht){HR.tg=HL.tg=.06;HR.tr=HL.tr=0;HR.cloth.visible=HL.cloth.visible=HR.cup.visible=HL.cup.visible=false;HR.hd.scale.set(1,.7,1.35);
   aim(HL,-1,-.3,-.45,-.5);aim(HR,1,.3,-.45,-.5);
   if(mode==='wipe'){aim(HR,1,Math.sin(t)*.22,.0,-.6);HR.cloth.visible=true}
   else if(mode==='reach'){const k=Math.sin(Math.min(1,ht/.8)*Math.PI);aim(HR,1,.14,-.32+k*.06,-.5-k*.18)}
-  else if(mode==='kopi'){aim(HR,1,.14,-.3,-.52);HR.cup.visible=true;aim(HL,-1,-.12,-.36,-.5)}
-  else if(mode==='serve'){aim(HR,1,.2,-.26,-.64);HR.cup.visible=true}
-  else if(mode==='knock'){aim(HR,1,.1,-.12,-.55-.08*Math.max(0,Math.sin(t*1.9)));HR.hd.scale.set(1.15,1,1.15)}
-  else if(mode==='lift'){handle.getWorldPosition(_v);camera.worldToLocal(_v);aim(HR,1,_v.x+.13,_v.y,_v.z);aim(HL,-1,_v.x-.13,_v.y,_v.z)}}
+  else if(mode==='kopi'){aim(HR,1,.14,-.3,-.52);HR.cup.visible=true;aim(HL,-1,-.12,-.36,-.5);HR.tg=.55;HR.tr=-1.45}
+  else if(mode==='serve'){aim(HR,1,.2,-.26,-.64);HR.cup.visible=true;HR.tg=.55;HR.tr=-1.45}
+  else if(mode==='knock'){aim(HR,1,.1,-.12,-.55-.08*Math.max(0,Math.sin(t*1.9)));HR.hd.scale.set(1.15,1,1.15);HR.tg=1;HR.tr=-.6}
+  else if(mode==='lift'){handle.getWorldPosition(_v);camera.worldToLocal(_v);aim(HR,1,_v.x+.13,_v.y-.05,_v.z);aim(HL,-1,_v.x-.13,_v.y-.05,_v.z);HR.tg=HL.tg=1;HR.tr=-Math.PI;HL.tr=Math.PI}}
 function handAct(mode,ms){ZS.hMode=mode;hT=0;hGoal=1;clearTimeout(hTO);hTO=setTimeout(()=>{hGoal=0},ms)}
 function handTick(dt){ZS.hV+=(hGoal-ZS.hV)*Math.min(1,dt*9);if(hGoal===0&&ZS.hV<.03)ZS.hV=0;hands.visible=ZS.hV>.03;if(!hands.visible)return;hT+=dt;hands.position.y=-(1-ZS.hV)*.7;
   if(ZS.hMode==='lift'){handle.getWorldPosition(_v);const hz=Math.max(.8,Math.abs(3.96-P.z)),want=hGoal?Math.max(-.7,Math.min(.6,Math.atan2(_v.y-1.6,hz)+.12)):0;P.pitch+=(want-P.pitch)*Math.min(1,dt*4)}
-  camera.rotation.x=P.pitch;camera.updateMatrixWorld(true);setHands(ZS.hMode,hT*7,hT)}
+  camera.rotation.x=P.pitch;camera.updateMatrixWorld(true);setHands(ZS.hMode,hT*7,hT);for(const A of[HR,HL]){const k=Math.min(1,dt*10);A.gr+=(A.tg-A.gr)*k;A.r+=(A.tr-A.r)*k;applyPose(A);A.cup.position.set(A.real&&A.tr<-1?-.075:0,A.real&&A.tr<-1?-.01:.07,A.real&&A.tr<-1?-.66:-.74)}}
 const HMODE={wipe:['wipe',1500],cups:['reach',1200],kopi:['kopi',1700],serve:['serve',1700],sugar:['reach',1200],bath:['reach',1200],note:['reach',1200],housedoor:['reach',1200],radio:['reach',1100],fuse:['reach',1100],hatch:['reach',1100],shutter:['lift',1900]};
 function go(o){const dx=o.pos.x-P.x,dz=o.pos.z-P.z;if(Math.hypot(dx,dz)>.3)P.fy=Math.atan2(-dx,-dz);const h=HMODE[o.id];if(h&&!(o.id==='shutter'&&ZS.state==='d1_lock'&&P.z<4.3)&&!(o.id==='housedoor'&&ZS.state==='d1_home'))handAct(h[0],h[1]);o.act()}
 /* markers */
