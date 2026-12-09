@@ -537,3 +537,7 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Regulars now say fixed lines in order (no random): Ah Seng lorry late, Mak Cik warm hands, Raj work, Pak Hassan newspaper page seven, Mei Ling daughter's birthday. Day 3 reuses these as reasons to go home.
 - Atuk teaches the teh tarik pull during Mak Cik's order (subtitles only).
 - Still to do: intro cutscene (needs Xavier's lines and pictures).
+
+## Build 364
+- Evening reworked per Xavier: only the player goes outside (lorry leaves) -> turn back (cutscene): regulars still there, chat -> power cut, they are shocked -> Atuk: turn the power back on. Everyone vanishes while the lights are out; at the fuse box the shop is empty ("Everyone has gone home").
+- Dropped the cut-off "you must not--" line and the black figure for now; Day 5 payoff still open.

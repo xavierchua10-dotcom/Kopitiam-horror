@@ -336,31 +336,26 @@ async function d1Look(){ZS.busy=true;ZS.state='d1_looking';await cineIn();
   await camTo(.9,5.2,yawFrom(.9,5.2,-30,10.8),.03,6500);
   await away;
   await csleep(3500);   /* nothing but silence */
-  await camTo(.9,5.2,yawFrom(.9,5.2,atuk.position.x,atuk.position.z),.0,1100);
-  /* a blink, and everyone is gone */
-  $('fade').style.transition='opacity .25s';$('fade').style.opacity=1;await sleep(320);
-  QUEUE.forEach(q=>{q.visible=false;pose(q,0,'stand')});showCrowd(false);D.crowd=false;
-  $('fade').style.opacity=0;await sleep(900);
-  await say(sp('ATUK','Cucu. Atuk wants to tell you one thing. Whatever happens later, you must not--'),3600);
-  A.tone(190,184,1.1,.04,'sawtooth');await sleep(900);A.tone(190,184,1.6,.05,'sawtooth');await sleep(1000);
-  await d1Blackout();await cineOut()}
-async function d1Blackout(){
+  /* you turn back to the shop (cutscene): the regulars are still there, talking */
+  await camTo(.9,5.2,yawFrom(.9,5.2,-.6,-1),.0,1400);
+  await say(sp('AH SENG','Still no delivery. My boss will complain again.'),2600,CROWD[0]);
+  await say(sp('MAK CIK','Then drink first, complain later.'),2400,CROWD[1]);
+  /* power cut */
   lightsOffNow();torch.intensity=12;
   A.rumble();A.tone(46,36,1.8,.32,'sine');try{ZS.G.SFX&&ZS.G.SFX.play&&ZS.G.SFX.play('drone_doom',{g:.5})}catch(_){}
-  await sleep(900);
-  {const y0=P.yaw,ty=yawFrom(P.x,P.z,-2.4,-.5),dy=((ty-y0+Math.PI*3)%(Math.PI*2))-Math.PI;await tween(k=>{P.yaw=y0+dy*(k*k*(3-2*k))},1100)}
-  await say(sp('YOU','Damn... what happened?'),2000);
-  await sleep(600);
-  await say(sp('YOU','Atuk...?'),1500);
-  {const y0=P.yaw,p0=P.pitch,ty=yawFrom(P.x,P.z,-4.9,.5),dy=((ty-y0+Math.PI*3)%(Math.PI*2))-Math.PI;tween(k=>{const e=k*k*(3-2*k);P.yaw=y0+dy*e;P.pitch=p0+(.06-p0)*e},1300)}
-  await say(sp('ATUK','A power cut, cucu. Go and check the fuse box. It is in the same place.'),3200);
-  ZS.state='d1_fuse';setClock('5:48 PM');objT('Check the fuse box');ZS.busy=false}
+  await sleep(1400);
+  await say(sp('RAJ','Hello? What happened to the lights?'),2200,CROWD[2]);
+  await say(sp('MEI LING','A power cut...?'),1800,CROWD[4]);
+  await camTo(.9,5.2,yawFrom(.9,5.2,atuk.position.x,atuk.position.z),.0,1200);
+  await say(sp('ATUK','Quiet, quiet. Cucu, turn the power back on. The fuse box is in the same place.'),3400);
+  ZS.state='d1_fuse';setClock('5:48 PM');objT('Check the fuse box');await cineOut();ZS.busy=false}
 async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn();
   torch.intensity=9;
   await camTo(P.x,P.z,yawFrom(P.x,P.z,-4.9,.5),.04,700);
   await camTo(-4.15,.5,yawFrom(-4.15,.5,-4.9,.5),-.1,1500);A.click();
   await say('The breaker is warm to the touch.',2000);ZS.handAct('reach',900);await csleep(500);A.click();
   try{led.material=led.material.clone();led.material.color.setHex(0x3cff5a)}catch(_){}await csleep(350);
+  QUEUE.forEach(q=>{q.visible=false;pose(q,0,'stand')});showCrowd(false);D.crowd=false;
   torch.intensity=0;await lightsOnNow();setClock('5:55 PM');
   await camTo(-4.5,2.5,yawFrom(-4.5,2.5,-2.3,-.3),.02,1200);
   await say('The lights are back.',1600);
@@ -379,7 +374,7 @@ async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn(
   if(ZS.G.closeInit){ZS.state='d1_close';ZS.G.closeInit()}else{ZS.state='d1_lock';objT('Lock up');setClock('6:00 PM')}
   ZS.busy=false;atukLeave();await cineOut()}
 async function crowdWake(){
-  /* the regulars already vanished before the blackout: Atuk just says they went home */
+  /* the regulars vanished while the lights were out: Atuk just says they went home */
   await sleep(700);
   await camTo(-4.5,2.5,yawFrom(-4.5,2.5,atuk.position.x,atuk.position.z),.02,900);
   atuk.visible=true;
