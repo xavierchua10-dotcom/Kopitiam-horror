@@ -189,7 +189,7 @@ async function start(){
   handAct('knock',900);await sleep(480);A.click();stopAlarm();await sleep(500);
   await say(sp('YOU','...A dream. There was fire. Everyone was...'),2800);
   await say(sp('YOU','Just a dream.'),1500);
-  setClock('6:55 AM');drawClock(7,55);await say(sp('YOU','7:55.'),1300);
+  setClock('6:55 AM');drawClock(6,55);await say(sp('YOU','6:55.'),1300);
   await say('A faint smell of smoke.',2200);
   await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);
   EYE.y=1.6;CINE.noclip=false;await cineOut();

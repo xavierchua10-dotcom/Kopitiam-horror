@@ -148,19 +148,16 @@ async function midnightDoor(){
   await ZS.camTo(13.1,18.4,ZS.yawFrom(13.1,18.4,13.1,19.6),.02,800);
   atuk.visible=true;atuk.position.set(13.1,0,19.7);atuk.rotation.y=0;pose(atuk,0,'stand');A.door();await ZS.tween(k=>{const e=k*k*(3-2*k);D_ME.rotation.y=1.45*e;HALLGLOW.intensity=1.3*Math.min(1,e*1.6)},800);HALLGLOW.intensity=1.3;await ZS.csleep(500);
   await say(ZS.sp('YOU>ATUK','Atuk...? What time is it?'),2200);
-  await say(ZS.sp('ATUK','Listen. From tomorrow, the shop opens at eight in the evening and closes at two in the morning.'),3600);
-  await say(ZS.sp('YOU>ATUK','Eight in the evening? But we always open seven to five...'),2600);
-  await say(ZS.sp('ATUK','The day customers have all finished, cucu.'),2600);
-  await say(ZS.sp('ATUK','The ones who come now only come at night. Someone must open the shop for them.'),3800);
-  await say(ZS.sp('YOU>ATUK','Who...?'),1600);
-  await say(ZS.sp('ATUK','Just open the shutter, the same as always. Tomorrow, at eight in the evening. Do not be late.'),3800);
+  await say(ZS.sp('ATUK','It is late, cucu. I leave before sunrise. The old friend in Ipoh is waiting.'),3400);
+  await say(ZS.sp('YOU>ATUK','Be safe, Atuk.'),1800);
+  await say(ZS.sp('ATUK','Open the shop at seven. And remember the rules on the wall. Nobody comes in after dark.'),3800);
   /* he does not vanish: he turns and walks back to his own room */
   {let cx=13.1,cz=19.7;for(const [tx,tz] of [[13.1,20.0],[9.1,20.0],[9.1,19.4],[9.1,18.3]]){const dx=tx-cx,dz=tz-cz,L=Math.hypot(dx,dz),x0=cx,z0=cz,ry=atuk.rotation.y,ty=Math.atan2(-dx,-dz),dyy=((ty-ry+Math.PI*3)%(Math.PI*2))-Math.PI;
     await ZS.tween(k=>{atuk.position.set(x0+dx*k,0,z0+dz*k);atuk.rotation.y=ry+dyy*Math.min(1,k*6);pose(atuk,performance.now()/170,'walk');
       if(atuk.position.x>11.4){const w=ZS.yawTo(atuk.position.x,atuk.position.z),dy=Math.atan2(Math.sin(w-P.yaw),Math.cos(w-P.yaw));P.yaw+=dy*.08}},L/1.6*1000);cx=tx;cz=tz}}
   atuk.visible=false;pose(atuk,0,'stand');ZS.camTo(P.x,P.z,ZS.yawFrom(P.x,P.z,8.6,19.6),-.02,900);A.door();ZS.tween(k=>{HALLGLOW.intensity=1.3*(1-k);D_ATUK.rotation.y=1.45*(1-Math.min(1,k*1.4))},900);await ZS.csleep(1000);D_ATUK.rotation.y=0;
   await say("Atuk's door closes. The hall goes quiet.",2400);
-  await say(ZS.sp('YOU','Eight to two...? That is not how Atuk runs the shop.'),2800);
+  await say(ZS.sp('YOU','He looks so tired. He has never taken a holiday.'),2800);
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=1;await sleep(1800);
   ZS.EYE.y=1.6;ZS.CINE.noclip=false;P.pitch=0;await ZS.cineOut();ZS.busy=false;const r=midDone;midDone=null;if(r)r()}
 async function houseAct(){

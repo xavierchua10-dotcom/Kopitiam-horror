@@ -62,7 +62,7 @@ async function start(){
   G.setBlur(false);await lids(1,800);
   await camTo(14.5,17.0,0,-.02,1000);
   await say('The crying stopped sometime in the night.',2400);
-  setClock('6:55 AM');drawClock(7,55);
+  setClock('6:55 AM');drawClock(6,55);
   await say('Wet footprints on the step. Nobody there.',2600);
   await say(sp('YOU','Atuk is still away. I open up alone.'),2400);
   await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);
@@ -141,7 +141,7 @@ async function truth(){
   await lids(.25,600);await sleep(300);await lids(0,260);await sleep(400);G.setBlur(false);await lids(1,1000);
   await camTo(14.5,17.0,0,-.02,1000);
   await say('The alarm is slow now. Steady. Like a machine.',2800);
-  beep=false;setClock('6:55 AM');drawClock(7,55);
+  beep=false;setClock('6:55 AM');drawClock(6,55);
   await say(sp('YOU','...This is not a dream.'),2400);
   await say('Dust on everything. The air tastes of smoke.',2600);
   await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);

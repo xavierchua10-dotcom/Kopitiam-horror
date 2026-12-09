@@ -55,8 +55,8 @@ async function start(){
   G.setBlur(false);await lids(1,800);
   await camTo(14.5,17.0,0,-.02,1000);
   handAct('knock',900);await sleep(480);A.click();stopAlarm();await sleep(500);
-  setClock('6:55 AM');drawClock(7,55);await say(sp('YOU','7:55.'),1400);
-  await say(sp('YOU','Eight o\'clock, Atuk said. It is already dark outside.'),2600);
+  setClock('6:55 AM');drawClock(6,55);await say(sp('YOU','6:55.'),1400);
+  await say(sp('YOU','Seven o\'clock, Atuk said. I must hurry.'),2600);
   await Promise.all([tween(k=>{EYE.y=.62+(1.6-.62)*k},1200),camTo(13.1,18.2,Math.PI,0,1200)]);
   EYE.y=1.6;CINE.noclip=false;await cineOut();
   G.state='d2_go';objT('Go to the kopitiam');G.busy=false}
@@ -198,7 +198,7 @@ WPS.d2_rule={x:3.0,z:.6,r:.7,go:1,fn:phoneRule};
 async function phoneRule(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await camTo(3.0,.6,yawFrom(3.0,.6,4.1,.6),-.35,1000);
   for(let i=0;i<3;i++){A.tone(1400,1200,.18,.07,'square');await csleep(260);A.tone(1400,1200,.18,.07,'square');await csleep(700)}
-  await say('The shop phone. Late at night. Nobody ever calls.',2600);
+  await say('The shop phone. It is almost closing time. Nobody ever calls.',2600);
   handAct('reach',1200);A.click();PHH.position.y=.25;PHH.rotation.z=.5;
   await say(sp('YOU','Hello? ...Atuk?'),1800);
   await say(sp('ATUK','Cucu. It is Atuk. Is the shop okay?'),2600);
