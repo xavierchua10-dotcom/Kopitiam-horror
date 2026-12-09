@@ -123,8 +123,8 @@ async function cineHome(){if(ZS.busy||ZS.CINE.on)return;ZS.busy=true;await ZS.ci
   FEET.visible=false;await ZS.cineOut();
   if(ZS.SCONLY){ZS.busy=false;return}
   await midnight();
-  if(ZS.G.day2){ZS.busy=false;ZS.state='d2_intro';ZS.G.day2();return}
-  $('endh').textContent='END OF DAY 1';$('endp').textContent='Nothing strange happened today. Remember the rule: three knocks.';$('endl').textContent='Kopitiam Horror · Day 2 is coming';
+  if(ZS.G.day2&&!ZS.LOCK){ZS.busy=false;ZS.state='d2_intro';ZS.G.day2();return}
+  $('endh').textContent='END OF DAY 1';$('endp').textContent=ZS.LOCK?'Days 2 to 5 are being rebuilt.':'Nothing strange happened today. Remember the rule: three knocks.';$('endl').textContent=ZS.LOCK?'Kopitiam Horror':'Kopitiam Horror · Day 2 is coming';
   $('end').style.display='flex';ZS.busy=false;ZS.state='end'}
 /* ---- midnight: three knocks, Atuk at your bedroom door ---- */
 const HALLGLOW=new THREE.PointLight(0xffb36b,0,7);HALLGLOW.position.set(13.1,2.1,21.2);scene.add(HALLGLOW);

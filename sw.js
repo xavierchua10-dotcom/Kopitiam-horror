@@ -1,11 +1,20 @@
-/* Newest files when online, saved copy when offline. */
-const CACHE='lastorder-202612092030';
-const FILES=['./','index.html','explore.html','style.css','game.js','core.js','shop.js','people.js','world.js','fx.js','story.js','cine.js','day1.js','controls.js','bridge.js','look.js','dressing.js','pc.js','tex.js','places.js','life.js','gltf-loader.js','models/bike.glb','models/car.glb','models/truck.glb','models/mak.glb','models/raj.glb','models/atuk.glb','models/shadow.glb','models/player.glb','models/hassan.glb','models/seng.glb','models/mei.glb','tex/wall.jpg','tex/lantern.jpg','tex/clockface.jpg','tex/altar_home.webp','tex/floor.jpg','tex/road.jpg','tex/tile.jpg','tex/shutter.jpg','tex/wood.jpg','tex/wallout.jpg','tex/ceil.jpg','tex/kaki.jpg','tex/roof.jpg','tex/wallclean.jpg','tex/ceilclean.jpg','tex/ceil_shop.jpg','tex/sky_night.jpg','tex/floor_tile.jpg','tex/floor_wood.jpg','tex/st_shop_up.png','tex/st_shop_gr.jpg','tex/st_road.jpg','tex/st_tree.png','tex/st_lamp.png','tex/st_kaki.jpg','tex/ceil_home.jpg','tex/boardraw.jpg','tex/facewin.jpg','tex/parapet.jpg','tex/altar.jpg','tex/counter_front.jpg','tex/counter_top.jpg','tex/reg_base.jpg','tex/reg_body.jpg','tex/biscuits.jpg','tex/fridge_front.jpg','tex/fridge_side.jpg','tex/fridge_steel.jpg','tex/stove_splash.png','tex/stove_front.jpg','tex/marble.jpg','tex/steel.jpg','tex/stool_dirt.png','tex/counter_edge.jpg','tex/menuboard.jpg','tex/blood_palms.png','tex/blood_jiuming.png','tex/doorpanel.jpg','tex/fabric.jpg','tex/family.jpg','tex/sign_pink.jpg','tex/sign_green.jpg','tex/sign_blue.jpg','tex/signraw.jpg','start.js','dev.js','day2.js','day3.js','day4.js','day4_red.js','day4_flash.js','day4_news.js','day4_run.js','day4_find.js','day5.js','hall.js','close.js','store.js','sfx.js','watch.js','dread.js','shrine.js','fps.js','photo.png','photos/p1.png','photos/p2.png','photos/p3.png','photos/p4.png','photos/p5.png','sfx/forgotten_memories.mp3','sfx/title_theme.mp3','news0.jpg','cover.jpg','cards/title.jpg','cards/d1.jpg','cards/d2.jpg','cards/d3.jpg','cards/d4.jpg','cards/d5.jpg','news1.jpg','news2.jpg','three.module.min.js','manifest.webmanifest','icon-192.png','icon-512.png','tex/fz_sh0.jpg','tex/fz_sh1.jpg','tex/fz_sh2.jpg','tex/fz_sh3.jpg','tex/fz_cor0.jpg','tex/fz_cor1.jpg','tex/fz_cor2.jpg','tex/fz_cor3.jpg','tex/fz_bal0.jpg','tex/fz_bal2.jpg','tex/fz_bal3.jpg','tex/fz_roller.jpg'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+/* Heavy files (models, textures, sounds, pictures) open from the saved copy at once and refresh quietly in the background.
+   Code (js, html, css) always asks the server first, so every new build shows up on the next open with nothing to reload. */
+const ASSET='kh-assets-1',CODE='kh-code';   /* bump ASSET's number only to force-clear every saved heavy file */
+const isAsset=p=>/\.(glb|jpe?g|png|webp|mp3|ogg|wav|m4a)$/i.test(p)||/three\.module\.min\.js$/.test(p);
+self.addEventListener('install',()=>{self.skipWaiting()});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==ASSET&&n!==CODE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const r=e.request;
-  if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-  const u=new URL(r.url),key=new Request(u.origin+u.pathname);
-  e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(key,c))}return res}).catch(()=>caches.match(key)));
+  if(r.method!=='GET'||r.headers.has('range'))return;
+  const u=new URL(r.url);if(u.origin!==location.origin)return;
+  const key=new Request(u.origin+u.pathname),asset=isAsset(u.pathname);
+  e.respondWith((async()=>{
+    const c=await caches.open(asset?ASSET:CODE),hit=await c.match(key);
+    const go=()=>fetch(key.url,{cache:'no-cache'}).then(res=>{
+      if(res.ok&&res.status===200){const t=res.headers.get('etag');if(!(hit&&t&&t===hit.headers.get('etag')))c.put(key,res.clone()).catch(()=>{})}
+      return res});
+    if(asset&&hit){e.waitUntil(go().catch(()=>{}));return hit}
+    try{return await go()}catch(_){return hit||Response.error()}
+  })());
 });
