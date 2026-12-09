@@ -2,7 +2,7 @@
    You walk a hallway that keeps looping. Three things in it are wrong. Look at each one until it sinks in. Then the door at the end lets you through. */
 export default function install(G){
 const {THREE:T,scene,P,EYE,A,AABB,$,sleep,say,sp}=G;
-let FIG=null,ON=false,old=[],made=null,spot=[0,0,0],gz=[0,0,0],loops=0,stage=0,figOn=false,done=null;
+let FIG=null,ON=false,prevState=null,old=[],made=null,spot=[0,0,0],gz=[0,0,0],loops=0,stage=0,figOn=false,done=null;
 const ox=60,oz=60;
 
 function build(){
@@ -62,7 +62,7 @@ async function run(){
   m.W.forEach(w=>AABB.push(w));
   const bg=scene.background.getHex(),fd=scene.fog.density,fc=scene.fog.color.getHex();
   scene.fog.density=.07;scene.fog.color.setHex(0x0a0806);scene.background.setHex(0x0a0806);
-  G.busy=true;G.state='hall';$('fade').style.transition='none';$('fade').style.opacity=1;
+  prevState=G.state;G.busy=true;G.state='hall';$('fade').style.transition='none';$('fade').style.opacity=1;
   P.x=ox;P.z=oz-.8;P.yaw=0;P.pitch=0;EYE.y=1.6;await sleep(600);
   $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=0;await sleep(900);
   G.busy=false;
@@ -73,7 +73,7 @@ async function run(){
   /* back to normal */
   ON=false;m.W.forEach(w=>{const i=AABB.indexOf(w);if(i>=0)AABB.splice(i,1)});
   m.bl.forEach(o=>o.l.visible=false);m.rl.visible=false;m.am.visible=false;FIG.visible=false;
-  old.forEach(l=>l.visible=true);scene.fog.density=fd;scene.fog.color.setHex(fc);scene.background.setHex(bg);
+  old.forEach(l=>l.visible=true);G.state=prevState;scene.fog.density=fd;scene.fog.color.setHex(fc);scene.background.setHex(bg);
 }
 
 /* a quick cut back to the start of the hallway */
@@ -123,9 +123,9 @@ async function scare(){
   const chk=setInterval(()=>{if(P.z<oz-11){clearInterval(chk);G.busy=true;f.style.transition='opacity 1.4s';f.style.opacity=1;setTimeout(()=>{if(done){const r=done;done=null;r()}},1700)}},120)}
 
 G.tick.push(tick);
-G.hall=async function(){
+G.hall=async function(o){
   await run();
-  if(G.hallNext){await G.hallNext();return}
+  if(o&&o.embedded)return;
   $('endh').textContent='THE HALLWAY';$('endp').textContent='You looked, and the hallway let you through.';$('endl').textContent='Kopitiam Horror · test scene';
   $('end').style.display='flex';G.busy=false;G.state='end'};
 }

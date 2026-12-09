@@ -508,6 +508,7 @@ async function homeNight(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();
   await camTo(6.1,16.3,Math.PI,0,700);
   await tween(k=>{dg.rotation.y=-1.25*(1-k)},700);A.tone(90,60,.25,.18,'sine');A.click();
   $('fade').style.transition='opacity 1.2s';$('fade').style.opacity=1;await sleep(1400);
+  if(G.hall){await cineOut();await G.hall({embedded:true});G.busy=true;await cineIn()}   /* the house is not the house: the dark hallway */
   setTime('night');applyLights(.12);bulbSet(0);setClock('4:07 AM');drawClock(4,7);
   CINE.noclip=true;EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=.55;
   await card('4:07 AM','Night 3',2200);

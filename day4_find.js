@@ -207,8 +207,8 @@ async function atukEnd(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();G.
   await say(sp('ATUK','Not yet.'),2000);
   await say(sp('YOU','What am I missing?'),2000);
   await csleep(900);
-  await say(sp('ATUK','There is still one more. Tomorrow. Open the shutter and make kopi.'),3600);
-  await say(sp('ATUK','Atuk will be here.'),2400);
+  await say(sp('ATUK','There is still one more. Tomorrow. Open the shutter and look around.'),3600);
+  await say(sp('ATUK','Atuk is always with you.'),2400);
   await tween(k=>{fadeP(atuk,.7*(1-k*.8))},2600);
   /* the fires sink, the shop goes quiet, just the beep */
   clearInterval(fx);clearInterval(cueI);tapOff();await tween(k=>{FIRE.forEach(f=>f.scale.set(1.9*(1-k*.5),3*(1-k*.5),1))},1400);
