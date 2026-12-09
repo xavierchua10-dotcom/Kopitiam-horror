@@ -1,6 +1,6 @@
 /* KOPITIAM HORROR: loader. The game lives in the parts listed below (one topic each).
    Every part adds to one shared object, so they must be installed in this order. */
-const V=new URL(import.meta.url).search,BUILD='202612100030';
+const V=new URL(import.meta.url).search,BUILD='202612100050';
 const PARTS=['core','shop','people','world','fx','story','cine','day1','controls','bridge','look','tex','places','life','start','dev'];
 const S={BUILD,LOCK:!/[?&]all/.test(location.search)};   /* LOCK: Day 1 ends at its end card; add ?all to chain on into Days 2-5 */
 const el=id=>document.getElementById(id),btn=el('begin'),ld=p=>{const f=el('ldfill');if(f)f.style.width=p+'%';if(btn&&btn.dataset.ld)btn.textContent='Loading\u2026 '+Math.round(p)+'%'};

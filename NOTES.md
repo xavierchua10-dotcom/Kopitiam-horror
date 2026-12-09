@@ -543,3 +543,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Dropped the cut-off "you must not--" line and the black figure for now; Day 5 payoff still open.
 - Build 365: after the fuse box, ONE camera move straight to the empty seats (no bathroom look, no swing back to Atuk).
 - Build 366: removed Mak Cik and Ah Seng from the shutter scene (Atuk alone teases you).
+- Build 367: customers walk in about 1 s after the last job (was random 4-10 s wait), both the first and second order.
