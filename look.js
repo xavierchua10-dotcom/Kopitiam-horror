@@ -27,7 +27,7 @@ const {THREE,cv,scene,M,ctex,TABLES,AABB,L1,L2,LZ,applyLights,P,CINE,d1Lorry,G}=
   const L=(c)=>new T.MeshLambertMaterial({color:c});
   const mk=(W,H,f)=>{const c=document.createElement('canvas');c.width=W;c.height=H;f(c.getContext('2d'),W,H);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
   try{
-    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===10&&o.geometry.parameters.height===8&&o.material&&o.material.map){const old=o.material;o.material=new T.MeshStandardMaterial({map:old.map,roughness:.24,metalness:.1});o.receiveShadow=true}});
+    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===10&&o.geometry.parameters.height===8&&o.material&&o.material.map){const old=o.material;o.material=new T.MeshStandardMaterial({map:old.map,roughness:.55,metalness:.05});o.receiveShadow=true}});
   }catch(e){}
   try{
     const sug=new T.MeshStandardMaterial({color:0xb9b9b0,roughness:.3,metalness:.4}),paper=L(0xd8d2c0),napk=L(0xbb3b2e),soy=L(0x2a1a10),cap=L(0xcc3322);
@@ -115,7 +115,7 @@ try{const T=THREE,Mt=c=>new T.MeshLambertMaterial({color:c}),ad=(geo,m,x,y,z)=>{
 {
   const T=THREE;
   try{
-    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.material&&o.material.map&&o.material.isMeshLambertMaterial&&o.position.y<.1&&Math.abs(o.rotation.x+Math.PI/2)<.01){const p=o.geometry.parameters;if(p.width>=1.8&&p.width<=15&&p.height>=1.8&&p.height<=10){o.material=new T.MeshStandardMaterial({map:o.material.map,roughness:.34,metalness:.08});o.receiveShadow=true}}});
+    scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.material&&o.material.map&&o.material.isMeshLambertMaterial&&o.position.y<.1&&Math.abs(o.rotation.x+Math.PI/2)<.01){const p=o.geometry.parameters;if(p.width>=1.8&&p.width<=15&&p.height>=1.8&&p.height<=10){o.material=new T.MeshStandardMaterial({map:o.material.map,roughness:.55,metalness:.05});o.receiveShadow=true}}});
   }catch(e){}
   let SHF=null;
   try{

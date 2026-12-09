@@ -1,6 +1,6 @@
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#efeaff}
 #c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
-#fx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.65) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,rgba(0,0,0,0) 1px 3px)}
+#fx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 70%,rgba(0,0,0,.07) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,rgba(0,0,0,0) 1px 3px)}
 #fade{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity 1.2s}
 #top{position:fixed;top:max(10px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;font-size:13px;color:#b9b2d6;pointer-events:none;text-shadow:0 1px 2px #000}
 #top .clock{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px}
@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 /* ===== modern UI ===== */
 :root{--acc:#F2B531;--glass:rgba(16,14,24,.52);--line:rgba(255,255,255,.12);--txt:#f4f1ff;--mut:#a9a3c4}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#fx{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,rgba(0,0,0,0) 1px 3px)}
+#fx{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 70%,rgba(0,0,0,.07) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 1px,rgba(0,0,0,0) 1px 3px)}
 #top{align-items:flex-start}
 #top .clock{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:inherit;font-weight:600;font-size:12px;letter-spacing:.6px;color:var(--txt);text-shadow:none}
 #top .clock:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
@@ -59,7 +59,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #dcard{font-weight:200;font-size:44px;letter-spacing:14px;text-shadow:0 4px 30px #000;background:rgba(0,0,0,.35)}
 #dcard small{margin-top:16px;font-size:12px;letter-spacing:5px;color:var(--acc);font-weight:600}
 #dcard:after{content:"";width:40px;height:1px;background:rgba(255,255,255,.4);margin-top:16px}
-.sm #c{image-rendering:auto}.sm #fx{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 62%,rgba(0,0,0,.32) 100%)}
+.sm #c{image-rendering:auto}.sm #fx{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 70%,rgba(0,0,0,.07) 100%)}
 
 #prompt{padding:6px 6px 6px 18px;gap:12px;border:1px solid rgba(242,181,49,.35);background:rgba(16,14,24,.62)}
 #prompt:before{display:none}

@@ -43,7 +43,7 @@ const plaque={color:{setScalar(v){inM.emissiveIntensity=(inM.userData.ei||.9)*(v
 const sc=document.createElement('canvas');sc.width=sc.height=64;const sx=sc.getContext('2d'),sg=sx.createRadialGradient(32,32,2,32,32,30);sg.addColorStop(0,'rgba(255,255,255,.9)');sg.addColorStop(1,'rgba(255,255,255,0)');sx.fillStyle=sg;sx.fillRect(0,0,64,64);
 const smokeTex=new T.CanvasTexture(sc),smoke=[];
 for(let w=0;w<3;w++)for(let k=0;k<14;k++){const sp=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,opacity:0,depthWrite:false,color:0xcfc8c0}));sp.userData={w,t:k/14};g.add(sp);smoke.push(sp)}
-const gl=new T.PointLight(0xff2a10,2.2,3.6);gl.position.set(0,1.35,.9);g.add(gl);
+const gl=new T.PointLight(0xff2a10,3.4,3.6);gl.position.set(0,1.35,.9);g.add(gl);
 S.add(g);
 /* the small shrine hung on the pillar outside, by the five-foot way (glow is a cheap sprite, not another light) */
 {const o=new T.Group();o.position.set(-5,1.5,6.55);o.scale.setScalar(.8);
