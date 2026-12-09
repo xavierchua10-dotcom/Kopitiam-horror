@@ -255,14 +255,17 @@ const ALT={fl:[],sm:[],tip:[]};
  {const at=new THREE.TextureLoader().load('tex/altar_home.webp');at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=4;
   /* a solid block: the picture is the front, the sides and top are plain dark red lacquer */
   const cab=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.3),new THREE.MeshLambertMaterial({map:at,alphaTest:.5,emissive:0xffffff,emissiveMap:at,emissiveIntensity:.32}));cab.position.set(0,1.15,-.004);cab.rotation.y=Math.PI;gp.add(cab);
-  bx(1.1,2.12,.35,0x5a1812,0,1.06,.175);bx(1.2,.07,.35,0x4a1410,0,2.15,.175);
+  /* the niche is a real hole (40 x 43 cm, 30 cm deep): the front picture is see-through there, the block is built around it, and the back of the niche shows the dark wood from the picture */
+  bx(1.1,1.17,.35,0x5a1812,0,.585,.175);bx(1.1,.52,.35,0x5a1812,0,1.86,.175);bx(.45,.43,.35,0x5a1812,-.425,1.385,.175);bx(.45,.43,.35,0x5a1812,.425,1.385,.175);bx(1.2,.07,.35,0x4a1410,0,2.15,.175);
+  const nt=at.clone();nt.needsUpdate=true;nt.repeat.set(214/640,232/1230);nt.offset.set(213/640,1-604/1230);
+  const nb=new THREE.Mesh(new THREE.PlaneGeometry(.4,.43),new THREE.MeshLambertMaterial({map:nt,emissive:0xffffff,emissiveMap:nt,emissiveIntensity:.22}));nb.position.set(0,1.385,.3);nb.rotation.y=Math.PI;gp.add(nb);
   bx(1.1,.05,.3,0x6a1a14,0,.93,-.15);bx(1.14,.025,.34,GOLD,0,.9,-.15)}
- cy(.09,.04,GOLD,0,1.19,.0,0x3a2a08);cy(.07,.22,GOLD,0,1.32,.0,0x3a2a08,.1);{const hd=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),M(GOLD,{emissive:0x3a2a08}));hd.position.set(0,1.49,.0);gp.add(hd)}
+ cy(.09,.04,GOLD,0,1.19,.12,0x3a2a08);cy(.07,.22,GOLD,0,1.32,.12,0x3a2a08,.1);{const hd=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),M(GOLD,{emissive:0x3a2a08}));hd.position.set(0,1.49,.12);gp.add(hd)}
  const stex=d=>{const cv=document.createElement('canvas');cv.width=cv.height=64;d(cv.getContext('2d'));return new THREE.CanvasTexture(cv)};
  const fxT=stex(c=>{const gr=c.createRadialGradient(32,36,2,32,34,28);gr.addColorStop(0,'rgba(255,240,170,1)');gr.addColorStop(.4,'rgba(255,150,40,.8)');gr.addColorStop(1,'rgba(255,70,10,0)');c.fillStyle=gr;c.fillRect(0,0,64,64)});
  const smT=stex(c=>{const gr=c.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(235,235,235,.5)');gr.addColorStop(1,'rgba(235,235,235,0)');c.fillStyle=gr;c.fillRect(0,0,64,64)});
  const sp=(x,y,z,s,tex,op,add)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:op,depthWrite:false,fog:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));m.position.set(x,y,z);m.scale.set(s,s,1);gp.add(m);return m};
- for(const [x,y,h] of[[-.2,1.27,.2],[.2,1.27,.2],[-.55,1.01,.16],[.55,1.01,.16]]){cy(.035,h,0xc0201a,x,y,-.04,0x300604);const f=sp(x,y+h/2+.13,-.04,.22,fxT,1,1);ALT.fl.push([f,.22])}
+ for(const [x,y,h] of[[-.2,1.27,.2],[.2,1.27,.2],[-.55,1.01,.16],[.55,1.01,.16]]){const zz=y>1.2?.1:-.04;cy(.035,h,0xc0201a,x,y,zz,0x300604);const f=sp(x,y+h/2+.13,zz,.22,fxT,1,1);ALT.fl.push([f,.22])}
  cy(.1,.1,GOLD,0,.99,-.08,0x3a2a08,.12);cy(.085,.02,0x3a2a14,0,1.045,-.08);
  for(const [dx,dz] of[[-.04,0],[0,-.03],[.04,0],[-.02,.03],[.02,.03]]){cy(.005,.26,0x9a2a1a,dx,1.18,-.08+dz,0x200604);const tp=sp(dx,1.31,-.08+dz,.1,fxT,.9,1);ALT.tip.push(tp)}
  cy(.14,.015,0xe8e0d0,-.4,.96,-.08);for(const [x,z] of[[-.45,-.1],[-.35,-.1],[-.4,-.02]]){const o=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),M(0xf08a1a,{emissive:0x301800}));o.position.set(x,1.01,z);gp.add(o)}
