@@ -27,6 +27,14 @@ const {THREE,cv,scene,M,ctex,TABLES,AABB,L1,L2,LZ,applyLights,P,CINE,d1Lorry,G}=
       if(SU.castShadow!==cs){SU.castShadow=cs;scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))o.material.needsUpdate=true})}
       SU.color.setHex(k[0]);SU.position.set(k[1],k[2],k[3]);SU.intensity=(cs?k[4]:k[5])*dk;
       if(!cs){SU.position.set(0,9,15);SU.target.position.set(0,0,-3)}else SU.target.position.set(0,0,0)})}}catch(e){}
+  /* ---- room lamps: kitchen, hall and bathroom get a real fixture + one light that follows the room you are in (these rooms have no windows) ---- */
+  try{const RL=new T.PointLight(0xffdca8,0,8,1.6);RL.position.set(1.2,2.6,-6.3);scene.add(RL);
+    const fm=new T.MeshBasicMaterial({color:0x3a3a3a,fog:false}),dk=new T.MeshLambertMaterial({color:0x777777});
+    const tube=(x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);const b=new T.Mesh(new T.BoxGeometry(1.25,.04,.2),dk);g.add(b);const t=new T.Mesh(new T.BoxGeometry(1.15,.03,.12),fm);t.position.y=-.03;g.add(t);scene.add(g)};
+    tube(1.2,2.97,-6.3);
+    {const g=new T.Group();g.position.set(-6,2.99,2.5);g.add(new T.Mesh(new T.CylinderGeometry(.06,.06,.02,10),dk));const b=new T.Mesh(new T.SphereGeometry(.08,8,6,0,6.2832,0,1.7),fm);b.position.y=-.02;g.add(b);scene.add(g)}
+    const zone=()=>{const x=P.x,z=P.z;if(x>-2.7&&x<5.2&&z<-3.8&&z>-9.2)return[1.2,2.55,-6.3,6];if(x>-7.2&&x<-4.8&&z>1.8&&z<3.2)return[-6,2.55,2.5,5];if(x<-6.8&&x>-9.7&&z>.8&&z<4.2)return[-8.25,2.55,2.5,5];return null};
+    G.tick.push(dt=>{const zn=zone(),on=Math.min(1,ZS.lightF||0);if(zn){RL.position.set(zn[0],zn[1],zn[2])}const tg=zn?zn[3]*on:0;RL.intensity+=(tg-RL.intensity)*Math.min(1,dt*6);fm.color.setRGB(.2+.8*on,.2+.8*on,.18+.7*on)})}catch(e){}
   document.head.insertAdjacentHTML('beforeend','<style>#grade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,4,8,.5) 100%),linear-gradient(180deg,rgba(20,50,80,.10),rgba(70,35,5,.08))}#grain{position:fixed;inset:0;pointer-events:none;opacity:.025;background-size:96px 96px}</style>');
   try{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),d=x.createImageData(96,96);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);
     cv.insertAdjacentHTML('afterend','<div id="grade"></div><div id="grain"></div>');document.getElementById('grain').style.backgroundImage='url('+c.toDataURL()+')'}catch(e){}
