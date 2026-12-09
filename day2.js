@@ -192,7 +192,7 @@ async function evening2(){
   showCrowd(false);G.padReset&&G.padReset();tapOff();
   setTime('dusk');setClock('5:40 PM');P.x=1.0;P.z=-1.5;P.yaw=0;P.pitch=0;P.tx=null;
   PH.visible=true;PHH.position.y=.125;PHH.rotation.z=0;
-  await card('LATE NIGHT',G.tm('5:40 PM'),1800);
+  await card('EVENING',G.tm('5:40 PM'),1800);
   $('fade').style.opacity=0;G.state='d2_rule';objT('Answer the phone')}
 WPS.d2_rule={x:3.0,z:.6,r:.7,go:1,fn:phoneRule};
 async function phoneRule(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();

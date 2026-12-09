@@ -7,7 +7,7 @@ const D={crowd:false,n:0,wipe:0,cups:0,kopi:0,serve:0,sugar:0,bath:0,walking:fal
 const clk=$('clk');
 /* Days 2-4 run the night shift (8 PM - 2 AM): old shop-day clock strings are remapped on the fly */
 const dayNo=()=>(/^d([1-5])_/.exec(ZS.state)||[])[1]|0;
-function nightClock(t){const m=/^(\d+):(\d\d) (AM|PM)$/.exec(t);if(!m)return t;const ap=m[3];let hr=(+m[1])%12+(ap==='PM'?12:0)+(+m[2])/60;
+function nightClock(t){if(!ZS.NS)return t;const m=/^(\d+):(\d\d) (AM|PM)$/.exec(t);if(!m)return t;const ap=m[3];let hr=(+m[1])%12+(ap==='PM'?12:0)+(+m[2])/60;
   if(hr<6||hr>=19)return t;
   const n=hr<7?hr+13:20+(hr-7)*6/11,tot=Math.round(n*60),h24=Math.floor(tot/60)%24,mi=tot%60;
   return ((h24%12)||12)+':'+String(mi).padStart(2,'0')+' '+(h24>=12?'PM':'AM')}

@@ -28,7 +28,7 @@ function build(){
   const cv2=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
   /* 1: a photo whose face has been turned away */
   const ph=cv2(128,160,(x,w,h)=>{x.fillStyle='#b9ad92';x.fillRect(0,0,w,h);x.fillStyle='#3a3126';x.fillRect(10,10,w-20,h-20);x.fillStyle='#8f836c';x.fillRect(16,16,w-32,h-32);
-    x.fillStyle='#2a241b';for(const px of[46,82]){x.beginPath();x.arc(px,62,13,0,7);x.fill();x.fillRect(px-17,78,34,60)}x.fillStyle='#e8dfc8';x.beginPath();x.arc(64,60,9,0,7);x.fill()});
+    x.fillStyle='#2a241b';for(const px of[46,82]){x.beginPath();x.arc(px,62,13,0,7);x.fill();x.fillRect(px-17,78,34,60)}x.fillStyle='#e8dfc8';x.beginPath();x.arc(64,60,9,0,7);x.fill();x.strokeStyle='#5a1a12';x.lineWidth=3;for(let i=0;i<6;i++){x.beginPath();x.moveTo(53,52+i*3.5);x.lineTo(75,57+i*3.5-5);x.stroke()}});
   const phm=new T.Mesh(new T.PlaneGeometry(.42,.52),new T.MeshBasicMaterial({map:ph,color:0x998f7c}));phm.position.set(-.83,1.5,-3.3);phm.rotation.y=Math.PI/2;g.add(phm);box(.03,.6,.5,BM,-.87,1.5,-3.3);
   /* 2: a clock whose hands run backwards */
   const cc=cv2(128,128,(x)=>{x.fillStyle='#d8cfb4';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=5;x.stroke();x.lineWidth=3;for(let i=0;i<12;i++){const a=i*Math.PI/6;x.beginPath();x.moveTo(64+Math.sin(a)*50,64-Math.cos(a)*50);x.lineTo(64+Math.sin(a)*56,64-Math.cos(a)*56);x.stroke()}});
@@ -38,7 +38,7 @@ function build(){
   hh.geometry.translate(0,.06,0);mh.geometry.translate(0,.095,0);hh.position.z=mh.position.z=.003;ck.add(hh,mh);
   /* 3: a calendar at the end of the side passage, every day crossed out */
   const cal=cv2(128,160,(x,w,h)=>{x.fillStyle='#d9d1bb';x.fillRect(0,0,w,h);x.fillStyle='#8a2418';x.fillRect(0,0,w,30);x.fillStyle='#f0e8d4';x.font='bold 20px sans-serif';x.fillText('DEC',40,22);x.fillStyle='#2a241b';x.font='13px sans-serif';
-    for(let i=0;i<30;i++){const cx=10+(i%7)*17,cy=48+Math.floor(i/7)*22;x.fillText(String(i+1),cx,cy);x.strokeStyle='#6b1a12';x.lineWidth=2;x.beginPath();x.moveTo(cx-1,cy-11);x.lineTo(cx+13,cy+2);x.moveTo(cx+13,cy-11);x.lineTo(cx-1,cy+2);x.stroke()}});
+    for(let i=0;i<30;i++){const cx=10+(i%7)*17,cy=48+Math.floor(i/7)*22;x.fillStyle='#2a241b';x.fillText(String(i+1),cx,cy);x.strokeStyle='#6b1a12';x.lineWidth=2;if(i<3){x.beginPath();x.moveTo(cx-1,cy-11);x.lineTo(cx+13,cy+2);x.moveTo(cx+13,cy-11);x.lineTo(cx-1,cy+2);x.stroke()}else if(i===3){x.lineWidth=3;x.beginPath();x.arc(cx+6,cy-4,11,0,7);x.stroke()}}});
   const calm=new T.Mesh(new T.PlaneGeometry(.45,.56),new T.MeshBasicMaterial({map:cal,color:0x9a917e}));calm.position.set(-4.94,1.5,-7);calm.rotation.y=Math.PI/2;g.add(calm);
   /* bulbs + lights (ours only; the real ones are hidden while we are here) */
   const bl=[];const bulb=(z,c,i)=>{const b=new T.Mesh(new T.SphereGeometry(.07,10,8),new T.MeshBasicMaterial({color:c}));b.position.set(0,2.3,z);g.add(b);box(.01,.4,.01,BM,0,2.5,z);const l=new T.PointLight(c,i,7,1.6);l.position.set(ox,2.2,oz+z);scene.add(l);bl.push({b,l,i,c});return l};
@@ -53,7 +53,7 @@ function build(){
 
 const fwd=()=>({x:-Math.sin(P.yaw),z:-Math.cos(P.yaw)});
 const SPOTS=[[ox-.8,1.5,oz-3.3],[ox+.8,1.75,oz-7],[ox-4.9,1.5,oz-7]];
-const LINES=['That photo... one of them is looking away from the camera.','The clock is running backwards.','Every day is crossed out. Which day is it?'];
+const LINES=['That photo... one face has been scratched out.','The clock ran backwards. Now it has stopped. 5:48.','Three days crossed out. Tomorrow is circled.'];
 
 async function run(){
   FIG=G.FIG||{visible:false,position:new T.Vector3(),rotation:{y:0},userData:{}};const m=build();ON=true;spot=[0,0,0];gz=[0,0,0];loops=0;figOn=false;
@@ -96,7 +96,7 @@ async function finale(){
 function tick(dt){
   if(!ON||!made)return;const m=made;
   /* clock hands run backwards until you notice them */
-  if(!spot[1]){m.mh.rotation.z+=dt*5;m.hh.rotation.z+=dt*.42}else{m.mh.rotation.z=-Math.PI*.23;m.hh.rotation.z=-Math.PI/2*.99}
+  if(!spot[1]){m.mh.rotation.z+=dt*5;m.hh.rotation.z+=dt*.42}else{m.mh.rotation.z=-5.027;m.hh.rotation.z=-3.037}
   /* a slow bulb sway so the hallway feels alive */
   const t=performance.now()/1000;if(stage<3)m.bl.forEach((o,i)=>{o.l.intensity=o.i*Math.max(.35,1-loops*.12)*(.92+.08*Math.sin(t*(7+i*3)))});
   if(G.busy)return;

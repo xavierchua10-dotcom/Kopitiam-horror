@@ -373,7 +373,9 @@ async function d1FuseAct(){if(ZS.busy||CINE.on)return;ZS.busy=true;await cineIn(
   await say(sp('ATUK','Only three knocks. That one is us. Understood?'),3400);
   await say(sp('YOU','Understood, Atuk.'),1800);
   await say(sp('ATUK','Tomorrow, open the shop at seven. Same as today.'),2600);
-  await say(sp('ATUK','And listen. Atuk will not be here for the next two days. I am going on a short holiday.'),3400);
+  await say(sp('ATUK','And listen. Atuk will not be here for the next two days. An old friend in Ipoh asked me to visit. A short holiday.'),3800);
+  await say(sp('YOU','You never rest, Atuk. Even on Sundays.'),2400);
+  await say(sp('ATUK','Your Mama says it is time. I will telephone the shop in the evening.'),3200);
   await say(sp('ATUK','You run the shop alone. You can do it.'),2400);
   await say(sp('ATUK','Good. Atuk is going home now. Before you lock up: mop the floor, clear the cups, and take the rubbish out the back.'),3800);
   if(ZS.G.closeInit){ZS.state='d1_close';ZS.G.closeInit()}else{ZS.state='d1_lock';objT('Lock up');setClock('6:00 PM')}

@@ -448,7 +448,7 @@ async function evening3(){
   showCrowd(false);padReset&&padReset();tapOff();tvSet('off');
   setTime('dusk');setClock('5:40 PM');P.x=1.0;P.z=-1.5;P.yaw=0;P.pitch=0;P.tx=null;
   PH.visible=true;PHH.position.y=.125;PHH.rotation.z=0;
-  await card('LATE NIGHT',G.tm('5:40 PM'),1800);
+  await card('EVENING',G.tm('5:40 PM'),1800);
   $('fade').style.opacity=0;G.state='d3_rule';objT('Answer the phone')}
 WPS.d3_rule={x:3.0,z:.6,r:.7,go:1,fn:phone3};
 async function phone3(){if(G.busy||CINE.on)return;G.busy=true;await cineIn();

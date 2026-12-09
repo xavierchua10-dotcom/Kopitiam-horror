@@ -35,7 +35,7 @@ function drawBoard(day){const c=boardCv.getContext('2d'),w=256,h=336;c.clearRect
   c.font='bold 44px "Noto Sans CJK SC","Noto Sans SC","PingFang SC","Microsoft YaHei","Heiti SC",sans-serif';c.fillText('\u963f\u516c\u8336\u9910\u9986',w/2,110);
   c.font='bold 23px monospace';c.fillText('ATUK KOPITIAM',w/2,148);c.fillRect(48,168,160,2);
   c.font='bold 18px monospace';c.fillText('Kopi  Teh  Roti Bakar',w/2,206);
-  if(day<4){c.font='bold 19px monospace';c.fillText(day<2?'7am - 5pm':'8pm - 2am',w/2,244)}
+  if(day<4){c.font='bold 19px monospace';c.fillText('7am - 5pm',w/2,244)}
   if(day<2){c.beginPath();c.arc(w/2-8,278,12,0,Math.PI);c.lineWidth=2;c.strokeStyle='#f3ead0';c.stroke();c.fillRect(w/2+4,268,8,2)}
   c.globalAlpha=1;boardTex.needsUpdate=true}
 drawBoard(1);
