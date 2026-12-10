@@ -378,13 +378,20 @@ async function crowdWake(){
   await say(sp('YOU','Atuk... where did everybody go?'),2400);
   await say(sp('ATUK','They have all gone home, cucu. Everyone has gone home.'),3000);
   await sleep(500)}
-async function d1Knock(){ZS.busy=true;ZS.state='d1_knock';await cineIn();
+/* ---- Xavier's voice lines for Day 1 part 1 (wake-up + shutter), WebAudio, started with the subtitle ---- */
+const VOX={};let voxP=null;
+function voxLoad(){const ac=ZS.ac;if(!ac)return Promise.resolve();try{ac.resume&&ac.resume()}catch(_){}
+  return Promise.all([1,2,3,4,5,6,7].map(n=>fetch('voice/p1_'+n+'.mp3').then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>ac.decodeAudioData(ab,ok,no))).then(b=>{VOX[n]=b}).catch(e=>console.warn('vox',n,e))))}
+function vsay(n,text,ms){const b=VOX[n],ac=ZS.ac;let dur=ms;
+  if(b&&ac){try{ac.resume&&ac.resume();const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=1.6;s.connect(g);g.connect(ZS.master);s.start();dur=Math.ceil(b.duration*1000)+450}catch(_){}}
+  return say(text,dur)}
+async function d1Knock(){ZS.busy=true;ZS.state='d1_knock';if(!voxP)voxP=voxLoad();await Promise.race([voxP,sleep(4000)]);await cineIn();
   /* Atuk waits outside the shutter and teases you; then YOU lift the shutter (d1Open) */
   atuk.visible=true;atuk.rotation.y=yawFrom(1.9,5.0,.9,5.5);
   await camTo(.9,5.5,yawFrom(.9,5.5,1.9,5.0),-.12,1200);
-  await say(sp('ATUK','Oh, the owner has arrived. The shutter has been waiting for you.'),3000);
-  await say(sp('YOU','Sorry, Atuk. My alarm clock betrayed me.'),2400);
-  await say(sp('ATUK','Every morning, your alarm clock betrays you.'),2600);
+  await vsay(5,sp('ATUK','Oh, the owner has arrived. The shutter has been waiting for you.'),3000);
+  await vsay(6,sp('YOU','Sorry, Atuk. My alarm clock betrayed me.'),2400);
+  await vsay(7,sp('ATUK','Every morning, your alarm clock betrays you.'),2600);
   await camTo(.9,5.5,0,.03,800);
   ZS.state='d1_open';setClock('7:00 AM');objT('Lift the shutter');await cineOut();ZS.busy=false}
 async function d1Open(){ZS.busy=true;A.click();await cineIn();
@@ -450,23 +457,25 @@ async function d1Intro(){
   stopAlarm();musicOff(.3);B.remove();$('sub').classList.remove('on');
   F.style.transition='none';F.style.opacity=1;CINE.noclip=false;await cineOut()}
 async function wakeUp(){
+  if(!voxP)voxP=voxLoad();await Promise.race([voxP,sleep(6000)]);
   CINE.noclip=true;ZS.EYE.y=.62;P.x=14.5;P.z=17.0;P.yaw=0;P.pitch=1.1;P.tx=null;P.fy=null;
   lids(0,0);cv.style.filter='blur(8px)';await cineIn();
   $('fade').style.transition='opacity 1.2s';$('fade').style.opacity=0;startAlarm();await sleep(1800);
   await lids(.16,520);await sleep(260);await lids(0,240);await sleep(380);await lids(.5,620);await sleep(160);await lids(0,200);await sleep(300);
   cv.style.transition='filter 1.4s';cv.style.filter='blur(0px)';await lids(1,900);
-  await say(sp('YOU','Mmm... what is that noise...'),2000);
+  await vsay(1,sp('YOU','Mmm... what is that noise...'),2000);
   await camTo(14.5,17.0,0,-.02,1100);
-  await say(sp('YOU','Five more minutes...'),1600);
+  await vsay(2,sp('YOU','Five more minutes...'),1600);
   ZS.handAct('knock',900);await sleep(480);A.click();stopAlarm();ALK.position.z=15.82;await sleep(300);ALK.position.z=15.85;await sleep(700);
   await lids(0,650);setClock('6:55 AM');drawClock(6,55);await sleep(1600);
   await lids(.3,500);await lids(0,160);await lids(1,700);
   ZS.handAct('reach',2300);const p0=ALK.position.clone();await tween(k=>{ALK.position.set(p0.x+(14.5-p0.x)*k,p0.y+(.62-p0.y)*k,p0.z+(16.45-p0.z)*k);ALK.scale.setScalar(1+.4*k)},800);
-  await say(sp('YOU','6:55?!'),1500);await say(sp('YOU',"Atuk opens at seven... I'm late!"),2400);
+  await vsay(3,sp('YOU','6:55?!'),1500);await vsay(4,sp('YOU',"Atuk opens at seven... I'm late!"),2400);
   await tween(k=>{ALK.position.set(14.5+(p0.x-14.5)*k,.62+(p0.y-.62)*k,16.45+(p0.z-16.45)*k);ALK.scale.setScalar(1.4-.4*k)},500);
   await Promise.all([tween(k=>{ZS.EYE.y=.62+(1.6-.62)*k},1300),camTo(13.1,18.2,Math.PI,0,1300)]);
   ZS.EYE.y=1.6;CINE.noclip=false;await cineOut();cv.style.transition='';cv.style.filter=''}
 async function beginDay1(){
+  voxP=voxLoad();
   setTime('day');ZS.lightsOn=true;applyLights(1);objT('');bulbSet(1);tapOff();ci=0;KC.visible=false;setClock('6:30 AM');
   shutter.position.y=1.2;shutBlock(true);showCrowd(false);D.crowd=false;padReset();CHATUSED.clear();DRINKS.forEach(d=>d.lesson=false);seatedN=0;QUEUE.forEach((q,i)=>{q.userData.wait=false;q.visible=false;q.position.set(QPOS[i][0],0,QPOS[i][1]);q.rotation.y=QPOS[i][2];pose(q,0,'stand')});atuk.visible=true;atuk.position.set(1.9,0,5.0);atuk.rotation.y=yawFrom(1.9,5.0,.3,4.6);pose(atuk,0,'stand');drawBoard(1);day1Props(true);
   P.x=13;P.z=17.4;P.yaw=Math.PI/2;P.pitch=0;P.tx=null;
