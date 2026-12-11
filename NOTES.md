@@ -564,3 +564,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 383: cutscene editor (editor.js), opens only with ?edit=1 (e.g. ?dev=1&scene=s_arrive&edit=1). Blocks: say, camera look (Record view), wait, lights (flicker/out/on), go to place (fade + teleport), sound, shadow-figure scare. Play runs it in the real game, saved in localStorage lo_cuts, Copy gives JSON.
 - Build 383: cutscene editor (open with ?edit=1): blocks say/look/wait/lights/go to/sound/shadow scare, Play, Copy JSON. Saves in browser (lo_cuts).
 - Build 384: Place tab in editor (?edit=1): tap table/stool, move/turn/undo, saved in browser; place.js loads layout.json at every start (Copy for game → layout.json).
+- Build 385: editor buttons have words, hint line, ? Help guide (shows once per tab).

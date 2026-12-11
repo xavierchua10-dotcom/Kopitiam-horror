@@ -63,7 +63,9 @@ const css=document.createElement('style');css.textContent=`
 #edtog,#edstop{position:fixed;z-index:1001;border-radius:999px;border:1px solid #F2B531;background:#120f1a;color:#F2B531;font:700 13px system-ui;padding:8px 14px}
 #edtog{left:8px;top:8px}#edstop{right:12px;top:8px;display:none}
 #edtxt{position:fixed;inset:10% 6%;z-index:1002;display:none;background:#120f1a;border:1px solid #F2B531;border-radius:14px;padding:10px;flex-direction:column;gap:8px}
-#edtxt textarea{flex:1;font:11px monospace}`;
+#edtxt textarea{flex:1;font:11px monospace}
+#edhelp{position:fixed;inset:8% 8%;z-index:1003;display:none;background:#120f1a;border:1px solid #F2B531;border-radius:14px;padding:14px;color:#efeaff;font:14px/1.4 system-ui,sans-serif;overflow:auto}
+#edhelp button{font:inherit;border-radius:10px;padding:8px 18px;border:1px solid #F2B531;background:#F2B531;color:#111;font-weight:700}`;
 document.head.appendChild(css);
 const panel=document.createElement('div');panel.id='ed';document.body.appendChild(panel);
 const stopBtn=document.createElement('button');stopBtn.id='edstop';stopBtn.textContent='■ Stop';document.body.appendChild(stopBtn);
@@ -72,6 +74,10 @@ const tog=document.createElement('button');tog.id='edtog';tog.textContent='EDITO
 tog.onclick=()=>{collapsed=!collapsed;panel.style.display=collapsed?'none':'flex';tog.textContent=collapsed?'EDITOR ▸':'EDITOR ▾'};
 const txtBox=document.createElement('div');txtBox.id='edtxt';txtBox.innerHTML='<div style="display:flex;gap:8px;align-items:center"><b style="color:#F2B531">Copy this text and send it to Claude</b><button id="edtxtx" style="margin-left:auto;background:#2a2540;color:#efeaff;border:1px solid #3a3552;border-radius:10px;padding:6px 12px">Close</button></div><textarea readonly></textarea>';document.body.appendChild(txtBox);
 txtBox.querySelector('#edtxtx').onclick=()=>{txtBox.style.display='none'};
+const helpBox=document.createElement('div');helpBox.id='edhelp';document.body.appendChild(helpBox);
+const HELP={place:['Move furniture','Tap a table or stool in the game. A yellow box shows it is picked.','Press Left, Forward, Back, Right to move it. "Forward" means away from you, where you are looking.','Press "Step" to change how far it moves each press.','Press "Bring to me" to put it 2 metres in front of you.','Press Turn to rotate a stool. Press Undo if you make a mistake.','Your changes are saved on this phone automatically.','When you are happy: press "Copy for game" and send me the text.','You can still walk and look around while this is open.'],
+ cuts:['Make a cutscene','Press New. Then press the "＋" buttons on the right to add blocks. Each block is one thing that happens.','Say = a caption. Lights = flicker. Shadow figure = a scare. Sound = a sound.','For Camera look and Go to place: walk and look where you want, open the block, press "Record view".','Use ▲ ▼ to change the order. ✕ deletes a block.','Press ▶ Play to watch it. Wait first until the opening scene has finished.','When you like it: press Copy and send me the text.']};
+const showHelp=k=>{const h=HELP[k];helpBox.innerHTML='<b style="color:#F2B531;font-size:16px">'+h[0]+'</b><ol style="margin:8px 0 12px;padding-left:20px;line-height:1.5">'+h.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ol>';const b=document.createElement('button');b.textContent='Got it';b.className='gold';b.onclick=()=>{helpBox.style.display='none'};helpBox.append(b);helpBox.style.display='block'};
 
 const el=(tag,props,...kids)=>{const e=document.createElement(tag);if(props)Object.assign(e,props);for(const k of kids)e.append(k);return e};
 const btn=(label,fn,cls)=>{const b=el('button',{textContent:label,className:cls||''});b.onclick=ev=>{ev.stopPropagation();fn()};return b};
@@ -103,23 +109,24 @@ function fields(b,i){
   return w}
 
 const tabs=()=>{const w=el('span',{style:'display:flex;gap:4px'});
-  for(const [k,l] of [['cuts','Cutscenes'],['place','Place']]){const b=btn(l,()=>{tab=k;if(ZS.mover)ZS.mover.setMode(k==='place');render()},k===tab?'gold':'');w.append(b)}return w};
+  for(const [k,l] of [['cuts','Cutscenes'],['place','Place']]){const b=btn(l,()=>{tab=k;if(ZS.mover)ZS.mover.setMode(k==='place');render();try{if(!localStorage['lo_help_'+k]){localStorage['lo_help_'+k]=1;showHelp(k)}}catch(_){}},k===tab?'gold':'');w.append(b)}w.append(btn('? Help',()=>showHelp(tab),''));return w};
 function renderPlace(){
   const pl=ZS.mover;panel.innerHTML='';
   if(!pl){panel.append(el('div',{className:'bar'},el('b',{textContent:'EDITOR',style:'color:#F2B531'}),tabs(),el('small',{textContent:'Place tool is not loaded.'})));return}
   const th=pl.sel();
   const bar=el('div',{className:'bar'});
   bar.append(el('b',{textContent:'EDITOR',style:'color:#F2B531;letter-spacing:2px'}),tabs(),
-    el('span',{textContent:th?'Selected: '+th.label:'Tap a table or stool in the game',style:'flex:1;min-width:120px;'+(th?'color:#F2B531;font-weight:700':'opacity:.7')}),
     btn('Undo',()=>{pl.undo()}),
     btn('Copy for game',()=>{const t=pl.text();txtBox.querySelector('textarea').value=t;txtBox.style.display='flex';try{navigator.clipboard.writeText(t)}catch(_){}},'gold'));
-  const mv=(l,dx,dz)=>btn(l,()=>pl.nudge(dx*step_,dz*step_),'sq');
+  const hint=el('div',{style:'padding:2px 10px 0;font-size:14px;font-weight:700;color:#F2B531'});
+  hint.textContent=th?('Picked: '+th.label+'. Now press the buttons to move it.'):'Step 1: tap a table or a stool in the game.';
+  const mv=(l,dx,dz)=>btn(l,()=>pl.nudge(dx*step_,dz*step_));
   const r2_=el('div',{className:'bar',style:'border:0;gap:5px'});
-  r2_.append(mv('◀',-1,0),mv('▲',0,1),mv('▼',0,-1),mv('▶',1,0),btn('●',()=>pl.bring(2),'sq'),el('span',{style:'width:8px'}),
-    btn('↺',()=>pl.turn(.26),'sq'),btn('↻',()=>pl.turn(-.26),'sq'),el('span',{style:'width:8px'}));
-  for(const [l,v] of [['Small',.05],['Medium',.2],['Big',.6]])r2_.append(btn(l,()=>{step_=v;render()},step_===v?'gold':''));
-  r2_.append(btn('Reset this',()=>pl.reset()));
-  panel.append(bar,r2_);
+  const SN={.05:'Small',.2:'Medium',.6:'Big'};
+  r2_.append(mv('◀ Left',-1,0),mv('▲ Forward',0,1),mv('▼ Back',0,-1),mv('Right ▶',1,0),
+    btn('Bring to me',()=>pl.bring(2)),btn('Turn ↺',()=>pl.turn(.26)),btn('Turn ↻',()=>pl.turn(-.26)),
+    btn('Step: '+SN[step_],()=>{step_=step_===.05?.2:step_===.2?.6:.05;render()}),btn('Reset this',()=>pl.reset()));
+  panel.append(bar,hint,r2_);
   if(!th){r2_.style.opacity=.4}
 }
 function render(){
@@ -149,6 +156,7 @@ function render(){
   panel.append(bar,el('div',{className:'body'},list,add));
 }
 render();
+try{if(!localStorage.lo_help_cuts){localStorage.lo_help_cuts=1;showHelp('cuts')}}catch(_){}
 if(ZS.mover)ZS.mover.onChange=()=>{if(tab==='place')render()};
 window.__ed={cuts:()=>cuts,play,step,tab:t=>{tab=t;if(ZS.mover)ZS.mover.setMode(t==='place');render()}};
 }
