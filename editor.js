@@ -15,7 +15,7 @@ const NEW={say:()=>({t:'say',who:'ATUK',text:'',sec:0}),look:()=>({t:'look',x:P.
 const r1=n=>Math.round(n*100)/100;
 let cuts={};try{cuts=JSON.parse(localStorage.lo_cuts||'{}')}catch(_){cuts={}}
 if(!Object.keys(cuts).length)cuts['Cutscene 1']=[];
-let cur=Object.keys(cuts)[0],sel=-1,playing=false,stop=false,collapsed=false;
+let cur=Object.keys(cuts)[0],sel=-1,playing=false,stop=false,collapsed=false,tab='cuts',step_=.2;
 const save=()=>{try{localStorage.lo_cuts=JSON.stringify(cuts)}catch(_){}};
 
 /* ---------- running a cutscene in the real game ---------- */
@@ -47,6 +47,7 @@ const css=document.createElement('style');css.textContent=`
 #ed{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;flex-direction:column;background:rgba(18,15,26,.96);border-top:1px solid #3a3552;color:#efeaff;font:13px/1.35 system-ui,sans-serif;max-height:44vh}
 #ed button,#ed select,#ed input,#ed textarea{font:inherit;color:#efeaff;background:#2a2540;border:1px solid #3a3552;border-radius:10px;padding:5px 9px;margin:0}
 #ed button{cursor:pointer;box-shadow:none}
+#ed .sq{min-width:40px;font-size:15px}
 #ed .gold{background:#F2B531;color:#111;font-weight:700;border-color:#F2B531}
 #ed .bar{display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap;border-bottom:1px solid #2a2540}
 #ed .body{display:flex;gap:8px;padding:8px;overflow:hidden;min-height:0;flex:1}
@@ -101,12 +102,33 @@ function fields(b,i){
     if(b.t==='scare')w.append(el('small',{textContent:'stays seconds'}),num(b.sec||.9,v=>{b.sec=v}),el('small',{textContent:'metres in front'}),num(b.dist||3,v=>{b.dist=v}),el('small',{textContent:'It appears in front of where you look.'}))}
   return w}
 
+const tabs=()=>{const w=el('span',{style:'display:flex;gap:4px'});
+  for(const [k,l] of [['cuts','Cutscenes'],['place','Place']]){const b=btn(l,()=>{tab=k;if(ZS.mover)ZS.mover.setMode(k==='place');render()},k===tab?'gold':'');w.append(b)}return w};
+function renderPlace(){
+  const pl=ZS.mover;panel.innerHTML='';
+  if(!pl){panel.append(el('div',{className:'bar'},el('b',{textContent:'EDITOR',style:'color:#F2B531'}),tabs(),el('small',{textContent:'Place tool is not loaded.'})));return}
+  const th=pl.sel();
+  const bar=el('div',{className:'bar'});
+  bar.append(el('b',{textContent:'EDITOR',style:'color:#F2B531;letter-spacing:2px'}),tabs(),
+    el('span',{textContent:th?'Selected: '+th.label:'Tap a table or stool in the game',style:'flex:1;min-width:120px;'+(th?'color:#F2B531;font-weight:700':'opacity:.7')}),
+    btn('Undo',()=>{pl.undo()}),
+    btn('Copy for game',()=>{const t=pl.text();txtBox.querySelector('textarea').value=t;txtBox.style.display='flex';try{navigator.clipboard.writeText(t)}catch(_){}},'gold'));
+  const mv=(l,dx,dz)=>btn(l,()=>pl.nudge(dx*step_,dz*step_),'sq');
+  const r2_=el('div',{className:'bar',style:'border:0;gap:5px'});
+  r2_.append(mv('◀',-1,0),mv('▲',0,1),mv('▼',0,-1),mv('▶',1,0),btn('●',()=>pl.bring(2),'sq'),el('span',{style:'width:8px'}),
+    btn('↺',()=>pl.turn(.26),'sq'),btn('↻',()=>pl.turn(-.26),'sq'),el('span',{style:'width:8px'}));
+  for(const [l,v] of [['Small',.05],['Medium',.2],['Big',.6]])r2_.append(btn(l,()=>{step_=v;render()},step_===v?'gold':''));
+  r2_.append(btn('Reset this',()=>pl.reset()));
+  panel.append(bar,r2_);
+  if(!th){r2_.style.opacity=.4}
+}
 function render(){
+  if(tab==='place')return renderPlace();
   panel.innerHTML='';
   const names=Object.keys(cuts);
   const bar=el('div',{className:'bar'});
   const ss=el('select');for(const n of names)ss.append(el('option',{value:n,textContent:n,selected:n===cur}));ss.onchange=()=>{cur=ss.value;sel=-1;render()};
-  bar.append(el('b',{textContent:'EDITOR',style:'color:#F2B531;letter-spacing:2px'}),ss,
+  bar.append(el('b',{textContent:'EDITOR',style:'color:#F2B531;letter-spacing:2px'}),tabs(),ss,
     btn('New',()=>{let n=1;while(cuts['Cutscene '+n])n++;cuts['Cutscene '+n]=[];cur='Cutscene '+n;sel=-1;save();render()}),
     btn('Rename',()=>{const v=prompt('Name',cur);if(v&&!cuts[v]){cuts[v]=cuts[cur];delete cuts[cur];cur=v;save();render()}}),
     btn('Delete',()=>{if(confirm('Delete '+cur+'?')){delete cuts[cur];if(!Object.keys(cuts).length)cuts['Cutscene 1']=[];cur=Object.keys(cuts)[0];sel=-1;save();render()}}),
@@ -127,5 +149,6 @@ function render(){
   panel.append(bar,el('div',{className:'body'},list,add));
 }
 render();
-window.__ed={cuts:()=>cuts,play,step};
+if(ZS.mover)ZS.mover.onChange=()=>{if(tab==='place')render()};
+window.__ed={cuts:()=>cuts,play,step,tab:t=>{tab=t;if(ZS.mover)ZS.mover.setMode(t==='place');render()}};
 }

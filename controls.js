@@ -19,7 +19,7 @@ const up=e=>{if(ZS.stk&&e.pointerId===ZS.stk.id){ZS.stk=null;stickEl.style.displ
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('mousemove',e=>{if(ZS.PC&&document.pointerLockElement===cv&&!CINE.on){P.tx=null;P.fy=null;P.yaw-=e.movementX*.0024;P.pitch=Math.max(-.85,Math.min(.85,P.pitch-e.movementY*.0024))}});
 const keys={};addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
-function tap(x,y){if(ZS.state==='title'||ZS.state==='end')return;
+function tap(x,y){if(ZS.state==='title'||ZS.state==='end'||ZS.placeMode)return;
   ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),camera);ray.layers.mask=camera.layers.mask;
   const hits=ray.intersectObjects(scene.children.filter(o=>o===floor||o.userData.it||o.isGroup&&o!==fan&&o!==fig||o===shutter||o===ledge||o===cup||o===slip),true);
   for(const h of hits){const o=h.object.userData.it;
