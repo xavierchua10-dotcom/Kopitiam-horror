@@ -155,7 +155,10 @@ function update(dt){
 }
 ZS.ema=33;let adT=0;let SHN=0;
 function frame(t){requestAnimationFrame(frame);const raw=t-ZS.last;if(raw<14)return;const dt=Math.min(.07,raw/1000);ZS.last=t;ZS.ema=ZS.ema*.93+Math.min(raw,200)*.07;adT+=raw;
-  if(adT>1800){adT=0;if(ZS.QM==='auto'&&ZS.ema>44&&ZS.RES>.6){ZS.RES=Math.max(.6,ZS.RES-.1);try{localStorage.lo_res=ZS.RES}catch(_){}resize()}}
+  if(adT>1500){adT=0;if(ZS.QM==='auto'){
+    /* Auto smoothness: if frames get slow, step down 1) shadows+haze, 2-4) sharpness; if it stays smooth for ~9s, step back up */
+    if(ZS.cool>0)ZS.cool--;else if(ZS.ema>37&&ZS.AL<4){ZS.AL++;ZS.okT=0;ZS.cool=2;ZS.autoApply()}
+    else if(ZS.ema<24&&ZS.AL>0){ZS.okT+=1.5;if(ZS.okT>=9){ZS.AL--;ZS.okT=0;ZS.cool=2;ZS.autoApply()}}else ZS.okT=0}}
   update(dt);{const inH=P.x>3&&P.x<15.2&&P.z>15&&P.z<23.2;ZS.FIN+=((inH?.3:1)-ZS.FIN)*Math.min(1,dt*3);ZS.HV+=((inH?1:0)-ZS.HV)*Math.min(1,dt*3);
     /* the two shop tube lights are far out of range in the house, so borrow them there: every room stays evenly lit (fades out, hops, fades in) */
     const h=ZS.HV>.5,fd=Math.abs(1-2*ZS.HV),i1=L1.intensity,i2=L2.intensity;if(h){L1.position.set(5.6,2.6,18.2);L2.position.set(11.6,2.6,19.8)}else{L1.position.set(0,2.6,1.4);L2.position.set(0,2.6,-1.7)}

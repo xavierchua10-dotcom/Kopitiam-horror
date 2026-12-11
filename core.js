@@ -9,7 +9,8 @@ try{const p=parseFloat(localStorage.lo_pix);if(p>=.5&&p<=2)ZS.PIX=p;if(localStor
 try{ZS.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:ZS.AA,powerPreference:'low-power'})}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="card"><p>This game needs WebGL, which your browser did not start.</p></div>');throw e}
 ZS.RES=1;try{if(localStorage.lo_res_v!=='3'){localStorage.removeItem('lo_res');localStorage.lo_res_v='3'}const v=parseFloat(localStorage.lo_res);if(v>=.4&&v<=1)ZS.RES=v}catch(_){}
 ZS.QM='auto';try{const v=localStorage.lo_q;if(v==='high'||v==='low')ZS.QM=v}catch(_){}if(ZS.QM==='high')ZS.RES=1;else if(ZS.QM==='low')ZS.RES=.6;
-function resize(){ZS.renderer.setPixelRatio(Math.min(devicePixelRatio||1,ZS.PIX));ZS.renderer.setSize(Math.max(120,Math.round(innerWidth*ZS.RES)),Math.max(200,Math.round(innerHeight*ZS.RES)),false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect>1?68:88;camera.updateProjectionMatrix()}
+ZS.AL=0;ZS.AK=1;ZS.okT=0;ZS.cool=0;ZS.autoApply=()=>{ZS.AK=[1,1,.85,.7,.55][ZS.AL];window.__lite=ZS.AL>=1?1:0;resize()};
+function resize(){ZS.renderer.setPixelRatio(Math.min(devicePixelRatio||1,ZS.PIX*ZS.AK));ZS.renderer.setSize(Math.max(120,Math.round(innerWidth*ZS.RES)),Math.max(200,Math.round(innerHeight*ZS.RES)),false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect>1?68:88;camera.updateProjectionMatrix()}
 const isLand=()=>innerWidth>innerHeight*1.1;
 ZS.PC=matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches&&!/[?&]touch/.test(location.search);if(ZS.PC)document.body.classList.add('pc');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05070a);scene.fog=new THREE.FogExp2(0x05070a,.075);

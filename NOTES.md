@@ -560,3 +560,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 379: phone shadows back on (Build 378 had turned them off by mistake of scope). Dust stays removed, smooth edges stay on.
 - Build 380: phones draw at 1.25x (middle between 1x and 1.5x).
 - Build 381: Settings (gear on the landscape title) now has Sharpness (Low .75 / Medium 1 / Default 1.25 / High 1.5, saved as lo_pix), Shadows on/off (lo_shadow) and Smooth edges on/off (lo_aa, restarts). Phone default stays 1.25, shadows on, smooth edges on.
+- Build 382: Auto quality now steps through levels (1 shadows+haze off, 2-4 sharpness x0.85/.7/.55 on top of the Sharpness setting) when frame time ema>37ms, and steps back up after ~9s under 24ms. Old Auto resolution-drop (saved lo_res) removed.
