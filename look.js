@@ -16,14 +16,14 @@ const {THREE,cv,scene,M,ctex,TABLES,AABB,L1,L2,LZ,applyLights,P,CINE,d1Lorry,G}=
     const sx=(b.max.x-b.min.x)*Math.abs(o.scale.x),sy=(b.max.y-b.min.y)*Math.abs(o.scale.y),sz=(b.max.z-b.min.z)*Math.abs(o.scale.z);
     o.receiveShadow=true;if(sy<2.1&&sx<2.8&&sz<2.8&&sy>.05)o.castShadow=true;m.needsUpdate=true})};
   G.tick.push(dt=>{if(!SH)return;shT-=dt;if(shT<=0){shT=3.5;flag()}
-    const cs=ZS.FXM!=='off'&&!(window.__lite&&ZS.FXM==='auto')&&!/^d4_/.test(ZS.state);if(SH.castShadow!==cs)SH.castShadow=cs;const near=cs&&P.x>-10&&P.x<7&&P.z>-5&&P.z<16?1:0;SH.userData.z=(SH.userData.z||0)+(near-(SH.userData.z||0))*Math.min(1,dt*2.5);SH.intensity=SH.userData.z*Math.min(1,ZS.lightF)*({day:16,dusk:28,night:52})[ZS.TIME||'night']});
+    const cs=ZS.FXM!=='off'&&ZS.PC&&!(window.__lite&&ZS.FXM==='auto')&&!/^d4_/.test(ZS.state);if(SH.castShadow!==cs)SH.castShadow=cs;const near=cs&&P.x>-10&&P.x<7&&P.z>-5&&P.z<16?1:0;SH.userData.z=(SH.userData.z||0)+(near-(SH.userData.z||0))*Math.min(1,dt*2.5);SH.intensity=SH.userData.z*Math.min(1,ZS.lightF)*({day:16,dusk:28,night:52})[ZS.TIME||'night']});
   /* ---- sun / moon through the shop door: one directional light that casts real shadows (same light as fx.js MOONL) ---- */
   try{const SU=ZS.MOONL;if(SU){const c=SU.shadow.camera;SU.shadow.mapSize.set(1024,1024);c.left=-9;c.right=9;c.top=9;c.bottom=-9;c.near=1;c.far=40;SU.shadow.bias=-.0005;SU.shadow.normalBias=.03;SU.target.position.set(0,0,0);
     const SK={day:[0xffe3b0,4.5,4.2,14,2.6,1.1],dusk:[0xff9a50,7,2.6,14,1.8,.8],night:[0x7f98dc,-3,6,14,1.7,1.1]};let sT=0,sOn=false;
     const flagS=()=>{scene.traverse(o=>{if(!o.isMesh||o.userData.__su)return;o.userData.__su=1;const m=o.material;if(!m||m.transparent||Array.isArray(m))return;if(o.isSkinnedMesh||o.isInstancedMesh)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;if(b.max.distanceTo(b.min)>40)return;const w=new T.Vector3();o.getWorldPosition(w);if(w.x<-10||w.x>9||w.z<-6||w.z>9)return;o.castShadow=true;o.receiveShadow=true;m.needsUpdate=true})};
     G.tick.push(dt=>{sT-=dt;if(sT<=0){sT=3.5;flagS()}
       const t=ZS.TIME||'night',k=SK[t]||SK.night,dk=/^d4_(find|atuk|driver)$/.test(ZS.state)?.3:1;
-      const cs=ZS.FXM!=='off'&&!(window.__lite&&ZS.FXM==='auto')&&!/^d4_/.test(ZS.state);
+      const cs=ZS.FXM!=='off'&&ZS.PC&&!(window.__lite&&ZS.FXM==='auto')&&!/^d4_/.test(ZS.state);
       if(SU.castShadow!==cs){SU.castShadow=cs;scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))o.material.needsUpdate=true})}
       SU.color.setHex(k[0]);SU.position.set(k[1],k[2],k[3]);SU.intensity=(cs?k[4]:k[5])*dk;
       if(!cs){SU.position.set(0,9,15);SU.target.position.set(0,0,-3)}else SU.target.position.set(0,0,0)})}}catch(e){}
@@ -59,7 +59,7 @@ const {THREE,cv,scene,M,ctex,TABLES,AABB,L1,L2,LZ,applyLights,P,CINE,d1Lorry,G}=
     for(const [x,w] of [[-4.4,3],[-1.2,3.4],[2.2,3]]){const m=new T.Mesh(new T.PlaneGeometry(w,1.9),new T.MeshBasicMaterial({map:stain,transparent:true,depthWrite:false,opacity:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(x,2.05,-3.93);scene.add(m)}
     const cal=new T.Mesh(new T.PlaneGeometry(.38,.52),new T.MeshBasicMaterial({map:mk(76,104,(x,W,H)=>{x.fillStyle='#e8dfc6';x.fillRect(0,0,W,H);x.fillStyle='#a02a20';x.fillRect(0,0,W,24);x.fillStyle='#fff';x.font='bold 14px sans-serif';x.fillText('JUN',22,17);x.fillStyle='#222';x.font='9px sans-serif';for(let r=0;r<5;r++)for(let c=0;c<7;c++)x.fillText(String(r*7+c+1).padStart(2),5+c*10,40+r*12)})}));cal.position.set(2.6,1.55,-3.92);cal.userData.noSoot=1;scene.add(cal);
     const n=28,pa=new Float32Array(n*3),pg=new T.BufferGeometry();for(let i=0;i<n;i++){pa[i*3]=-1.2+rnd(-2,2);pa[i*3+1]=rnd(.3,2.7);pa[i*3+2]=.4+rnd(-2,2)}pg.setAttribute('position',new T.BufferAttribute(pa,3));
-    const dust=new T.Points(pg,new T.PointsMaterial({color:0xffe9c0,size:.018,transparent:true,opacity:.26,depthWrite:false,blending:T.AdditiveBlending}));scene.add(dust);
+    const dust=new T.Points(pg,new T.PointsMaterial({color:0xffe9c0,size:.018,transparent:true,opacity:.26,depthWrite:false,blending:T.AdditiveBlending}));/* floating dust removed (looked bad) */
     G.tick.push(dt=>{dust.visible=ZS.FXM!=='off'&&P.x>-10&&P.x<7&&P.z>-5&&P.z<9;if(!dust.visible)return;const a=pg.attributes.position.array;for(let i=0;i<n;i++){a[i*3+1]+=dt*.012;a[i*3]+=Math.sin(performance.now()/4000+i)*dt*.01;if(a[i*3+1]>2.8)a[i*3+1]=.3}pg.attributes.position.needsUpdate=true})
   }catch(e){}
 }
