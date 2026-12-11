@@ -66,7 +66,7 @@ function person(x,z,rot,shirt,hair=0x222222,skin=0xc9a27e,o={}){const g=new THRE
   nsph(.18,hm,0,.045,-.03,head,1,.86,1.03,12,7);nsph(.15,hm,0,-.02,-.07,head,1,1,.9,8,6);if(o.hairUp)nsph(.1,hm,0,.16,0,head,1,.6,1,7,5);
   if(o.long)nsph(.19,hm,0,-.17,-.09,head,1,1.55,.8,10,8);
   if(o.tudung){nsph(.2,hm,0,.03,-.05,head,1,.95,1.02,12,8);nsph(.2,hm,0,-.17,-.05,head,1,.62,.95,10,7)}
-  const mouth=nsph(.04,NM(0x3a0f0c),0,-.075,.158,head,1.5,.08,.5,6,4);mouth.visible=false;
+  const mouth=nsph(.058,NM(0x2a0808),0,-.08,.164,head,1.5,.08,.6,8,6);mouth.visible=false;
   if(shirt!==0x050506)polishPerson({body,head,L,R,aL,aR,top,bot,sk,hm},shirt,skin,hair,o);
   g.userData={L,R,aL,aR,body,head,mouth,f0:120,talk:null,sit:!!o.sit};pose(g,0,o.sit?'sit':'stand');g.visible=false;return g}
 function pose(g,t,mode){const u=g.userData,s=mode==='walk'?Math.sin(t):0;u.mode=mode;if(u.rig)u.rig(mode,t);

@@ -554,3 +554,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 373: shutter-knock scene camera now faces Atuk (was looking down the street).
 - Build 374: new ElevenLabs voice lines (voice/v2_1-5.mp3; new file names so phone caches don't serve the old ones).
 - Build 375: Day 1 part 1 voice (wake-up 4 lines + shutter 3 lines, voice/p1_1-7.mp3). Atuk's two lines slowed 12% (atempo 0.88). Subtitle length follows the clip.
+- Build 376: NPC mouth bigger (it did move, but was tiny); recorded voice lines no longer play the synthetic mumble on top (ZS.mute1).

@@ -8,7 +8,7 @@ ZS.OBJB='';const objT=s=>{ZS.OBJB=s;$('obj').textContent=s};
 const VOW=[[730,1090],[530,1840],[270,2290],[570,840],[300,870]];
 function speak(g,dur,f0,vol=1){const u=g.userData,rate=g===atuk?3.4:4.4,n=Math.max(2,Math.round(dur*rate)),seg=dur/n,syl=[];
   for(let k=0;k<n;k++)syl.push([k*seg+Math.random()*seg*.12,seg*(.55+Math.random()*.25),.55+Math.random()*.45]);
-  u.talk={t0:performance.now(),syl,end:dur};if(!ZS.ac)return;const t0=ZS.ac.currentTime+.02;
+  u.talk={t0:performance.now(),syl,end:dur};if(!ZS.ac||ZS.mute1){ZS.mute1=false;return}const t0=ZS.ac.currentTime+.02;
   for(const [st,d,a] of syl){const v=VOW[Math.random()*5|0],f=f0*(1+(Math.random()-.5)*.25)*(1-.1*st/dur);
     const o=ZS.ac.createOscillator(),o2=ZS.ac.createOscillator(),ga=ZS.ac.createGain(),mix=ZS.ac.createGain();o.type=o2.type='sawtooth';o.frequency.value=f;o2.frequency.value=f*1.012;mix.gain.value=.5;o.connect(mix);o2.connect(mix);
     [[v[0],1],[v[1],.5]].forEach(([fc,w])=>{const b=ZS.ac.createBiquadFilter();b.type='bandpass';b.frequency.value=fc;b.Q.value=fc/110;const gg=ZS.ac.createGain();gg.gain.value=w;mix.connect(b);b.connect(gg);gg.connect(ga)});

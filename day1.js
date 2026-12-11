@@ -383,8 +383,8 @@ const VOX={};let voxP=null;
 function voxLoad(){const ac=ZS.ac;if(!ac)return Promise.resolve();try{ac.resume&&ac.resume()}catch(_){}
   return Promise.all([1,2,3,4,5,6,7].map(n=>fetch('voice/p1_'+n+'.mp3').then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>ac.decodeAudioData(ab,ok,no))).then(b=>{VOX[n]=b}).catch(e=>console.warn('vox',n,e))))}
 function vsay(n,text,ms){const b=VOX[n],ac=ZS.ac;let dur=ms;
-  if(b&&ac){try{ac.resume&&ac.resume();const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=1.6;s.connect(g);g.connect(ZS.master);s.start();dur=Math.ceil(b.duration*1000)+450}catch(_){}}
-  return say(text,dur)}
+  if(b&&ac){try{ac.resume&&ac.resume();const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=1.6;s.connect(g);g.connect(ZS.master);s.start();dur=Math.ceil(b.duration*1000)+450;ZS.mute1=true}catch(_){}}
+  const pr=say(text,dur);ZS.mute1=false;return pr}
 async function d1Knock(){ZS.busy=true;ZS.state='d1_knock';if(!voxP)voxP=voxLoad();await Promise.race([voxP,sleep(4000)]);await cineIn();
   /* Atuk waits outside the shutter and teases you; then YOU lift the shutter (d1Open) */
   atuk.visible=true;atuk.rotation.y=yawFrom(1.9,5.0,.9,5.5);
