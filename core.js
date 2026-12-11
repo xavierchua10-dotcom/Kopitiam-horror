@@ -4,7 +4,7 @@ export default function install(ZS){
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const cv=$('c');
 ZS.renderer;
-const PCm=matchMedia('(pointer:fine)').matches;ZS.PIX=PCm?1.5:1;
+const PCm=matchMedia('(pointer:fine)').matches;ZS.PIX=PCm?1.5:1.25;
 try{ZS.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'})}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="card"><p>This game needs WebGL, which your browser did not start.</p></div>');throw e}
 ZS.RES=1;try{if(localStorage.lo_res_v!=='3'){localStorage.removeItem('lo_res');localStorage.lo_res_v='3'}const v=parseFloat(localStorage.lo_res);if(v>=.4&&v<=1)ZS.RES=v}catch(_){}
 ZS.QM='auto';try{const v=localStorage.lo_q;if(v==='high'||v==='low')ZS.QM=v}catch(_){}if(ZS.QM==='high')ZS.RES=1;else if(ZS.QM==='low')ZS.RES=.6;

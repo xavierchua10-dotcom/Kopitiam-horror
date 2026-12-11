@@ -558,3 +558,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 377: phone speed. Phones draw at 1x (was 1.5x) and with no anti-aliasing (PC keeps both): far fewer pixels per frame. Shaders were already pre-compiled (start.js).
 - Build 378: smooth edges (anti-aliasing) back on for phones; phones skip the spotlight/lamp shadows (PC keeps them); the floating dust particles are removed. Phones still draw at 1x.
 - Build 379: phone shadows back on (Build 378 had turned them off by mistake of scope). Dust stays removed, smooth edges stay on.
+- Build 380: phones draw at 1.25x (middle between 1x and 1.5x).
