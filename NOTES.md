@@ -559,3 +559,4 @@ A short, story-based 3D horror game set in a Malaysian kopitiam. The player live
 - Build 378: smooth edges (anti-aliasing) back on for phones; phones skip the spotlight/lamp shadows (PC keeps them); the floating dust particles are removed. Phones still draw at 1x.
 - Build 379: phone shadows back on (Build 378 had turned them off by mistake of scope). Dust stays removed, smooth edges stay on.
 - Build 380: phones draw at 1.25x (middle between 1x and 1.5x).
+- Build 381: Settings (gear on the landscape title) now has Sharpness (Low .75 / Medium 1 / Default 1.25 / High 1.5, saved as lo_pix), Shadows on/off (lo_shadow) and Smooth edges on/off (lo_aa, restarts). Phone default stays 1.25, shadows on, smooth edges on.

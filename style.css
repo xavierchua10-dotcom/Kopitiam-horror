@@ -160,3 +160,9 @@ body.pc #prompt{background:none;border:0;pointer-events:none;cursor:default;text
 body.free #top{display:none!important}
 
 #ldbar{width:200px;height:4px;background:#2a2433;border-radius:2px;overflow:hidden;margin-top:10px}#ldfill{display:block;height:100%;width:0;background:var(--acc,#F2B531);transition:width .25s}.card button:disabled{opacity:.55}
+
+/* graphics rows in settings */
+.seg{display:inline-flex;gap:0;margin-top:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.seg button{margin:0;padding:7px 14px;font-size:12px;font-weight:600;border:0;background:transparent;color:var(--mut);border-radius:999px;box-shadow:none;letter-spacing:.3px}
+.seg button.on{background:rgba(255,255,255,.14);color:var(--txt)}
+#settings .srow+.srow{margin-top:clamp(8px,2.4vh,14px)}

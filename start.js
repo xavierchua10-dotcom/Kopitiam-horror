@@ -47,6 +47,13 @@ fxMark();qMark();
 document.querySelectorAll('#cq button').forEach(x=>{x.classList.toggle('on',(x.dataset.s==='1')===ZS.SMOOTH);x.addEventListener('click',()=>{if((x.dataset.s==='1')===ZS.SMOOTH)return;try{localStorage.lo_smooth=x.dataset.s}catch(_){}location.reload()})});
 /* the landscape title: the first tap turns the phone sideways and shows this screen with the title theme; the next tap starts the game */
 /* settings: a gear on the title screens opens one Quality choice (it reuses the Auto / High / Low buttons) */
+/* graphics rows: Sharpness (pixel ratio), Shadows, Smooth edges (restarts) */
+const sqs=[...document.querySelectorAll('#sq button')],hqs=[...document.querySelectorAll('#hq button')],aqs=[...document.querySelectorAll('#aq button')];
+const gMark=()=>{sqs.forEach(x=>x.classList.toggle('on',Math.abs(parseFloat(x.dataset.p)-ZS.PIX)<.01));hqs.forEach(x=>x.classList.toggle('on',(x.dataset.h==='1')===ZS.SHAD));aqs.forEach(x=>x.classList.toggle('on',(x.dataset.a==='1')===ZS.AA))};
+sqs.forEach(x=>x.addEventListener('click',()=>{ZS.PIX=parseFloat(x.dataset.p);try{localStorage.lo_pix=ZS.PIX}catch(_){}resize();gMark()}));
+hqs.forEach(x=>x.addEventListener('click',()=>{ZS.SHAD=x.dataset.h==='1';try{localStorage.lo_shadow=ZS.SHAD?'1':'0'}catch(_){}gMark()}));
+aqs.forEach(x=>x.addEventListener('click',()=>{const on=x.dataset.a==='1';if(on===ZS.AA)return;try{localStorage.lo_aa=on?'1':'0'}catch(_){}location.reload()}));
+gMark();
 const GEAR=$('gear'),SET=$('settings');
 const nowTxt=()=>{const f=ZS.FXM;$('snow').textContent='Now: '+Math.round(ZS.RES*100)+'% resolution \u00b7 effects '+(f==='off'?'off':f==='full'?'on':'auto')};
 GEAR.addEventListener('click',e=>{e.stopPropagation();nowTxt();SET.classList.add('on')});
