@@ -2,11 +2,16 @@ extends Node3D
 # One character: a Mixamo-rigged model with Idle / Walk Formal / Sitting Idle.
 
 const SIT_FWD := 0.24
+const ACT := preload("res://acting.gd")
 
 var inner := Node3D.new()
 var holder := Node3D.new()
 var anim: AnimationPlayer
 var mode := ""
+var act: SkeletonModifier3D
+var skel: Skeleton3D
+var f0 := 110.0
+var _mumble := 0
 
 func setup(path: String, height: float) -> void:
 	add_child(inner)
@@ -15,7 +20,7 @@ func setup(path: String, height: float) -> void:
 	var model: Node3D = load(path).instantiate()
 	holder.add_child(model)
 	anim = model.find_children("*", "AnimationPlayer", true, false)[0]
-	var skel: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
+	skel = model.find_children("*", "Skeleton3D", true, false)[0]
 	var xf := Transform3D.IDENTITY
 	var n: Node = skel
 	while n != model:
@@ -30,6 +35,9 @@ func setup(path: String, height: float) -> void:
 	var k := height / (hi - lo)
 	model.scale = Vector3.ONE * k
 	model.position.y = -lo * k
+	act = ACT.new()
+	act.npc = self
+	skel.add_child(act)
 	for a in anim.get_animation_list():
 		_prepare(anim.get_animation(a))
 	pose("stand")
@@ -55,6 +63,25 @@ func pose(m: String) -> void:
 	var clip: String = {"walk": "Walk Formal", "sit": "Sitting Idle"}.get(m, "Idle")
 	if anim.has_animation(clip):
 		anim.play(clip, 0.2)
+
+func bone_world(n: String) -> Vector3:
+	var i := skel.find_bone("mixamorig" + n)
+	return skel.global_transform * skel.get_bone_global_pose(i).origin
+
+# move head and hand, and mumble if there is no recorded voice for the line
+func talk(secs: float, mumble: bool, sound: Callable) -> void:
+	_mumble += 1
+	var mine := _mumble
+	act.talk_left = secs
+	if not mumble:
+		return
+	var until := Time.get_ticks_msec() + int(secs * 1000.0 / Engine.time_scale)
+	while mine == _mumble and visible and Time.get_ticks_msec() < until:
+		sound.call("vow%d" % (randi() % 5), f0 / 110.0 * randf_range(0.9, 1.12))
+		await get_tree().create_timer(randf_range(0.17, 0.27)).timeout
+
+func nod() -> void:
+	act.nod_t = 0.0
 
 func place(x: float, z: float, ry: float, m := "stand") -> void:
 	position = Vector3(x, 0, z)

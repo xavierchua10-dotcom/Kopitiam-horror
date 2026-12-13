@@ -26,6 +26,8 @@ const CHAT := {
 	"mei": ["My daughter's birthday is next week. I must buy a cake.", "She wants a chocolate one. She always does."],
 }
 
+const SPEAKERS := {"ATUK": "atuk", "AH SENG": "seng", "MAK CIK": "mak", "RAJ": "raj", "PAK HASSAN": "hassan", "MEI LING": "mei"}
+
 var chores: Array = []
 var ci := 0
 var close_i := 0
@@ -162,6 +164,11 @@ func say(line: String, secs := 2.6, clip := "") -> void:
 	if clip != "" and voice_lines:
 		secs = g.voice(clip) + 0.45
 	g.ui.subtitle(line, secs)
+	var who: String = SPEAKERS.get(line.get_slice(":", 0), "")
+	if who != "" and npc(who).visible:
+		var far := Vector2(npc(who).position.x - g.px, npc(who).position.z - g.pz).length()
+		var db := linear_to_db(clampf(2.2 / (1.0 + far), 0.15, 1.0)) - 6.0
+		npc(who).talk(clampf(line.length() * 0.06, 0.8, secs - 0.3), clip == "", func(n, p): g.sfx(n, db, p))
 	await g.wait(secs)
 
 func objective(t: String) -> void:
@@ -407,7 +414,7 @@ func _open_shutter() -> void:
 	await g.cam_to(g.px, g.pz, g.yaw_from(g.px, g.pz, 0, 3.9), 0.05, 0.7)
 	_shutter_shut(false)
 	g.sfx("screech_drag", -5.0)
-	await _shutter_to(3.6, 1.9)
+	await _lift(3.6, 1.9)
 	_atuk_walks_in()
 	await g.cam_to(g.px, g.pz, 0.0, 0.03, 0.5)
 	state = "d1_greet"
@@ -521,8 +528,10 @@ func _ch_sugar() -> void:
 	var lid: Node3D = g.node("JarLid")
 	var p := lid.position
 	await _gate("Open the jar")
+	g.hands.act("reach", 0.9)
 	await g.tween(0.35, func(k): lid.position = p + Vector3(-0.28, -0.1, 0.1) * k)
 	await _gate("Pour the sugar")
+	g.hands.act("kopi", 2.6)
 	var bag := _box(Vector3(0.14, 0.2, 0.07), "e0d2a8", Vector3(0.52, 1.35, -6.3))
 	g.sfx("pour", -8.0)
 	await g.tween(0.7, func(k): bag.rotation.z = -1.0 * k)
@@ -538,9 +547,15 @@ func _ch_wipe() -> void:
 	g.tween(1.1, func(k): g.eye = 1.6 - 0.38 * k)
 	await g.cam_to(2.8, -0.9, 0.0, -0.8, 1.1)
 	var stain: MeshInstance3D = g.node("Stain") as MeshInstance3D
-	await _swipe("Swipe left and right to wipe", 3.0, func(k, _s):
+	var cloth := _box(Vector3(0.17, 0.03, 0.15), "e9e4d2", Vector3(0, -0.27, -0.73), g.camera)
+	g.hands.hold("wipe")
+	await _swipe("Swipe left and right to wipe", 3.0, func(k, s):
+		g.hands.sweep = s
+		cloth.position.x = s * 0.22
 		if stain:
 			stain.transparency = k)
+	cloth.queue_free()
+	g.hands.release()
 	if stain:
 		stain.visible = false
 	await g.tween(0.5, func(k): g.eye = 1.22 + 0.38 * k)
@@ -550,6 +565,7 @@ func _ch_stock() -> void:
 	await g.cam_to(-3.45, -5.55, g.yaw_from(-3.45, -5.55, -3.75, -6.6), -0.12, 1.1)
 	var bag := _box(Vector3(0.15, 0.22, 0.08), "5a3a22", Vector3(-3.75, 1.05, -6.5))
 	await _gate("Take the bag")
+	g.hands.act("reach", 1.0)
 	await g.tween(0.7, func(k): bag.position = Vector3(-3.75, 1.05, -6.5).lerp(Vector3(-3.56, 1.38, -6.2), k))
 	await say("The last bag of kopi powder.", 1.9)
 	await say("Taped to the sack, in Atuk's writing: \"Driver always tired. Give him free kopi.\"", 3.8)
@@ -560,6 +576,7 @@ func _ch_refill() -> void:
 	var bag := _box(Vector3(0.15, 0.22, 0.08), "5a3a22", Vector3(-1.1, 1.2, -8.0))
 	await _gate("Pour the powder")
 	g.sfx("pour", -8.0)
+	g.hands.act("kopi", 2.6)
 	await g.tween(0.5, func(k): bag.position = Vector3(-1.1, 1.2, -8.0).lerp(Vector3(-1.4, 1.5, -8.4), k))
 	await g.tween(2.3, func(k): bag.rotation.z = minf(1.0, k * 4.0))
 	bag.queue_free()
@@ -571,6 +588,7 @@ func _take_order(k: String) -> void:
 	await g.cam_to(x, -5.0, g.yaw_from(x, -5.0, d.hx, -3.3), -0.02, 0.9)
 	await say("%s: %s" % [d.who, d.ord], maxf(2.8, d.ord.length() * 0.065))
 	order_labels[k] = g.ui.order_add(d.note)
+	npc(k).nod()
 	await g.wait(0.8)
 	await say("YOU: Coming right up.", 1.8)
 	_sit_down(k)
@@ -584,8 +602,10 @@ func _toast() -> void:
 	await g.cam_to(1.62, -5.35, g.yaw_from(1.62, -5.35, 1.62, -6.25), -0.62, 1.1)
 	var bread := _box(Vector3(0.1, 0.1, 0.02), "d09a48", Vector3(1.62, 1.3, -6.3))
 	await _gate("Put the bread in")
+	g.hands.act("reach", 0.9)
 	await g.tween(0.5, func(k): bread.position.y = lerpf(1.3, 1.07, k))
 	await _gate("Push the lever")
+	g.hands.act("reach", 0.8)
 	await g.tween(0.3, func(k): bread.position.y = lerpf(1.07, 1.02, k))
 	await g.wait(2.0)
 	g.sfx("ting", -8.0, 0.8)
@@ -598,16 +618,31 @@ func _make(k: String) -> void:
 	var x := -0.95 if k == "mak" else -1.4
 	var from := x + 0.45
 	await g.cam_to(from, -7.7, g.yaw_from(from, -7.7, x, -8.4), -0.5, 1.1)
+	var atuk := npc("atuk")
+	var seat := atuk.position
+	var seat_ry := atuk.rotation.y
+	var watching := k == "mak"
+	if watching:
+		await _fade(1.0, 0.25)
+		atuk.place(-1.9, -7.75, g.yaw_from(-1.9, -7.75, x, -8.2))
+		await _fade(0.0, 0.35)
 	var cup := _cup("2a1608", Vector3(x, 0.965, -8.36))
 	var liquid: MeshInstance3D = cup.get_child(2)
 	liquid.visible = false
 	await _gate("Scoop 1 of 2")
+	g.hands.act("reach", 0.8)
 	await g.wait(0.4)
 	await _gate("Scoop 2 of 2")
+	g.hands.act("reach", 0.8)
 	if k == "mak":
+		await g.look(-1.9, -7.75, -0.08, 0.6)
+		atuk.act.reach_to = Vector3(x, 1.35, -8.3)
 		await say("ATUK: Higher, cucu. Pull it higher. My father taught me this. Now I teach you.", 3.6)
+		atuk.act.reach_to = null
 		await say("ATUK: Your mama says I should rest. But who will teach you my kopi?", 3.4)
+		await g.look(x, -8.4, -0.5, 0.6)
 	await _gate("Pour hot water")
+	g.hands.act("kopi", 2.6)
 	liquid.visible = true
 	liquid.material_override = _mat(d.col)
 	var stream := _cyl(0.006, 0.006, 0.16, d.col, Vector3(x, 1.11, -8.36))
@@ -616,13 +651,20 @@ func _make(k: String) -> void:
 	stream.queue_free()
 	await say(d.done, 2.6)
 	cup.queue_free()
+	if watching:
+		atuk.nod()
+		await g.wait(0.7)
+		await _fade(1.0, 0.25)
+		atuk.place(seat.x, seat.z, seat_ry)
+		await _fade(0.0, 0.35)
 	_hold_tray(d)
 	await say("On the tray. Now take it over.", 1.8)
 
 func _hold_tray(d: Dictionary) -> void:
+	g.hands.hold("tray")
 	held = Node3D.new()
 	g.camera.add_child(held)
-	held.position = Vector3(0, -0.4, -0.72)
+	held.position = Vector3(0, -0.35, -0.72)
 	held.rotation.x = 0.1
 	_box(Vector3(0.5, 0.02, 0.34), "8a6a44", Vector3.ZERO, held)
 	var c := _cup(d.col, Vector3.ZERO)
@@ -636,6 +678,8 @@ func _serve(k: String) -> void:
 	var d: Dictionary = DRINKS[k]
 	await g.cam_to(d.stand[0], d.stand[1], g.yaw_from(d.stand[0], d.stand[1], d.table[0], d.table[1]), -0.3, 1.0)
 	await _gate("Put it down")
+	g.hands.release()
+	g.hands.act("serve", 0.9)
 	var at := Vector3(lerpf(d.table[0], -3.0, 0.8) + 0.18, 0.78, lerpf(d.table[1], -1.8, 0.8))
 	var c := _cup(d.col, at)
 	g.sfx("clink", -5.0)
@@ -647,8 +691,10 @@ func _serve(k: String) -> void:
 	held = null
 	var note: Label = order_labels[k]
 	note.modulate.a = 0.45
-	await g.look(d.table[0], d.table[1], -0.1, 0.6)
+	await g.look(d.table[0], d.table[1], -0.4, 0.6)
+	npc(k).nod()
 	await say("%s: %s" % [d.who, d.line], clampf(d.line.length() * 0.07, 3.0, 6.5))
+	await _drink(k, c)
 
 # drag left and right until the bar fills
 func _swipe(text: String, screens: float, apply: Callable) -> void:
@@ -674,6 +720,48 @@ func _swipe(text: String, screens: float, apply: Callable) -> void:
 		apply.call(prog, side)
 	g.ui.help("", 0)
 
+# reach for the cup, lift it, sip, put it back
+func _drink(k: String, cup: Node3D) -> void:
+	var p := npc(k)
+	var home: Vector3 = cup.position
+	var front := Vector3(-sin(p.rotation.y), 0, -cos(p.rotation.y))
+	var grip := front * 0.035 + Vector3(0, 0.045, 0)   # where the cup sits in the hand
+	var at_table: Vector3 = home - grip
+	var saucer: Node3D = cup.get_child(0)
+	p.act.reach_to = at_table
+	await g.wait(0.6)
+	var mouth: Vector3 = p.bone_world("Head") + front * 0.11 + Vector3(0, -0.06, 0)
+	saucer.reparent(g)    # the saucer stays on the table
+	await g.tween(0.7, func(t):
+		p.act.reach_to = at_table.lerp(mouth, g.ease_io(t))
+		cup.position = home.lerp(p.act.hand_at + grip, minf(1.0, t * 4.0)))
+	g.sfx("ting", -22.0, 0.6)
+	var tip := Vector3.UP.cross(-front).normalized()
+	await g.tween(0.9, func(t):
+		cup.basis = Basis(tip, sin(t * PI) * 0.6)
+		cup.position = p.act.hand_at + grip)
+	cup.basis = Basis.IDENTITY
+	await g.tween(0.7, func(t):
+		p.act.reach_to = mouth.lerp(at_table, g.ease_io(t))
+		cup.position = (p.act.hand_at + grip).lerp(home, maxf(0.0, t * 3.0 - 2.0)))
+	cup.position = home
+	saucer.reparent(cup)
+	cup.move_child(saucer, 0)
+	g.sfx("clink", -12.0)
+	p.act.reach_to = null
+
+# hands on the shutter handle while it moves
+func _hands_follow_shutter(secs: float) -> void:
+	var s: Node3D = g.node("Shutter")
+	g.hands.act("lift", secs * 0.65)
+	await g.tween(secs, func(_k):
+		var handle := Vector3(0, s.position.y - 1.12, 3.96)
+		g.hands.lift_target = g.camera.global_transform.affine_inverse() * handle)
+
+func _lift(y: float, secs: float) -> void:
+	_hands_follow_shutter(secs)
+	await _shutter_to(y, secs)
+
 # ---------------------------------------------------------------- bathroom, evening, lorry, blackout
 func _bath() -> void:
 	g.busy = true
@@ -682,6 +770,7 @@ func _bath() -> void:
 	await g.flicker([0.8, 0.15, 0.6, 0.1, 0.5, 0.9, 0.2, 0.7], 0.14)
 	await say("YOU: Loose bulb again...", 1.8)
 	await _gate("Tighten the bulb")
+	g.hands.act("reach", 0.9)
 	await g.flicker([0.2, 1.0, 0.3, 1.0, 1.0], 0.12)
 	var tap: Node3D = g.node("TapStream")
 	if tap:
@@ -692,6 +781,7 @@ func _bath() -> void:
 	await say("YOU: ...the tap is running.", 1.8)
 	await say("You didn't turn it on.", 2.2)
 	await _gate("Turn it off")
+	g.hands.act("reach", 0.9)
 	if tap:
 		tap.visible = false
 	await g.wait(0.9)
@@ -784,6 +874,7 @@ func _fuse() -> void:
 	await g.cam_to(-4.15, 0.5, g.yaw_from(-4.15, 0.5, -4.9, 0.5), -0.1, 1.5)
 	await say("The breaker is warm to the touch.", 2.0)
 	await _gate("Flip the breaker")
+	g.hands.act("reach", 0.9)
 	_hide_crowd()
 	await g.flicker([0.3, 0.0, 0.8, 0.0, 0.0, 0.6, 1.0, 0.2, 1.0])
 	clock("5:55 PM")
@@ -858,14 +949,18 @@ func _mop() -> void:
 	_cyl(0.018, 0.018, 1.15, "8a6a44", Vector3(0, -0.1, 0), mop)
 	_box(Vector3(0.3, 0.12, 0.14), "d8d6cc", Vector3(0, -0.7, 0), mop)
 	wet.visible = true
+	g.hands.hold("mop")
 	var m: StandardMaterial3D = wet.material_override
 	await _swipe("Swipe left and right to mop", 5.0, func(k, s):
+		g.hands.sweep = s
+		mop.position.x = 0.24 + s * 0.1
 		g.px = lerpf(g.px, 1.7 - 2.7 * k, 0.1)
 		g.yaw = PI / 2 + 0.1 + s * 0.16
 		mop.rotation = Vector3(-0.3, 0, -0.12 + s * 0.2)
 		mop.position.x = 0.24 + s * 0.1
 		m.albedo_color.a = minf(0.3, k * 0.9))
 	mop.queue_free()
+	g.hands.release()
 	await g.tween(0.9, func(k): m.albedo_color.a = 0.3 * (1.0 - k))
 	wet.visible = false
 	await g.tween(0.4, func(k): g.eye = 1.32 + 0.28 * k)
@@ -895,6 +990,7 @@ func _cups() -> void:
 			if not hit.is_empty():
 				left.erase(hit)
 				g.sfx("clink", -7.0, randf_range(0.9, 1.2))
+				g.hands.act("reach", 0.7)
 				hit[1].queue_free()
 				var m: MeshInstance3D = hit[0]
 				var p0 := m.position
@@ -911,6 +1007,7 @@ func _cups() -> void:
 func _bag_up() -> void:
 	await g.cam_to(g.px, g.pz, g.yaw_from(g.px, g.pz, 4.5, -2.2), -0.6, 0.8)
 	await _gate("Pick up the bag")
+	g.hands.hold("bag")
 	trash_bag.visible = false
 	g.sfx("bag", -3.0)
 	held = Node3D.new()
@@ -922,6 +1019,7 @@ func _back_door() -> void:
 	g.noclip = true
 	await g.cam_to(g.px, g.pz, g.yaw_from(g.px, g.pz, 5.05, -5.1), -0.08, 0.7)
 	await _gate("Open the door")
+	g.hands.act("reach", 0.9)
 	g.sfx("door_squeak", -2.0)
 	await _door("LaneDoor", 0.35, 0.9)
 	g.set_block("lane", [4.92, 5.18, -5.68, -4.52], false)
@@ -933,6 +1031,8 @@ func _throw_bag() -> void:
 	g.noclip = true
 	await g.cam_to(8.2, -7.4, g.yaw_from(8.2, -7.4, 8.9, -8.7), -0.3, 1.2)
 	await _gate("Throw it in")
+	g.hands.release()
+	g.hands.act("reach", 0.8)
 	g.sfx("bag", -3.0)
 	g.sfx("thud", -6.0)
 	if held:
@@ -987,6 +1087,7 @@ func _lock_up() -> void:
 	await g.cam_to(0.3, 5.2, g.yaw_from(0.3, 5.2, 0, 3.9), 0.1, 0.9)
 	g.tween(1.8, func(k): g.pitch = 0.1 - 0.25 * k)
 	g.sfx("shutter_motor", -2.0)
+	_hands_follow_shutter(1.8)
 	await _shutter_to(1.2, 1.8)
 	_shutter_shut(true)
 	g.sfx("switch", -4.0)
@@ -1003,6 +1104,7 @@ func _come_home() -> void:
 	await g.cine_in()
 	await g.cam_to(6.3, 12.6, g.yaw_from(6.3, 12.6, 6.1, 15), 0.0, 0.9)
 	await say("The door is locked. Atuk is already home.", 2.2)
+	g.hands.act("knock", 2.3)
 	g.knock(3)
 	await say("Knock. Knock. Knock.", 2.4)
 	var a := npc("atuk")

@@ -4,6 +4,7 @@ extends Node3D
 const NPC := preload("res://npc.gd")
 const UI := preload("res://ui.gd")
 const STORY := preload("res://day1.gd")
+const HANDS := preload("res://hands.gd")
 const EYE_H := 1.6
 const RADIUS := 0.32
 const SKY := {
@@ -18,6 +19,7 @@ var world: Node3D
 var only_shop: Array = []
 var only_home: Array = []
 var camera := Camera3D.new()
+var hands: Node3D
 var env := Environment.new()
 var sun := DirectionalLight3D.new()
 var lamps: Array = []
@@ -81,6 +83,9 @@ func _ready() -> void:
 	camera.far = 90
 	camera.current = true
 
+	hands = HANDS.new()
+	camera.add_child(hands)
+
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.fog_enabled = true
@@ -127,6 +132,7 @@ func _ready() -> void:
 		add_child(p)
 		p.setup("res://models/%s.glb" % c[1], c[2])
 		p.visible = false
+		p.f0 = {"seng": 118.0, "mak": 196.0, "raj": 135.0, "hassan": 108.0, "mei": 185.0}.get(c[0], 92.0)
 		npcs[c[0]] = p
 
 	_fit_resolution()
@@ -424,6 +430,7 @@ func _process(dt: float) -> void:
 		fan.rotation.y += dt * 2.2 * maxf(light_level, 0.15)
 	_update_prompt()
 	_update_marker()
+	_update_gaze()
 
 func _update_prompt() -> void:
 	var best := {}
@@ -441,6 +448,15 @@ func _update_prompt() -> void:
 	ui.prompt.visible = not best.is_empty()
 	if ui.prompt.visible:
 		ui.set_prompt(best.label.call())
+
+# people near you turn their heads your way
+func _update_gaze() -> void:
+	for n in npcs:
+		if n == "shadow":
+			continue
+		var p: Node3D = npcs[n]
+		var close: bool = p.visible and Vector2(p.position.x - px, p.position.z - pz).length() < 4.5
+		p.act.gaze = camera.global_position if close else null
 
 # gold diamond over the current goal; sticks to the screen edge when it is behind you
 func _update_marker() -> void:
