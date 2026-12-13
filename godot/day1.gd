@@ -28,6 +28,8 @@ const CHAT := {
 
 const SPEAKERS := {"ATUK": "atuk", "AH SENG": "seng", "MAK CIK": "mak", "RAJ": "raj", "PAK HASSAN": "hassan", "MEI LING": "mei"}
 
+const FX := preload("res://fx.gd")
+
 var chores: Array = []
 var ci := 0
 var close_i := 0
@@ -523,48 +525,105 @@ func _gate(label: String) -> void:
 	g.ui.gate_btn.visible = false
 	g.sfx("switch", -10.0)
 
+# move the camera in close so you can see what your chore does
+func _lean(px: float, pz: float, at: Vector3, eye: float, fov: float, secs := 1.0) -> void:
+	var tall: bool = g.camera.fov > 70.0 and get_tree().root.size.y > get_tree().root.size.x
+	var f0: float = g.camera.fov
+	var f1 := fov * (1.6 if tall else 1.0)
+	var e0: float = g.eye
+	g.tween(secs, func(k):
+		g.camera.fov = lerpf(f0, f1, g.ease_io(k))
+		g.eye = lerpf(e0, eye, g.ease_io(k)))
+	var pitch := atan2(at.y - eye, Vector2(at.x - px, at.z - pz).length())
+	await g.cam_to(px, pz, g.yaw_from(px, pz, at.x, at.z), pitch, secs)
+
+# back to normal height and width, standing where the chore started
+func _lean_back(px: float, pz: float, secs := 0.7) -> void:
+	var f0: float = g.camera.fov
+	var tall: bool = get_tree().root.size.y > get_tree().root.size.x
+	var f1 := 88.0 if tall else 68.0
+	var e0: float = g.eye
+	g.tween(secs, func(k):
+		g.camera.fov = lerpf(f0, f1, g.ease_io(k))
+		g.eye = lerpf(e0, 1.6, g.ease_io(k)))
+	await g.cam_to(px, pz, g.yaw, -0.3, secs)
+
+func _stream(from: Vector3, to: Vector3, mesh: Mesh, mat: Material, n: int, spread: float, scl := Vector3.ONE, tumble := true) -> Node3D:
+	var fx = FX.new()
+	g.add_child(fx)
+	fx.spread = spread
+	fx.tumble = tumble
+	fx.stream(from, to, mesh, mat, n, scl)
+	return fx
+
+# carry a prop from one spot and tilt to another
+func _move(n: Node3D, to: Vector3, tilt: float, secs: float) -> void:
+	var from := n.position
+	var t0 := n.rotation.z
+	await g.tween(secs, func(k):
+		n.position = from.lerp(to, g.ease_io(k))
+		n.rotation.z = lerpf(t0, tilt, g.ease_io(k)))
+
 func _ch_sugar() -> void:
-	await g.cam_to(0.6, -5.4, g.yaw_from(0.6, -5.4, 0.6, -6.3), -0.6, 1.0)
+	await _lean(0.68, -5.65, Vector3(0.66, 1.17, -6.3), 1.45, 48.0)
 	var lid: Node3D = g.node("JarLid")
 	var p := lid.position
 	await _gate("Open the jar")
 	g.hands.act("reach", 0.9)
-	await g.tween(0.35, func(k): lid.position = p + Vector3(-0.28, -0.1, 0.1) * k)
+	await g.tween(0.4, func(k): lid.position = p + Vector3(-0.27, -0.2, 0.1) * k)
 	await _gate("Pour the sugar")
 	g.hands.act("kopi", 2.6)
-	var bag := _box(Vector3(0.14, 0.2, 0.07), "e0d2a8", Vector3(0.52, 1.35, -6.3))
+	var box := FX.sugar_box()
+	g.add_child(box)
+	box.position = Vector3(1.0, 1.2, -6.3)
+	await _move(box, Vector3(0.75, 1.3, -6.3), 1.9, 0.7)
+	var white: StandardMaterial3D = FX.mat("fffaf0", 0.5)
+	white.emission_enabled = true
+	white.emission = Color("6a655c")
 	g.sfx("pour", -8.0)
-	await g.tween(0.7, func(k): bag.rotation.z = -1.0 * k)
-	var sugar := _cyl(0.07, 0.07, 0.16, "f4efe0", Vector3(0.6, 0.95, -6.3))
-	await g.tween(1.8, func(k):
-		sugar.scale.y = 0.2 + 0.8 * k
-		sugar.position.y = 0.93 + 0.08 * sugar.scale.y)
-	bag.queue_free()
-	await g.tween(0.35, func(k): lid.position = p + Vector3(-0.28, -0.1, 0.1) * (1.0 - k))
+	var fall := _stream(Vector3(0.66, 1.27, -6.3), Vector3(0.6, 1.0, -6.3), FX.box(Vector3.ONE * 0.008), white, 150, 0.01)
+	var heap: MeshInstance3D = FX.part(g, FX.cyl(0.012, 0.062, 0.05), white, Vector3(0.6, 0.98, -6.3))
+	heap.scale.y = 0.1
+	await g.tween(2.6, func(k):
+		var h := 0.1 + 1.9 * maxf(0.0, k - 0.15) / 0.85
+		heap.scale.y = h
+		heap.position.y = 0.975 + 0.025 * h)
+	fall.stop()
+	await g.wait(0.6)
+	await _move(box, Vector3(1.0, 1.2, -6.3), 0.0, 0.5)
+	box.queue_free()
+	await g.tween(0.4, func(k): lid.position = p + Vector3(-0.27, -0.2, 0.1) * (1.0 - k))
 	await say("The jar was nearly empty. It never runs out, somehow.", 2.4)
+	await _lean_back(0.6, -5.4)
 
 func _ch_wipe() -> void:
-	g.tween(1.1, func(k): g.eye = 1.6 - 0.38 * k)
-	await g.cam_to(2.8, -0.9, 0.0, -0.8, 1.1)
+	await _lean(2.8, -0.95, Vector3(2.8, 0.79, -1.78), 1.45, 56.0)
 	var stain: MeshInstance3D = g.node("Stain") as MeshInstance3D
-	var cloth := _box(Vector3(0.17, 0.03, 0.15), "e9e4d2", Vector3(0, -0.27, -0.73), g.camera)
-	cloth.visible = g.hands.SHOW
+	var cloth: MeshInstance3D = FX.cloth()
+	g.add_child(cloth)
+	cloth.position = Vector3(2.9, 0.79, -1.74)
+	cloth.rotation.y = 0.35
+	cloth.scale = Vector3(1.15, 1.2, 1.15)
 	g.hands.hold("wipe")
 	await _swipe("Swipe left and right to wipe", 3.0, func(k, s):
 		g.hands.sweep = s
-		cloth.position.x = s * 0.22
+		cloth.position = Vector3(2.8 + s * 0.27, 0.79, -1.76 + sin(k * TAU * 2.5) * 0.13)
+		cloth.rotation.y = 0.35 + s * 0.5
 		if stain:
 			stain.transparency = k)
-	cloth.queue_free()
 	g.hands.release()
 	if stain:
 		stain.visible = false
-	await g.tween(0.5, func(k): g.eye = 1.22 + 0.38 * k)
+	await g.wait(0.4)
+	cloth.queue_free()
 	await say("Wipe, wipe. Somebody always spills the teh.", 2.4)
+	await _lean_back(2.8, -0.9)
 
 func _ch_stock() -> void:
 	await g.cam_to(-3.45, -5.55, g.yaw_from(-3.45, -5.55, -3.75, -6.6), -0.12, 1.1)
-	var bag := _box(Vector3(0.15, 0.22, 0.08), "5a3a22", Vector3(-3.75, 1.05, -6.5))
+	var bag := FX.kopi_sack()
+	g.add_child(bag)
+	bag.position = Vector3(-3.75, 1.05, -6.5)
 	await _gate("Take the bag")
 	g.hands.act("reach", 1.0)
 	await g.tween(0.7, func(k): bag.position = Vector3(-3.75, 1.05, -6.5).lerp(Vector3(-3.56, 1.38, -6.2), k))
@@ -573,15 +632,23 @@ func _ch_stock() -> void:
 	bag.queue_free()
 
 func _ch_refill() -> void:
-	await g.cam_to(-0.95, -7.7, g.yaw_from(-0.95, -7.7, -1.4, -8.4), -0.35, 1.1)
-	var bag := _box(Vector3(0.15, 0.22, 0.08), "5a3a22", Vector3(-1.1, 1.2, -8.0))
+	var pot := Vector3(-1.38, 1.3, -8.46)
+	await _lean(-1.05, -7.8, pot + Vector3(0.04, 0.12, 0), 1.6, 48.0)
+	var sack := FX.kopi_sack()
+	g.add_child(sack)
+	sack.position = pot + Vector3(0.38, 0.12, 0.05)
 	await _gate("Pour the powder")
-	g.sfx("pour", -8.0)
 	g.hands.act("kopi", 2.6)
-	await g.tween(0.5, func(k): bag.position = Vector3(-1.1, 1.2, -8.0).lerp(Vector3(-1.4, 1.5, -8.4), k))
-	await g.tween(2.3, func(k): bag.rotation.z = minf(1.0, k * 4.0))
-	bag.queue_free()
+	await _move(sack, pot + Vector3(0.2, 0.2, 0.03), 1.75, 0.8)
+	g.sfx("pour", -8.0)
+	var fall := _stream(pot + Vector3(0.07, 0.19, 0.02), pot, FX.ball(0.012), FX.mat("4a2610", 0.4), 70, 0.018, Vector3(1.0, 0.75, 1.35))
+	await g.tween(2.4, func(k): sack.rotation.z = 1.75 + 0.2 * k)
+	fall.stop()
+	await g.wait(0.6)
+	await _move(sack, pot + Vector3(0.38, 0.12, 0.05), 0.0, 0.5)
+	sack.queue_free()
 	await say("Full again. The machine never runs dry, somehow.", 2.6)
+	await _lean_back(-0.95, -7.7)
 
 func _take_order(k: String) -> void:
 	var d: Dictionary = DRINKS[k]
@@ -630,27 +697,51 @@ func _make(k: String) -> void:
 	var cup := _cup("2a1608", Vector3(x, 0.965, -8.36))
 	var liquid: MeshInstance3D = cup.get_child(2)
 	liquid.visible = false
+	await _lean(x + 0.17, -7.96, Vector3(x + 0.02, 1.09, -8.36), 1.42, 44.0)
+	var powder: StandardMaterial3D = FX.mat("5a3015", 0.9)
+	var heap: MeshInstance3D = FX.part(g, FX.cyl(0.006, 0.042, 0.022), powder, Vector3(x, 1.066, -8.36))
+	heap.visible = false
 	await _gate("Scoop 1 of 2")
 	g.hands.act("reach", 0.8)
-	await g.wait(0.4)
+	await _scoop(x, powder, heap, 0.55)
 	await _gate("Scoop 2 of 2")
 	g.hands.act("reach", 0.8)
+	await _scoop(x, powder, heap, 1.0)
 	if k == "mak":
+		await _lean_back(from, -7.7)
 		await g.look(-1.9, -7.75, -0.08, 0.6)
 		atuk.act.reach_to = Vector3(x, 1.35, -8.3)
 		await say("ATUK: Higher, cucu. Pull it higher. My father taught me this. Now I teach you.", 3.6)
 		atuk.act.reach_to = null
 		await say("ATUK: Your mama says I should rest. But who will teach you my kopi?", 3.4)
 		await g.look(x, -8.4, -0.5, 0.6)
+	await _lean(x + 0.21, -7.9, Vector3(x + 0.08, 1.13, -8.36), 1.45, 48.0)
 	await _gate("Pour hot water")
 	g.hands.act("kopi", 2.6)
+	var kettle := FX.kettle()
+	g.add_child(kettle)
+	kettle.position = Vector3(x + 0.42, 1.2, -8.36)
+	await _move(kettle, Vector3(x + 0.18, 1.25, -8.36), 0.5, 0.7)
+	var water: StandardMaterial3D = FX.mat("9fd4ee", 0.02, 0.2)
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.albedo_color.a = 0.55
+	water.emission_enabled = true
+	water.emission = Color("3a5a6a")
+	g.sfx("pour", -6.0)
+	var fall := _stream(Vector3(x + 0.034, 1.22, -8.36), Vector3(x, 1.045, -8.36), FX.ball(0.0055), water, 160, 0.0, Vector3(1.0, 2.6, 1.0), false)
+	await g.wait(0.6)
 	liquid.visible = true
 	liquid.material_override = _mat(d.col)
-	var stream := _cyl(0.006, 0.006, 0.16, d.col, Vector3(x, 1.11, -8.36))
-	g.sfx("pour", -6.0)
-	await g.tween(2.4, func(t): liquid.position.y = 0.03 + 0.066 * t)
-	stream.queue_free()
+	await g.tween(2.0, func(t):
+		liquid.position.y = 0.03 + 0.068 * t
+		heap.scale = Vector3.ONE * maxf(0.01, 1.0 - t * 1.6))
+	heap.queue_free()
+	fall.stop()
+	await g.wait(0.4)
+	await _move(kettle, Vector3(x + 0.42, 1.2, -8.36), 0.0, 0.5)
+	kettle.queue_free()
 	await say(d.done, 2.6)
+	await _lean_back(from, -7.7)
 	cup.queue_free()
 	if watching:
 		atuk.nod()
@@ -720,6 +811,21 @@ func _swipe(text: String, screens: float, apply: Callable) -> void:
 		g.ui.help(text, prog)
 		apply.call(prog, side)
 	g.ui.help("", 0)
+
+# a spoonful of powder tipped into the cup
+func _scoop(x: float, powder: Material, heap: MeshInstance3D, size: float) -> void:
+	var spoon := FX.spoon()
+	g.add_child(spoon)
+	spoon.position = Vector3(x + 0.2, 1.2, -8.36)
+	await _move(spoon, Vector3(x + 0.02, 1.16, -8.36), 0.2, 0.4)
+	var fall := _stream(Vector3(x + 0.005, 1.15, -8.36), Vector3(x, 1.05, -8.36), FX.box(Vector3.ONE * 0.007), powder, 60, 0.009)
+	await _move(spoon, spoon.position, 0.6, 0.5)
+	heap.visible = true
+	heap.scale = Vector3.ONE * size
+	await g.wait(0.3)
+	fall.stop()
+	await _move(spoon, Vector3(x + 0.2, 1.2, -8.36), 0.0, 0.35)
+	spoon.queue_free()
 
 # reach for the cup, lift it, sip, put it back
 func _drink(k: String, cup: Node3D) -> void:
