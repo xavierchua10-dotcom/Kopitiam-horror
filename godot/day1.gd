@@ -779,7 +779,8 @@ func _serve(k: String) -> void:
 	await _gate("Put it down")
 	g.hands.release()
 	g.hands.act("serve", 0.9)
-	var at := Vector3(lerpf(d.table[0], -3.0, 0.8) + 0.18, 0.78, lerpf(d.table[1], -1.8, 0.8))
+	var seat: Vector3 = npc(k).position    # a little toward the drinker, so the hand reaches it
+	var at := Vector3(lerpf(d.table[0], seat.x, 0.25) + 0.14, 0.78, lerpf(d.table[1], seat.z, 0.25))
 	var c := _cup(d.col, at)
 	g.sfx("clink", -5.0)
 	g.sfx("ting", -10.0)

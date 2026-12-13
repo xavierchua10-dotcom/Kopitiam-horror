@@ -67,6 +67,16 @@ func _process_modification_with_delta(dt: float) -> void:
 		var fore := _bone(sk, "LeftForeArm")
 		_turn(sk, fore, Quaternion(Vector3.RIGHT, -(0.45 + sin(_t * 5.0) * 0.25) * _talk_w))
 
+	# sitting: keep the feet on the floor
+	if npc.mode == "sit":
+		for side in ["Left", "Right"]:
+			var foot := _bone(sk, side + "Foot")
+			var at: Vector3 = sk.global_transform * sk.get_bone_global_pose(foot).origin
+			if at.y < 0.09:
+				at.y = 0.09
+				_limb(sk, _bone(sk, side + "UpLeg"), _bone(sk, side + "Leg"), foot,
+						sk.global_transform.affine_inverse() * at, Vector3(0, 0.3, 1.0), 1.0)
+
 	reach_w += ((1.0 if reach_to != null else 0.0) - reach_w) * minf(1.0, dt * 6.0)
 	if reach_to != null:
 		_last = sk.global_transform.affine_inverse() * (reach_to as Vector3)
@@ -78,9 +88,10 @@ var _last := Vector3.ZERO
 
 # two-bone reach: swing the upper arm, then the forearm, so the right hand lands on the point
 func _arm_to(sk: Skeleton3D, target: Vector3, w: float) -> void:
-	var up := _bone(sk, "RightArm")
-	var fore := _bone(sk, "RightForeArm")
-	var hand := _bone(sk, "RightHand")
+	_limb(sk, _bone(sk, "RightArm"), _bone(sk, "RightForeArm"), _bone(sk, "RightHand"),
+			target, Vector3(-0.6, -1.0, -0.2), w)      # elbow hangs down and out
+
+func _limb(sk: Skeleton3D, up: int, fore: int, hand: int, target: Vector3, pole: Vector3, w: float) -> void:
 	var s := sk.get_bone_global_pose(up).origin
 	var e := sk.get_bone_global_pose(fore).origin
 	var h := sk.get_bone_global_pose(hand).origin
@@ -91,7 +102,6 @@ func _arm_to(sk: Skeleton3D, target: Vector3, w: float) -> void:
 	var dir := to.normalized()
 	var x := (a * a - b * b + d * d) / (2.0 * d)
 	var out := sqrt(maxf(0.0, a * a - x * x))
-	var pole := Vector3(-0.6, -1.0, -0.2)          # elbow hangs down and out
 	pole = (pole - dir * pole.dot(dir)).normalized()
 	var elbow := s + dir * x + pole * out
 	_turn(sk, up, Quaternion.IDENTITY.slerp(Quaternion((e - s).normalized(), (elbow - s).normalized()), w))

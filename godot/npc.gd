@@ -1,7 +1,8 @@
 extends Node3D
 # One character: a Mixamo-rigged model with Idle / Walk Formal / Sitting Idle.
 
-const SIT_FWD := 0.24
+const SIT_FWD := 0.02
+const SIT_HIP := 0.555     # hip joint height when resting on the 46 cm stools
 const ACT := preload("res://acting.gd")
 
 var inner := Node3D.new()
@@ -54,6 +55,14 @@ func _prepare(a: Animation) -> void:
 		for k in a.track_get_key_count(t):
 			var v: Vector3 = a.track_get_key_value(t, k)
 			a.track_set_key_value(t, k, Vector3(first.x, v.y, first.z))
+
+func _process(dt: float) -> void:
+	# settle onto the seat whatever the body size
+	var want := 0.0
+	if mode == "sit":
+		var hip := bone_world("Hips").y - holder.position.y
+		want = SIT_HIP - hip
+	holder.position.y = lerpf(holder.position.y, want, minf(1.0, dt * 8.0))
 
 func pose(m: String) -> void:
 	holder.position.z = SIT_FWD if m == "sit" else 0.0
