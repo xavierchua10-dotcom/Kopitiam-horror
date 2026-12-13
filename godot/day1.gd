@@ -44,7 +44,7 @@ var held: Node3D = null
 var cups2: Array = []
 var bin: Node3D
 var hall_glow: OmniLight3D
-var trash_bag: MeshInstance3D
+var trash_bag: Node3D
 var lorry: Node3D
 var wet: MeshInstance3D
 var cup_dirty: Array = []
@@ -110,12 +110,17 @@ func _build_props() -> void:
 	bin = Node3D.new()
 	g.add_child(bin)
 	bin.position = Vector3(4.5, 0, -2.2)
-	_cyl(0.24, 0.2, 0.62, "777c82", Vector3(0, 0.31, 0), bin)
+	bin.add_child(FX.bin())
 	bin.visible = false
-	trash_bag = _cyl(0.1, 0.22, 0.32, "111114", Vector3(4.5, 0.72, -2.2))
+	trash_bag = FX.rubbish_bag(1.1)
+	g.add_child(trash_bag)
+	trash_bag.position = Vector3(4.12, 0.0, -1.66)
 	trash_bag.visible = false
 	for p in [[-3.15, 1.1], [-2.85, 1.3], [-0.6, -0.05], [-3.1, -1.7], [-2.85, -1.95]]:
-		var c := _cyl(0.06, 0.05, 0.09, "e4e0d2", Vector3(p[0], 0.83, p[1]))
+		var c: Node3D = FX.dirty_cup("4a2a14" if cups2.size() % 2 == 0 else "8a5a32")
+		g.add_child(c)
+		c.position = Vector3(p[0], 0.785, p[1])
+		c.rotation.y = p[0] * 3.0
 		c.visible = false
 		cups2.append(c)
 	var pm := PlaneMesh.new()
@@ -732,6 +737,7 @@ func _make(k: String) -> void:
 	await g.wait(0.6)
 	liquid.visible = true
 	liquid.material_override = _mat(d.col)
+	_steam(cup)
 	await g.tween(2.0, func(t):
 		liquid.position.y = 0.03 + 0.068 * t
 		heap.scale = Vector3.ONE * maxf(0.01, 1.0 - t * 1.6))
@@ -762,6 +768,7 @@ func _hold_tray(d: Dictionary) -> void:
 	var c := _cup(d.col, Vector3.ZERO)
 	c.reparent(held, false)
 	c.position = Vector3(-0.06, 0.012, 0)
+	_steam(c)
 	if d.toast:
 		_cyl(0.09, 0.07, 0.014, "e9e6dc", Vector3(0.13, 0.017, 0.02), held)
 		_box(Vector3(0.09, 0.014, 0.09), "d09a48", Vector3(0.13, 0.031, 0.02), held)
@@ -777,6 +784,7 @@ func _serve(k: String) -> void:
 	g.sfx("clink", -5.0)
 	g.sfx("ting", -10.0)
 	served_cups.append(c)
+	_steam(c)
 	if d.toast:
 		served_cups.append(_box(Vector3(0.09, 0.014, 0.09), "d09a48", at + Vector3(0.14, 0.01, 0)))
 	held.queue_free()
@@ -811,6 +819,11 @@ func _swipe(text: String, screens: float, apply: Callable) -> void:
 		g.ui.help(text, prog)
 		apply.call(prog, side)
 	g.ui.help("", 0)
+
+func _steam(cup: Node3D) -> void:
+	var st: CPUParticles3D = FX.steam(14)
+	cup.add_child(st)
+	st.position = Vector3(0, 0.12, 0)
 
 # a spoonful of powder tipped into the cup
 func _scoop(x: float, powder: Material, heap: MeshInstance3D, size: float) -> void:
@@ -960,11 +973,14 @@ func _look_outside() -> void:
 	await g.cam_to(0.9, 5.2, g.yaw_from(0.9, 5.2, -0.6, -1), 0.0, 1.4)
 	await say("AH SENG: Still no delivery. My boss will complain again.", 2.6)
 	await say("MAK CIK: Then drink first, complain later.", 2.4)
+	g.blackout = true
 	g.set_light(0.0)
 	g.sfx("rumble", -3.0)
 	g.sfx("metal_resonance", -5.0, 0.75)
 	g.sfx("drone_doom", -6.0)
 	await g.wait(1.4)
+	g.sfx("switch", -4.0)
+	g.torch.visible = true
 	await say("RAJ: Hello? What happened to the lights?", 2.2)
 	await say("MEI LING: A power cut...?", 1.8)
 	await g.look(npc("atuk").position.x, npc("atuk").position.z, 0.0, 1.2)
@@ -983,7 +999,9 @@ func _fuse() -> void:
 	await _gate("Flip the breaker")
 	g.hands.act("reach", 0.9)
 	_hide_crowd()
+	g.blackout = false
 	await g.flicker([0.3, 0.0, 0.8, 0.0, 0.0, 0.6, 1.0, 0.2, 1.0])
+	g.torch.visible = false
 	clock("5:55 PM")
 	await g.cam_to(-4.5, 2.5, g.yaw_from(-4.5, 2.5, 0, -0.6), 0.0, 1.5)
 	await g.wait(1.8)
@@ -1022,6 +1040,9 @@ func _closing_start() -> void:
 	state = "d1_close"
 	close_i = 0
 	bin.visible = true
+	for c in cup_dirty:
+		if c:
+			c.visible = false
 	for c in cups2:
 		c.visible = true
 	clock("6:05 PM")
@@ -1076,6 +1097,12 @@ func _mop() -> void:
 func _cups() -> void:
 	var stops := [[[-2.2, 1.2], [0, 1], [-3.0, 1.2]], [[0.0, -0.5], [2], [-0.7, -0.1]], [[-2.0, -1.8], [3, 4], [-3.0, -1.8]]]
 	var got := 0
+	var tray := _clear_tray()
+	var slots := [Vector3(-0.14, 0.012, -0.055), Vector3(0.0, 0.012, -0.055), Vector3(0.14, 0.012, -0.055),
+			Vector3(-0.07, 0.012, 0.06), Vector3(0.07, 0.012, 0.06)]
+	var homes: Array = []
+	for c in cups2:
+		homes.append(c.transform)
 	for s in stops:
 		var at: Array = s[0]
 		await g.cam_to(at[0], at[1], g.yaw_from(at[0], at[1], s[2][0], s[2][1]), -0.55, 1.0)
@@ -1099,27 +1126,46 @@ func _cups() -> void:
 				g.sfx("clink", -7.0, randf_range(0.9, 1.2))
 				g.hands.act("reach", 0.7)
 				hit[1].queue_free()
-				var m: MeshInstance3D = hit[0]
+				var m: Node3D = hit[0]
+				m.reparent(tray)
 				var p0 := m.position
-				var to := Vector3(at[0], p0.y + 0.4, at[1])
-				await g.tween(0.45, func(k): m.position = p0.lerp(to, k))
-				m.visible = false
-				m.position = p0
+				var slot: Vector3 = slots[got]
+				await g.tween(0.45, func(k):
+					m.position = p0.lerp(slot, g.ease_io(k)) + Vector3(0, sin(k * PI) * 0.1, 0)
+					m.scale = Vector3.ONE * lerpf(1.0, 0.68, k)
+					m.basis = Basis(Vector3.UP, m.position.x * 9.0).scaled(Vector3.ONE * lerpf(1.0, 0.68, k)))
 				got += 1
 	g.ui.help("", 0)
-	await g.cam_to(3.0, -2.3, g.yaw_from(3.0, -2.3, 4.5, -2.2), -0.6, 1.3)
+	await g.wait(0.8)
+	for i in cups2.size():
+		cups2[i].reparent(g)
+		cups2[i].transform = homes[i]
+		cups2[i].visible = false
+	tray.queue_free()
+	await g.cam_to(3.0, -2.3, g.yaw_from(3.0, -2.3, 4.35, -1.95), -0.66, 1.3)
 	trash_bag.visible = true
 	await say("All the cups. Into the bin. The bag is full.", 2.4)
 
+func _clear_tray() -> Node3D:
+	var t := Node3D.new()
+	g.camera.add_child(t)
+	t.position = Vector3(0, -0.27, -0.68)
+	t.rotation.x = 0.22
+	var wood: StandardMaterial3D = FX.mat("8a6a44", 0.7)
+	FX.part(t, FX.box(Vector3(0.46, 0.02, 0.26)), wood)
+	for z in [-0.13, 0.13]:
+		FX.part(t, FX.box(Vector3(0.46, 0.04, 0.012)), wood, Vector3(0, 0.012, z))
+	return t
+
 func _bag_up() -> void:
-	await g.cam_to(g.px, g.pz, g.yaw_from(g.px, g.pz, 4.5, -2.2), -0.6, 0.8)
+	await g.cam_to(g.px, g.pz, g.yaw_from(g.px, g.pz, 4.3, -1.9), -0.64, 0.8)
 	await _gate("Pick up the bag")
 	g.hands.hold("bag")
 	trash_bag.visible = false
 	g.sfx("bag", -3.0)
-	held = Node3D.new()
+	held = FX.rubbish_bag(0.8)
 	g.camera.add_child(held)
-	_cyl(0.07, 0.17, 0.24, "111114", Vector3(0.24, -0.38, -0.62), held)
+	held.position = Vector3(0.24, -0.44, -0.68)
 	await say("Heavy. Out the back, then.", 1.9)
 
 func _back_door() -> void:

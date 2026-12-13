@@ -8,8 +8,8 @@ const HANDS := preload("res://hands.gd")
 const EYE_H := 1.6
 const RADIUS := 0.32
 const SKY := {
-	"day": {"bg": "9ea29f", "fog": 0.012, "amb": "c4b8a8", "ab": 0.45, "sun": 0.5},
-	"dusk": {"bg": "b38d73", "fog": 0.015, "amb": "e6c5ab", "ab": 0.45, "sun": 0.3},
+	"day": {"bg": "9ea29f", "fog": 0.012, "amb": "c4b8a8", "ab": 0.65, "sun": 0.5},
+	"dusk": {"bg": "b38d73", "fog": 0.015, "amb": "e6c5ab", "ab": 0.58, "sun": 0.3},
 	"night": {"bg": "05070a", "fog": 0.04, "amb": "4d62a0", "ab": 0.3, "sun": 0.0},
 }
 
@@ -20,6 +20,8 @@ var only_shop: Array = []
 var only_home: Array = []
 var camera := Camera3D.new()
 var hands: Node3D
+var torch := SpotLight3D.new()
+var blackout := false
 var env := Environment.new()
 var sun := DirectionalLight3D.new()
 var lamps: Array = []
@@ -63,6 +65,10 @@ var _music := AudioStreamPlayer.new()
 func _ready() -> void:
 	world = load("res://world/world.glb").instantiate()
 	add_child(world)
+	# the ceilings are one-sided, so the sun shone straight through them onto the walls
+	for o in world.find_children("*", "MeshInstance3D", true, false):
+		if (o.global_transform * o.get_aabb()).position.y > 2.4:
+			o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	# some of these sit inside other nodes, so look all the way down
 	only_shop = world.find_children("L1_*", "Node3D", true, false)
 	only_home = world.find_children("L2_*", "Node3D", true, false)
@@ -86,6 +92,18 @@ func _ready() -> void:
 	hands = HANDS.new()
 	camera.add_child(hands)
 
+	# lights your way when the power is cut
+	torch.position = Vector3(0.12, -0.1, 0)
+	torch.spot_range = 14.0
+	torch.spot_angle = 26.0
+	torch.spot_angle_attenuation = 0.8
+	torch.spot_attenuation = 0.6
+	torch.light_color = Color("fff0d0")
+	torch.light_energy = 6.0
+	torch.shadow_enabled = true
+	torch.visible = false
+	camera.add_child(torch)
+
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.fog_enabled = true
@@ -100,7 +118,7 @@ func _ready() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 
 	# name, position, colour, energy, range
-	for l in [["shop", Vector3(0, 2.6, 0.2), "cfe8ff", 0.9, 8.0], ["kitchen", Vector3(1.25, 2.5, -6.0), "dfeee0", 0.9, 7.0],
+	for l in [["shop", Vector3(0, 2.6, 0.2), "cfe8ff", 0.9, 8.0], ["kitchen", Vector3(1.25, 2.5, -6.0), "dfeee0", 1.15, 7.0],
 			["bath", Vector3(-8.25, 2.3, 2.5), "fff0c0", 0.8, 5.0], ["home", Vector3(9.1, 2.3, 18.0), "f0f7f1", 0.9, 8.0],
 			["room", Vector3(13.1, 2.3, 17.4), "f0f7f1", 0.7, 6.0], ["lane", Vector3(5.6, 2.3, -5.1), "ffd8a0", 0.8, 7.0],
 			["shrine", Vector3(-2.2, 1.35, -3.02), "ff4a26", 1.2, 3.6]]:
@@ -179,6 +197,17 @@ func set_light(f: float) -> void:
 	light_level = f
 	var k: Dictionary = SKY[time_of_day]
 	env.ambient_light_energy = k.ab * lerpf(0.45, 1.0, clampf(f, 0, 1))
+	sun.light_energy = k.sun
+	env.ambient_light_color = Color(k.amb)
+	env.fog_light_color = Color(k.bg)
+	env.background_color = Color(k.bg)
+	if blackout:    # really dark, so the torch matters
+		var n: Dictionary = SKY.night
+		env.ambient_light_color = Color(n.amb)
+		env.ambient_light_energy = n.ab * 0.5
+		env.fog_light_color = Color(n.bg)
+		env.background_color = Color(n.bg)
+		sun.light_energy = 0.0
 	for l in lamps:
 		var on := f
 		if l[2] == "lane" and time_of_day == "day":

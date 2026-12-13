@@ -154,3 +154,125 @@ static func spoon() -> Node3D:
 	part(n, ball(0.028), steel, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.35, 0.8))
 	part(n, box(Vector3(0.12, 0.006, 0.01)), steel, Vector3(0.08, 0.008, 0), Vector3(0, 0, 0.12))
 	return n
+
+# ---------- closing time ----------
+static func ring(parent: Node3D, inner: float, outer: float, m: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
+	var t := TorusMesh.new()
+	t.inner_radius = inner
+	t.outer_radius = outer
+	return part(parent, t, m, pos, rot)
+
+# a used kopitiam cup: saucer, green bands, handle, dregs and a spoon
+static func dirty_cup(dregs := "4a2a14") -> Node3D:
+	var n := Node3D.new()
+	var white := mat("f4f1e8", 0.25)
+	var green := mat("2f7d5b", 0.35)
+	part(n, cyl(0.085, 0.06, 0.012), white, Vector3(0, 0.006, 0))
+	ring(n, 0.074, 0.084, green, Vector3(0, 0.0125, 0))
+	part(n, cyl(0.058, 0.04, 0.085), white, Vector3(0, 0.055, 0))
+	ring(n, 0.05, 0.056, green, Vector3(0, 0.063, 0))
+	ring(n, 0.051, 0.059, green, Vector3(0, 0.097, 0))
+	ring(n, 0.017, 0.028, white, Vector3(0.067, 0.058, 0), Vector3(PI / 2, 0, 0))
+	part(n, cyl(0.05, 0.05, 0.002), mat(dregs, 0.15), Vector3(0, 0.0985, 0))
+	ring(n, 0.038, 0.047, mat("7a4a28", 0.2), Vector3(0.004, 0.0128, 0.003))
+	part(n, box(Vector3(0.11, 0.005, 0.009)), mat("c9ccd1", 0.3, 0.7), Vector3(-0.01, 0.016, 0.062), Vector3(0, 0.35, 0))
+	return n
+
+# a lumpy tied rubbish bag
+static func rubbish_bag(size := 1.0) -> Node3D:
+	var n := Node3D.new()
+	var black := mat("23232b", 0.28, 0.25)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var point := func(i: int, j: int) -> Vector3:
+		var th := PI * float(j) / 12.0
+		var ph := TAU * float(i % 18) / 18.0
+		var bump := 1.0 + 0.16 * sin(ph * 3.0 + th * 4.0) + 0.1 * sin(ph * 7.0 - th * 9.0)
+		if j == 0 or j == 12:
+			bump = 1.0
+		var r := 0.17 * sin(th) * bump
+		var y := 0.15 - 0.16 * cos(th) * (1.0 if th > PI / 2 else 0.75)
+		return Vector3(r * cos(ph), y, r * sin(ph))
+	for i in 18:
+		for j in 12:
+			for q in [[0, 0], [1, 1], [1, 0], [0, 0], [0, 1], [1, 1]]:
+				st.add_vertex(point.call(i + q[0], j + q[1]))
+	st.generate_normals()
+	var body := st.commit()
+	black.cull_mode = BaseMaterial3D.CULL_DISABLED
+	part(n, body, black)
+	part(n, cyl(0.028, 0.06, 0.06), black, Vector3(0, 0.29, 0))
+	ring(n, 0.02, 0.036, mat("c7362b", 0.6), Vector3(0, 0.315, 0))
+	part(n, cyl(0.004, 0.03, 0.08), black, Vector3(0.028, 0.35, 0), Vector3(0, 0, -0.6))
+	part(n, cyl(0.004, 0.03, 0.08), black, Vector3(-0.028, 0.35, 0), Vector3(0, 0, 0.6))
+	n.scale = Vector3.ONE * size
+	return n
+
+# an open green bin with rubbish showing
+static func bin() -> Node3D:
+	var n := Node3D.new()
+	var green := mat("3f7a52", 0.55)
+	var dark := mat("2d5a3c", 0.6)
+	var body := cyl(0.25, 0.2, 0.6)
+	body.cap_top = false
+	green.cull_mode = BaseMaterial3D.CULL_DISABLED
+	part(n, body, green, Vector3(0, 0.3, 0))
+	ring(n, 0.238, 0.278, dark, Vector3(0, 0.6, 0))
+	for i in 12:
+		var a := TAU * i / 12.0
+		part(n, box(Vector3(0.018, 0.46, 0.012)), dark, Vector3(cos(a) * 0.228, 0.29, sin(a) * 0.228), Vector3(0, -a + PI / 2, 0))
+	part(n, box(Vector3(0.23, 0.09, 0.01)), mat("efe9d6"), Vector3(-0.234, 0.36, 0), Vector3(0, -PI / 2, 0))
+	var l := Label3D.new()
+	l.text = "SAMPAH"
+	l.font_size = 64
+	l.pixel_size = 0.0007
+	l.modulate = Color("2d5a3c")
+	l.outline_size = 0
+	l.position = Vector3(-0.241, 0.36, 0)
+	l.rotation.y = -PI / 2
+	n.add_child(l)
+	part(n, cyl(0.22, 0.22, 0.02), mat("1c1a18"), Vector3(0, 0.46, 0))
+	for p in [[0.08, 0.52, 0.05, 0.065], [-0.09, 0.5, -0.06, 0.055], [-0.02, 0.51, 0.11, 0.045], [0.07, 0.49, -0.1, 0.05]]:
+		part(n, ball(p[3]), mat("e8e4da", 0.9), Vector3(p[0], p[1], p[2]), Vector3(p[2] * 9.0, p[0] * 7.0, 0.4), Vector3(1.0, 0.7, 0.85))
+	part(n, cyl(0.035, 0.028, 0.09), mat("d8c39a", 0.8), Vector3(-0.08, 0.56, 0.06), Vector3(0.9, 0, 0.5))
+	for k in 3:
+		part(n, box(Vector3(0.13, 0.008, 0.032)), mat("e8c23a", 0.6), Vector3(0.03 + 0.025 * (k - 1), 0.575 - 0.012 * absf(k - 1), 0.0), Vector3(0.35 * (k - 1), 0.7 * (k - 1), -0.25))
+	return n
+
+# soft steam rising from something hot
+static func steam(amount := 14) -> CPUParticles3D:
+	var tex := GradientTexture2D.new()
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.0)])
+	tex.gradient = g
+	var q := QuadMesh.new()
+	q.size = Vector2(0.075, 0.075)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	var p := CPUParticles3D.new()
+	p.mesh = q
+	p.amount = amount
+	p.lifetime = 1.8
+	p.local_coords = true
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.02
+	p.direction = Vector3.UP
+	p.spread = 12.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.07
+	p.initial_velocity_max = 0.12
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.5
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0.0)])
+	fade.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+	p.color_ramp = fade
+	return p
