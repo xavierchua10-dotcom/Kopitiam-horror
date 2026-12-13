@@ -445,7 +445,7 @@ func _talk_atuk() -> void:
 	var was := state
 	await g.cine_in()
 	var a := npc("atuk")
-	await g.cam_to(2.95, 3.05, g.yaw_from(2.95, 3.05, a.position.x, a.position.z), 0.02, 0.9)
+	await g.cam_to(2.95, 3.05, g.yaw_from(2.95, 3.05, a.position.x, a.position.z), -0.08, 0.9)
 	match was:
 		"d1_greet":
 			await say("ATUK: Come in, come in. The sugar is empty and the kopi powder is low. Kitchen first, please.", 3.4)
