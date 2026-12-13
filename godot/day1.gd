@@ -39,6 +39,9 @@ var order_labels: Dictionary = {}
 var chat_t := 5.0
 var chat_used: Dictionary = {}
 var stared := false
+var bulb_loose := false
+var bulb_t := 0.0
+const SHADOW_AT := Vector2(0.25, 2.3)
 var held: Node3D = null
 
 var cups2: Array = []
@@ -392,6 +395,7 @@ func _ride(to: String) -> void:
 		g.pz = 14.5
 		g.yaw = PI
 	else:
+		_front_door(false, 0.01)    # you shut the house behind you
 		g.px = 0.9 if state == "d1_go" else -0.8
 		g.pz = 9.5 if state == "d1_go" else 7.0
 		g.yaw = 0.0
@@ -462,7 +466,8 @@ func _talk_atuk() -> void:
 			clock("11:40 AM")
 			objective("Check the bathroom light")
 			await g.cam_to(-1.2, 2.5, g.yaw_from(-1.2, 2.5, -8.25, 2.5), 0.1, 1.7)
-			await g.flicker([0.6, 0.2, 0.7, 0.1, 0.45, 0.8, 0.2, 1.0], 0.12)
+			await g.flicker(["bath"], [1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 1.0], 0.16)
+			bulb_loose = true
 		"d1_back":
 			await say("ATUK: Is it fixed? Wonderful. We may keep you after all.", 2.8)
 			await say("ATUK: Now sit down. Let Atuk look at the customers for a while.", 2.8)
@@ -888,11 +893,12 @@ func _bath() -> void:
 	g.busy = true
 	await g.cine_in()
 	await g.cam_to(-7.4, 2.5, g.yaw_from(-7.4, 2.5, -8.25, 2.5), 0.45, 1.5)
-	await g.flicker([0.8, 0.15, 0.6, 0.1, 0.5, 0.9, 0.2, 0.7], 0.14)
+	await g.flicker(["bath"], [1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 1.0], 0.16)
 	await say("YOU: Loose bulb again...", 1.8)
 	await _gate("Tighten the bulb")
+	bulb_loose = false
 	g.hands.act("reach", 0.9)
-	await g.flicker([0.2, 1.0, 0.3, 1.0, 1.0], 0.12)
+	await g.flicker(["bath"], [0.0, 1.0, 0.0, 1.0, 1.0], 0.12)
 	var tap: Node3D = g.node("TapStream")
 	if tap:
 		tap.visible = true
@@ -951,37 +957,32 @@ func _lorry_passes() -> void:
 	lorry.visible = true
 	g.sfx("truck_pass", -1.0, 1.0, 3.0)
 	g.sfx("horn", -4.0)
-	g.tween(3.8, func(k): lorry.position.x = 26.0 - 30.0 * k)
+	g.tween(5.6, func(k): lorry.position.x = 26.0 - 84.0 * k)
 	# step over to the doorway so the lorry can actually be seen
 	await g.cam_to(0.6, 2.6, g.yaw_from(0.6, 2.6, 1.5, 10.8), 0.0, 0.7)
 	await say("AH SENG: That vehicle was moving quickly.", 2.2)
 	await say("MEI LING: The road is busy at this hour.", 2.4)
-	lorry.visible = false
 	await g.cam_to(back[0], back[1], back[2], back[3], 0.9)
+	lorry.visible = false
 
 func _look_outside() -> void:
 	g.busy = true
 	state = "d1_looking"
 	await g.cine_in()
-	lorry.position = Vector3(-12, 0, 10.8)
-	lorry.visible = true
+	# nothing there: look up the road, then down it
 	await g.cam_to(0.9, 5.2, g.yaw_from(0.9, 5.2, -9, 10.4), 0.03, 1.1)
-	g.sfx("rumble", -12.0, 0.8)
-	g.tween(7.0, func(k): lorry.position.x = -12.0 - 44.0 * k)
-	await g.cam_to(0.9, 5.2, g.yaw_from(0.9, 5.2, -30, 10.8), 0.03, 6.5)
-	lorry.visible = false
-	await g.wait(3.5)
+	await g.wait(1.6)
+	await g.cam_to(0.9, 5.2, g.yaw_from(0.9, 5.2, 11, 10.4), 0.03, 3.0)
+	await g.wait(1.8)
 	await g.cam_to(0.9, 5.2, g.yaw_from(0.9, 5.2, -0.6, -1), 0.0, 1.4)
 	await say("AH SENG: Still no delivery. My boss will complain again.", 2.6)
 	await say("MAK CIK: Then drink first, complain later.", 2.4)
-	g.blackout = true
 	g.set_light(0.0)
 	g.sfx("rumble", -3.0)
 	g.sfx("metal_resonance", -5.0, 0.75)
 	g.sfx("drone_doom", -6.0)
 	await g.wait(1.4)
 	g.sfx("switch", -4.0)
-	g.torch.visible = true
 	await say("RAJ: Hello? What happened to the lights?", 2.2)
 	await say("MEI LING: A power cut...?", 1.8)
 	await g.look(npc("atuk").position.x, npc("atuk").position.z, 0.0, 1.2)
@@ -1000,9 +1001,8 @@ func _fuse() -> void:
 	await _gate("Flip the breaker")
 	g.hands.act("reach", 0.9)
 	_hide_crowd()
-	g.blackout = false
-	await g.flicker([0.3, 0.0, 0.8, 0.0, 0.0, 0.6, 1.0, 0.2, 1.0])
-	g.torch.visible = false
+	await g.flicker(["shop", "kitchen", "shrine", "bath"], [0.3, 0.0, 0.8, 0.0, 0.0, 0.6, 1.0, 0.2, 1.0])
+	g.set_light(1.0)
 	clock("5:55 PM")
 	await g.cam_to(-4.5, 2.5, g.yaw_from(-4.5, 2.5, 0, -0.6), 0.0, 1.5)
 	await g.wait(1.8)
@@ -1061,8 +1061,6 @@ func _run_close() -> void:
 	if close_i >= CLOSE.size():
 		state = "d1_lock"
 		objective("Lock up")
-		npc("shadow").place(3.8, -4.75, 0.0)
-		npc("shadow").visible = true
 	else:
 		objective(CLOSE[close_i].obj)
 	await g.cine_out()
@@ -1178,7 +1176,7 @@ func _back_door() -> void:
 	await _door("LaneDoor", 0.35, 0.9)
 	g.set_block("lane", [4.92, 5.18, -5.68, -4.52], false)
 	g.noclip = false
-	await g.flicker([0.5, 0.0, 0.7, 0.2, 1.0])
+	await g.flicker(["kitchen", "lane"], [0.5, 0.0, 0.7, 0.2, 1.0])
 	await say("Cold air from the lane. The lights flicker once.", 2.2)
 
 func _throw_bag() -> void:
@@ -1214,38 +1212,34 @@ func _throw_bag() -> void:
 	g.noclip = false
 
 # ---------------------------------------------------------------- the stare, lock up, home
-func _stare() -> void:
+func _stare_start() -> void:
 	stared = true
-	g.busy = true
-	await g.cine_in()
-	await g.look(3.8, -4.75, 0.0, 0.9)
-	await g.wait(2.2)
-	await say("YOU: We... we are closing.", 2.2)
-	await g.wait(0.5)
-	g.set_light(0.45)
-	await g.wait(0.1)
-	g.set_light(1.0)
-	npc("shadow").visible = false
-	await g.wait(0.9)
-	await say("YOU: ...Did I not sleep enough?", 2.6)
-	await g.cine_out()
-	g.busy = false
+	npc("shadow").place(SHADOW_AT.x, SHADOW_AT.y, 0.0)
+	npc("shadow").visible = true
 
 func _lock_up() -> void:
 	if g.pz < 4.3:
 		say("Lock up from the outside.", 2.2)
 		return
-	npc("shadow").visible = false
+	if not stared:
+		_stare_start()
 	g.busy = true
 	await g.cine_in()
-	await g.cam_to(0.3, 5.2, g.yaw_from(0.3, 5.2, 0, 3.9), 0.1, 0.9)
+	# turn round: something is standing inside, looking out at you
+	await g.cam_to(0.3, 5.6, g.yaw_from(0.3, 5.6, SHADOW_AT.x, SHADOW_AT.y), 0.0, 1.1)
+	await g.wait(1.6)
+	await say("YOU: We... we are closing.", 2.2)
+	await g.cam_to(0.3, 5.2, g.yaw_from(0.3, 5.2, 0, 3.9), 0.1, 0.7)
 	g.tween(1.8, func(k): g.pitch = 0.1 - 0.25 * k)
 	g.sfx("shutter_motor", -2.0)
 	_hands_follow_shutter(1.8)
 	await _shutter_to(1.2, 1.8)
 	_shutter_shut(true)
+	_front_door(false, 0.01)
 	g.sfx("switch", -4.0)
+	npc("shadow").visible = false
 	await say("You pull the padlock through. Click.", 2.2)
+	await say("YOU: ...Did I not sleep enough?", 2.6)
 	await g.cam_to(0.3, 5.2, g.yaw_from(0.3, 5.2, 6.1, 14), 0.0, 1.2)
 	state = "d1_home"
 	clock("6:45 PM")
@@ -1274,7 +1268,7 @@ func _come_home() -> void:
 	await g.cam_to(6.1, 16.3, PI, 0.0, 0.7)
 	await _front_door(false, 0.7)
 	await g.cam_to(6.1, 17.3, 0.0, -0.42, 1.1)
-	await g.flicker([0.45, 1.0, 0.3, 0.8])
+	await g.flicker(["home"], [0.45, 1.0, 0.3, 0.8])
 	await g.wait(0.9)
 	var feet: Array = [_box(Vector3(1.15, 0.01, 0.5), "f2d48a", Vector3(6.1, 0.03, 15.35))]
 	for dx in [-0.3, 0.3]:
@@ -1402,6 +1396,12 @@ func _process(dt: float) -> void:
 			_customer_arrives(k)
 		elif _arrived.get(k, false) and g.ui.obj_label.text == "Wait for the customer":
 			objective(chores[ci].obj)
+	if bulb_loose:
+		bulb_t -= dt
+		if bulb_t < 0:
+			var on := randf() < 0.6
+			g.lamp(["bath"], 1.0 if on else 0.0)
+			bulb_t = randf_range(0.08, 0.5) if on else randf_range(0.05, 0.22)
 	if g.busy or g.cine:
 		return
 	# walk-into triggers
@@ -1422,8 +1422,13 @@ func _process(dt: float) -> void:
 			if _near(-4.0, 0.5):
 				_fuse()
 		"d1_lock":
-			if not stared and g.pz > 2.0 and g.pz < 4.6 and absf(wrapf(g.yaw, -PI, PI)) < 0.6:
-				_stare()
+			# appears only after you are outside, while your back is to the shop
+			if not stared and g.pz > 4.6 and absf(wrapf(g.yaw, -PI, PI)) > 1.3:
+				_stare_start()
+	# if you go back inside, it is not there any more
+	if stared and state == "d1_lock" and g.pz < 3.8 and not g.cine:
+		npc("shadow").visible = false
+		stared = false
 	# the regulars chat when you pass by
 	chat_t -= dt
 	if chat_t < 0 and state in ["d1_greet", "d1_chores", "d1_report", "d1_bath", "d1_back"] and not g.ui.sub_box.visible:

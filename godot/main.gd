@@ -7,6 +7,7 @@ const STORY := preload("res://day1.gd")
 const HANDS := preload("res://hands.gd")
 const EYE_H := 1.6
 const RADIUS := 0.32
+const LEAF := 0.24
 const SKY := {
 	"day": {"bg": "9ea29f", "fog": 0.012, "amb": "c4b8a8", "ab": 0.65, "sun": 0.5},
 	"dusk": {"bg": "b38d73", "fog": 0.015, "amb": "e6c5ab", "ab": 0.58, "sun": 0.3},
@@ -20,11 +21,11 @@ var only_shop: Array = []
 var only_home: Array = []
 var camera := Camera3D.new()
 var hands: Node3D
-var torch := SpotLight3D.new()
-var blackout := false
 var env := Environment.new()
 var sun := DirectionalLight3D.new()
 var lamps: Array = []
+var bulb_mat: StandardMaterial3D
+var halo: Sprite3D
 var light_level := 1.0
 var time_of_day := "day"
 
@@ -92,18 +93,6 @@ func _ready() -> void:
 	hands = HANDS.new()
 	camera.add_child(hands)
 
-	# lights your way when the power is cut
-	torch.position = Vector3(0.12, -0.1, 0)
-	torch.spot_range = 14.0
-	torch.spot_angle = 26.0
-	torch.spot_angle_attenuation = 0.8
-	torch.spot_attenuation = 0.6
-	torch.light_color = Color("fff0d0")
-	torch.light_energy = 6.0
-	torch.shadow_enabled = true
-	torch.visible = false
-	camera.add_child(torch)
-
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.fog_enabled = true
@@ -129,6 +118,7 @@ func _ready() -> void:
 		o.omni_range = l[4]
 		add_child(o)
 		lamps.append([o, l[3], l[0]])
+	_setup_bulb()
 
 	for bus in [_voice, _music]:
 		add_child(bus)
@@ -196,28 +186,39 @@ func set_time(t: String) -> void:
 func set_light(f: float) -> void:
 	light_level = f
 	var k: Dictionary = SKY[time_of_day]
-	env.ambient_light_energy = k.ab * lerpf(0.45, 1.0, clampf(f, 0, 1))
+	# a power cut only takes the lamps: it is still daylight outside
+	env.ambient_light_energy = k.ab * lerpf(0.72, 1.0, clampf(f, 0, 1))
 	sun.light_energy = k.sun
 	env.ambient_light_color = Color(k.amb)
 	env.fog_light_color = Color(k.bg)
 	env.background_color = Color(k.bg)
-	if blackout:    # really dark, so the torch matters
-		var n: Dictionary = SKY.night
-		env.ambient_light_color = Color(n.amb)
-		env.ambient_light_energy = n.ab * 0.5
-		env.fog_light_color = Color(n.bg)
-		env.background_color = Color(n.bg)
-		sun.light_energy = 0.0
 	for l in lamps:
 		var on := f
 		if l[2] == "lane" and time_of_day == "day":
 			on = f * 0.4
 		(l[0] as OmniLight3D).light_energy = l[1] * on
+	_bulb(f)
 
-func flicker(pattern: Array, gap := 0.09) -> void:
+# flickers the named lamps only, never the whole screen
+func flicker(names: Array, pattern: Array, gap := 0.09) -> void:
 	for v in pattern:
-		set_light(v)
+		lamp(names, v)
 		await wait(gap + randf() * 0.05)
+	set_light(light_level)
+
+func lamp(names: Array, f: float) -> void:
+	for l in lamps:
+		if l[2] in names:
+			(l[0] as OmniLight3D).light_energy = l[1] * f
+	if "bath" in names:
+		_bulb(f)
+
+# the bathroom bulb and the glow around it, so you can see it is the lamp
+func _bulb(f: float) -> void:
+	if bulb_mat:
+		bulb_mat.emission_energy_multiplier = 2.2 * f
+		bulb_mat.albedo_color = Color("5a564c").lerp(Color("fff8e1"), f)
+		halo.modulate.a = f
 
 func set_block(key: String, box: Array, on: bool) -> void:
 	if on:
@@ -391,6 +392,45 @@ func _unhandled_input(e: InputEvent) -> void:
 			yaw -= e.relative.x * 0.0062
 			pitch = clampf(pitch - e.relative.y * 0.0062, -0.85, 0.85)
 
+func _setup_bulb() -> void:
+	for c in node("BathBulb").find_children("*", "MeshInstance3D", true, false):
+		if c.get_aabb().size.y > 0.1 and c.get_aabb().size.x > 0.1:
+			bulb_mat = StandardMaterial3D.new()
+			bulb_mat.albedo_color = Color("fff8e1")
+			bulb_mat.emission_enabled = true
+			bulb_mat.emission = Color("ffe9a8")
+			c.material_override = bulb_mat
+			var g := GradientTexture2D.new()
+			g.gradient = Gradient.new()
+			g.gradient.colors = PackedColorArray([Color(1, 0.9, 0.6, 0.75), Color(1, 0.85, 0.5, 0.0)])
+			g.fill = GradientTexture2D.FILL_RADIAL
+			g.fill_from = Vector2(0.5, 0.5)
+			g.fill_to = Vector2(1.0, 0.5)
+			halo = Sprite3D.new()
+			halo.texture = g
+			halo.pixel_size = 0.011
+			halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			halo.shaded = false
+			c.add_child(halo)
+			halo.position = c.get_aabb().get_center()
+			return
+
+# a door standing open is still a door: the leaf is a line you cannot walk through
+func _collide_doors() -> void:
+	var leaves: Array = [[Vector2(-7.0, 2.0), Vector2(-6.0, 2.11)], [Vector2(-2.5, -5.0), Vector2(-1.5, -5.12)]]
+	for l in [["FrontDoor", 1.2], ["LaneDoor", 1.08], ["DoorMe", 1.0], ["DoorAtuk", 1.0]]:
+		var t: Transform3D = node(l[0]).global_transform
+		var end: Vector3 = t * Vector3(l[1], 0, 0)
+		leaves.append([Vector2(t.origin.x, t.origin.z), Vector2(end.x, end.z)])
+	for s in leaves:
+		var p := Vector2(px, pz)
+		var q := Geometry2D.get_closest_point_to_segment(p, s[0], s[1])
+		var away := p - q
+		if away.length() < LEAF and away.length() > 0.001:
+			p = q + away.normalized() * LEAF
+			px = p.x
+			pz = p.y
+
 func _collide() -> void:
 	if noclip:
 		return
@@ -422,6 +462,7 @@ func _collide() -> void:
 				pz = d
 			else:
 				pz = f
+	_collide_doors()
 
 # the shop and the house are separate places: hide the one you are not in
 func _update_place() -> void:
