@@ -1,6 +1,7 @@
 extends Node3D
 # First-person arms, cut out of the player's own model (same idea as the web game).
 
+const SHOW := false   # set to true to bring the hands back
 const X0 := 0.26   # arm starts this far from the body's middle
 const K := 1.25
 
@@ -17,6 +18,10 @@ var cup: Node3D             # what the hands hold while making and serving drink
 var jug: Node3D
 
 func _ready() -> void:
+	visible = false
+	if not SHOW:
+		set_process(false)
+		return
 	for side in [-1.0, 1.0]:
 		arms.append(_make_arm(side))
 	arms[0].screen = 1.0    # the model's right arm is on its -x side

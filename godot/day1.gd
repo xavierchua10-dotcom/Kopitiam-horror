@@ -548,6 +548,7 @@ func _ch_wipe() -> void:
 	await g.cam_to(2.8, -0.9, 0.0, -0.8, 1.1)
 	var stain: MeshInstance3D = g.node("Stain") as MeshInstance3D
 	var cloth := _box(Vector3(0.17, 0.03, 0.15), "e9e4d2", Vector3(0, -0.27, -0.73), g.camera)
+	cloth.visible = g.hands.SHOW
 	g.hands.hold("wipe")
 	await _swipe("Swipe left and right to wipe", 3.0, func(k, s):
 		g.hands.sweep = s
@@ -664,7 +665,7 @@ func _hold_tray(d: Dictionary) -> void:
 	g.hands.hold("tray")
 	held = Node3D.new()
 	g.camera.add_child(held)
-	held.position = Vector3(0, -0.35, -0.72)
+	held.position = Vector3(0, -0.4, -0.72)
 	held.rotation.x = 0.1
 	_box(Vector3(0.5, 0.02, 0.34), "8a6a44", Vector3.ZERO, held)
 	var c := _cup(d.col, Vector3.ZERO)
