@@ -1,0 +1,461 @@
+extends Node3D
+# World, lights, player, collisions, sound and the helpers the story script uses.
+
+const NPC := preload("res://npc.gd")
+const UI := preload("res://ui.gd")
+const STORY := preload("res://day1.gd")
+const EYE_H := 1.6
+const RADIUS := 0.32
+const SKY := {
+	"day": {"bg": "9ea29f", "fog": 0.012, "amb": "c4b8a8", "ab": 0.45, "sun": 0.5},
+	"dusk": {"bg": "b38d73", "fog": 0.015, "amb": "e6c5ab", "ab": 0.45, "sun": 0.3},
+	"night": {"bg": "05070a", "fog": 0.04, "amb": "4d62a0", "ab": 0.3, "sun": 0.0},
+}
+
+var ui: CanvasLayer
+var story: Node
+var world: Node3D
+var only_shop: Array = []
+var only_home: Array = []
+var camera := Camera3D.new()
+var env := Environment.new()
+var sun := DirectionalLight3D.new()
+var lamps: Array = []
+var light_level := 1.0
+var time_of_day := "day"
+
+var px := 13.0
+var pz := 17.4
+var yaw := PI / 2
+var pitch := 0.0
+var eye := EYE_H
+var cine := false
+var noclip := false
+var busy := false
+
+var zones: Array = []
+var blocks: Dictionary = {}
+var items: Array = []
+var current: Dictionary = {}
+var place := ""
+var npcs: Dictionary = {}
+
+var ptr_down := false
+var taps := 0
+var ptr_pos := Vector2.ZERO
+var _stick_id := -1
+var _stick_from := Vector2.ZERO
+var _stick := Vector2.ZERO
+var _look_id := -1
+var _bob := 0.0
+var _voice := AudioStreamPlayer.new()
+var _sounds: Array = []
+var _next_sound := 0
+var _hum := AudioStreamPlayer.new()
+var _walk_t := 0.0
+var _alarm_on := false
+var _alarm_t := 0.0
+var _room_t := 4.0
+var _music := AudioStreamPlayer.new()
+
+func _ready() -> void:
+	world = load("res://world/world.glb").instantiate()
+	add_child(world)
+	# some of these sit inside other nodes, so look all the way down
+	only_shop = world.find_children("L1_*", "Node3D", true, false)
+	only_home = world.find_children("L2_*", "Node3D", true, false)
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/meta.json"))
+	zones = meta.zones
+	# doors and the shutter block you only while they are shut
+	var moving := [[-2.0, 2.0, 3.8, 4.1], [5.5, 6.7, 14.85, 15.2], [4.92, 5.18, -5.68, -4.52]]
+	var n := 0
+	for a in meta.aabb:
+		if moving.any(func(m): return absf(a[0] - m[0]) < 0.01 and absf(a[2] - m[2]) < 0.01):
+			continue
+		blocks["w%d" % n] = a
+		n += 1
+
+	add_child(camera)
+	camera.fov = 68
+	camera.near = 0.1
+	camera.far = 90
+	camera.current = true
+
+	env.background_mode = Environment.BG_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.fog_enabled = true
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	add_child(sun)
+	sun.rotation = Vector3(deg_to_rad(-40), 0, 0)
+	sun.light_color = Color("ffe4b0")
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 18
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+
+	# name, position, colour, energy, range
+	for l in [["shop", Vector3(0, 2.6, 0.2), "cfe8ff", 0.9, 8.0], ["kitchen", Vector3(1.25, 2.5, -6.0), "dfeee0", 0.9, 7.0],
+			["bath", Vector3(-8.25, 2.3, 2.5), "fff0c0", 0.8, 5.0], ["home", Vector3(9.1, 2.3, 18.0), "f0f7f1", 0.9, 8.0],
+			["room", Vector3(13.1, 2.3, 17.4), "f0f7f1", 0.7, 6.0], ["lane", Vector3(5.6, 2.3, -5.1), "ffd8a0", 0.8, 7.0],
+			["shrine", Vector3(-2.2, 1.35, -3.02), "ff4a26", 1.2, 3.6]]:
+		var o := OmniLight3D.new()
+		o.name = "Lamp_" + l[0]
+		o.position = l[1]
+		o.light_color = Color(l[2])
+		o.omni_range = l[4]
+		add_child(o)
+		lamps.append([o, l[3], l[0]])
+
+	for bus in [_voice, _music]:
+		add_child(bus)
+	_voice.volume_db = 3.0
+
+	for i in 10:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_sounds.append(p)
+	var hum: AudioStreamMP3 = load("res://sfx/loop_fluor.mp3")
+	hum.loop = true
+	_hum.stream = hum
+	_hum.volume_db = -60
+	add_child(_hum)
+	_hum.play()
+
+	for c in [["seng", "seng", 1.8], ["mak", "mak", 1.59], ["raj", "raj", 1.86], ["hassan", "hassan", 1.72], ["mei", "mei", 1.72], ["atuk", "atuk", 1.7], ["shadow", "shadow", 1.85]]:
+		var p: Node3D = NPC.new()
+		add_child(p)
+		p.setup("res://models/%s.glb" % c[1], c[2])
+		p.visible = false
+		npcs[c[0]] = p
+
+	_fit_resolution()
+	set_time("day")
+	ui = UI.new()
+	add_child(ui)
+	ui.prompt.pressed.connect(_use_prompt)
+	get_tree().root.size_changed.connect(_reshape)
+	_reshape()
+	story = STORY.new()
+	story.g = self
+	add_child(story)
+
+# held upright or sideways: keep buttons readable and the view wide enough
+func _reshape() -> void:
+	var w := get_tree().root
+	var tall := w.size.y > w.size.x
+	w.content_scale_size = Vector2i(440, 960) if tall else Vector2i(960, 440)
+	camera.fov = 88.0 if tall else 68.0
+	ui.fit_width()
+
+# phone screens are very sharp; drawing 3D at about 800 lines keeps the frame rate up
+func _fit_resolution() -> void:
+	if OS.has_feature("mobile"):
+		var s := get_tree().root.size
+		get_viewport().scaling_3d_scale = clampf(800.0 / minf(s.x, s.y), 0.5, 1.0)
+
+func node(n: String) -> Node3D:
+	return world.find_child(n, true, false) as Node3D
+
+func set_time(t: String) -> void:
+	time_of_day = t
+	var k: Dictionary = SKY[t]
+	env.background_color = Color(k.bg)
+	env.fog_light_color = Color(k.bg)
+	env.fog_density = k.fog
+	env.ambient_light_color = Color(k.amb)
+	sun.light_energy = k.sun
+	sun.visible = k.sun > 0.0
+	set_light(light_level)
+
+# 1 = lamps on, 0 = power cut
+func set_light(f: float) -> void:
+	light_level = f
+	var k: Dictionary = SKY[time_of_day]
+	env.ambient_light_energy = k.ab * lerpf(0.45, 1.0, clampf(f, 0, 1))
+	for l in lamps:
+		var on := f
+		if l[2] == "lane" and time_of_day == "day":
+			on = f * 0.4
+		(l[0] as OmniLight3D).light_energy = l[1] * on
+
+func flicker(pattern: Array, gap := 0.09) -> void:
+	for v in pattern:
+		set_light(v)
+		await wait(gap + randf() * 0.05)
+
+func set_block(key: String, box: Array, on: bool) -> void:
+	if on:
+		blocks[key] = box
+	else:
+		blocks.erase(key)
+
+# ---------- time helpers ----------
+func wait(secs: float) -> void:
+	await get_tree().create_timer(secs).timeout
+
+func tween(secs: float, fn: Callable) -> void:
+	var t := 0.0
+	while t < secs:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		fn.call(minf(1.0, t / secs))
+
+func ease_io(k: float) -> float:
+	return 2 * k * k if k < 0.5 else 1 - pow(-2 * k + 2, 2) / 2
+
+# ---------- camera ----------
+func yaw_from(fx: float, fz: float, tx: float, tz: float) -> float:
+	return atan2(-(tx - fx), -(tz - fz))
+
+func cam_to(x: float, z: float, to_yaw: float, to_pitch: float, secs: float) -> void:
+	var x0 := px
+	var z0 := pz
+	var y0 := yaw
+	var p0 := pitch
+	var dy := wrapf(to_yaw - y0, -PI, PI)
+	await tween(secs, func(k):
+		var e := ease_io(k)
+		px = lerpf(x0, x, e)
+		pz = lerpf(z0, z, e)
+		yaw = y0 + dy * e
+		pitch = lerpf(p0, to_pitch, e))
+
+func look(x: float, z: float, to_pitch := 0.0, secs := 0.8) -> void:
+	await cam_to(px, pz, yaw_from(px, pz, x, z), to_pitch, secs)
+
+func cine_in() -> void:
+	cine = true
+	_stick_id = -1
+	_look_id = -1
+	_stick = Vector2.ZERO
+	ui.stick(Vector2.ZERO, Vector2.ZERO, false)
+	ui.prompt.visible = false
+	ui.bars(true)
+	await wait(0.45)
+
+func cine_out() -> void:
+	ui.bars(false)
+	await wait(0.45)
+	cine = false
+
+# ---------- sound ----------
+func voice(name: String) -> float:
+	var s: AudioStream = load("res://voice/%s.mp3" % name)
+	_voice.stream = s
+	_voice.play()
+	return s.get_length()
+
+func stop_voice() -> void:
+	_voice.stop()
+
+func music(on: bool, fade_secs := 1.5) -> void:
+	if on:
+		var s: AudioStreamMP3 = load("res://music/kopi_intro.mp3")
+		s.loop = true
+		_music.stream = s
+		_music.volume_db = -30
+		_music.play()
+		create_tween().tween_property(_music, "volume_db", -9.0, fade_secs)
+	elif _music.playing:
+		var tw := create_tween()
+		tw.tween_property(_music, "volume_db", -40.0, fade_secs)
+		tw.tween_callback(_music.stop)
+
+# one-off sound; "from" skips into the recording
+func sfx(name: String, db := 0.0, pitch := 1.0, from := 0.0) -> void:
+	var path := "res://sfx/%s.wav" % name
+	if not ResourceLoader.exists(path):
+		path = "res://sfx/%s.mp3" % name
+	var p: AudioStreamPlayer = _sounds[_next_sound]
+	_next_sound = (_next_sound + 1) % _sounds.size()
+	p.stream = load(path)
+	p.volume_db = db
+	p.pitch_scale = pitch
+	p.play(from)
+
+func knock(times := 1, gap := 0.65) -> void:
+	for i in times:
+		sfx("knock_%d" % (1 + randi() % 4), -1.0, randf_range(0.95, 1.05))
+		await wait(gap)
+
+func alarm(on: bool) -> void:
+	_alarm_on = on
+	_alarm_t = 0.0
+	if not on:
+		var c := node("AlarmClock")
+		if c:
+			c.rotation.z = 0.0
+
+# alarm, room hum and the chatter of a shop with people in it
+func _ambience(dt: float) -> void:
+	if _alarm_on:
+		_alarm_t -= dt
+		if _alarm_t <= 0.0:
+			_alarm_t = 1.1
+			sfx("alarm", -8.0)
+		var c := node("AlarmClock")
+		if c:
+			c.rotation.z = sin(Time.get_ticks_msec() * 0.075) * 0.07
+	_hum.volume_db = -20.0 if light_level > 0.5 and place == "shop" and pz < 4.0 else -60.0
+	_room_t -= dt
+	if _room_t < 0.0:
+		_room_t = randf_range(3.0, 7.0)
+		if place == "shop" and light_level > 0.5 and npcs.mak.visible and npcs.mak.mode == "sit":
+			if randf() < 0.3:
+				sfx("clink", -14.0, randf_range(0.9, 1.2))
+			else:
+				sfx("murmur%d" % (randi() % 3), -13.0)
+
+# ---------- things you can press ----------
+func add_item(id: String, pos: Vector3, label: Callable, enabled: Callable, act: Callable) -> void:
+	items.append({"id": id, "pos": pos, "label": label, "enabled": enabled, "act": act})
+
+func _use_prompt() -> void:
+	if current.is_empty() or busy or cine:
+		return
+	var it := current
+	current = {}
+	ui.prompt.visible = false
+	sfx("switch", -10.0)
+	it.act.call()
+
+# one finger (or the mouse), for tap and swipe mini games
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		ptr_down = e.pressed
+		if e.pressed:
+			taps += 1
+		ptr_pos = e.position
+	elif e is InputEventMouseMotion:
+		ptr_pos = e.position
+
+# ---------- input: left thumb walks, right thumb looks ----------
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		if e.pressed and not cine:
+			if e.position.x < ui.size().x * 0.45 and _stick_id < 0:
+				_stick_id = e.index
+				_stick_from = e.position
+				ui.stick(e.position, e.position, true)
+			elif _look_id < 0:
+				_look_id = e.index
+		elif not e.pressed:
+			if e.index == _stick_id:
+				_stick_id = -1
+				_stick = Vector2.ZERO
+				ui.stick(Vector2.ZERO, Vector2.ZERO, false)
+			elif e.index == _look_id:
+				_look_id = -1
+	elif e is InputEventScreenDrag:
+		if e.index == _stick_id:
+			var d: Vector2 = (e.position - _stick_from).limit_length(52)
+			_stick = d / 52.0
+			ui.stick(_stick_from, _stick_from + d, true)
+		elif e.index == _look_id and not cine:
+			yaw -= e.relative.x * 0.0062
+			pitch = clampf(pitch - e.relative.y * 0.0062, -0.85, 0.85)
+
+func _collide() -> void:
+	if noclip:
+		return
+	var best := 1e9
+	var bx := px
+	var bz := pz
+	for r in zones:
+		var x := clampf(px, r[0], r[1])
+		var z := clampf(pz, r[2], r[3])
+		var q := (x - px) * (x - px) + (z - pz) * (z - pz)
+		if q < best:
+			best = q
+			bx = x
+			bz = z
+	px = bx
+	pz = bz
+	for b in blocks.values():
+		var a: float = b[0] - RADIUS
+		var c: float = b[1] + RADIUS
+		var d: float = b[2] - RADIUS
+		var f: float = b[3] + RADIUS
+		if px > a and px < c and pz > d and pz < f:
+			var m := minf(minf(px - a, c - px), minf(pz - d, f - pz))
+			if m == px - a:
+				px = a
+			elif m == c - px:
+				px = c
+			elif m == pz - d:
+				pz = d
+			else:
+				pz = f
+
+# the shop and the house are separate places: hide the one you are not in
+func _update_place() -> void:
+	var now := "shop" if pz < 11.0 else "home"
+	if now == place:
+		return
+	place = now
+	for c in only_shop:
+		c.visible = place == "shop"
+	for c in only_home:
+		c.visible = place == "home"
+
+func _process(dt: float) -> void:
+	var keys := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+	var move := _stick if _stick.length() > 0.12 else keys
+	var moving := false
+	if not cine and move.length() > 0.01:
+		var sp := 2.1 * dt * minf(1.0, move.length())
+		var dir := move.normalized()
+		px += (dir.y * sin(yaw) + dir.x * cos(yaw)) * sp
+		pz += (dir.y * cos(yaw) - dir.x * sin(yaw)) * sp
+		_collide()
+		moving = true
+		_bob += dt * 9
+		_walk_t += dt
+		if _walk_t > 0.52:
+			_walk_t = 0.0
+			sfx("step_%d" % (1 + randi() % 6), randf_range(-10.0, -7.0), randf_range(0.93, 1.07))
+	_ambience(dt)
+	_update_place()
+	camera.position = Vector3(px, eye + (sin(_bob) * 0.035 if moving else 0.0), pz)
+	camera.rotation = Vector3(pitch, yaw, 0)
+	var fan := node("Fan")
+	if fan:
+		fan.rotation.y += dt * 2.2 * maxf(light_level, 0.15)
+	_update_prompt()
+	_update_marker()
+
+func _update_prompt() -> void:
+	var best := {}
+	var bd := 3.4
+	var fw := Vector2(-sin(yaw), -cos(yaw))
+	if not busy and not cine:
+		for it in items:
+			if not it.enabled.call():
+				continue
+			var d := Vector2(it.pos.x - px, it.pos.z - pz)
+			if d.length() < bd and d.normalized().dot(fw) > 0.1:
+				bd = d.length()
+				best = it
+	current = best
+	ui.prompt.visible = not best.is_empty()
+	if ui.prompt.visible:
+		ui.set_prompt(best.label.call())
+
+# gold diamond over the current goal; sticks to the screen edge when it is behind you
+func _update_marker() -> void:
+	var goal = story.goal() if story else null
+	if goal == null or cine or busy or Vector2(goal.x - px, goal.z - pz).length() < 1.4:
+		ui.marker.visible = false
+		return
+	var vp: Vector2 = ui.size()
+	var at: Vector3 = goal + Vector3(0, 0.4, 0)
+	var behind := camera.is_position_behind(at)
+	var s := camera.unproject_position(at)
+	if behind:
+		s = vp - s
+		s.y = vp.y - 70
+	s.x = clampf(s.x, 30, vp.x - 30)
+	s.y = clampf(s.y, 70, vp.y - 70)
+	ui.marker.visible = true
+	ui.marker.position = s - Vector2(13, 18)

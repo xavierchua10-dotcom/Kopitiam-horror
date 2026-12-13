@@ -1,0 +1,62 @@
+extends Node3D
+# One character: a Mixamo-rigged model with Idle / Walk Formal / Sitting Idle.
+
+const SIT_FWD := 0.24
+
+var inner := Node3D.new()
+var holder := Node3D.new()
+var anim: AnimationPlayer
+var mode := ""
+
+func setup(path: String, height: float) -> void:
+	add_child(inner)
+	inner.rotation.y = PI
+	inner.add_child(holder)
+	var model: Node3D = load(path).instantiate()
+	holder.add_child(model)
+	anim = model.find_children("*", "AnimationPlayer", true, false)[0]
+	var skel: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
+	var xf := Transform3D.IDENTITY
+	var n: Node = skel
+	while n != model:
+		xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	var lo := INF
+	var hi := -INF
+	for i in skel.get_bone_count():
+		var y: float = (xf * skel.get_bone_global_rest(i).origin).y
+		lo = minf(lo, y)
+		hi = maxf(hi, y)
+	var k := height / (hi - lo)
+	model.scale = Vector3.ONE * k
+	model.position.y = -lo * k
+	for a in anim.get_animation_list():
+		_prepare(anim.get_animation(a))
+	pose("stand")
+
+# loop the clip and stop the hips from walking away from the node
+func _prepare(a: Animation) -> void:
+	a.loop_mode = Animation.LOOP_LINEAR
+	for t in a.get_track_count():
+		if a.track_get_type(t) != Animation.TYPE_POSITION_3D:
+			continue
+		if not str(a.track_get_path(t)).ends_with("Hips"):
+			continue
+		var first: Vector3 = a.track_get_key_value(t, 0)
+		for k in a.track_get_key_count(t):
+			var v: Vector3 = a.track_get_key_value(t, k)
+			a.track_set_key_value(t, k, Vector3(first.x, v.y, first.z))
+
+func pose(m: String) -> void:
+	holder.position.z = SIT_FWD if m == "sit" else 0.0
+	if m == mode:
+		return
+	mode = m
+	var clip: String = {"walk": "Walk Formal", "sit": "Sitting Idle"}.get(m, "Idle")
+	if anim.has_animation(clip):
+		anim.play(clip, 0.2)
+
+func place(x: float, z: float, ry: float, m := "stand") -> void:
+	position = Vector3(x, 0, z)
+	rotation.y = ry
+	pose(m)
