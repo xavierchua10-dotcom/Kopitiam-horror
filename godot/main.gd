@@ -28,6 +28,7 @@ var bulb_mat: StandardMaterial3D
 var halo: Sprite3D
 var tube_mat := StandardMaterial3D.new()
 var tube_halos: Array = []
+var fan_speed := 2.2
 var light_level := 1.0
 var time_of_day := "day"
 
@@ -545,7 +546,9 @@ func _process(dt: float) -> void:
 	camera.rotation = Vector3(pitch, yaw, 0)
 	var fan := node("Fan")
 	if fan:
-		fan.rotation.y += dt * 2.2 * maxf(light_level, 0.15)
+		# no power: the fan coasts to a stop, and picks up again when it is back
+		fan_speed = move_toward(fan_speed, 2.2 if light_level > 0.0 else 0.0, dt * 0.7)
+		fan.rotation.y += dt * fan_speed
 	_update_prompt()
 	_update_marker()
 	_update_gaze()
