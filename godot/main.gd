@@ -73,6 +73,7 @@ func _ready() -> void:
 	for o in world.find_children("*", "MeshInstance3D", true, false):
 		if (o.global_transform * o.get_aabb()).position.y > 2.4:
 			o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	_finish_rooms()
 	# some of these sit inside other nodes, so look all the way down
 	only_shop = world.find_children("L1_*", "Node3D", true, false)
 	only_home = world.find_children("L2_*", "Node3D", true, false)
@@ -422,6 +423,63 @@ func _setup_bulb() -> void:
 			c.add_child(halo)
 			halo.position = c.get_aabb().get_center()
 			return
+
+# one plain box, added to the map
+func _slab(group: Node3D, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, col: String) -> MeshInstance3D:
+	var b := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(x1 - x0, y1 - y0, z1 - z0)
+	b.mesh = bm
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = Color(col)
+	mt.roughness = 1.0
+	b.material_override = mt
+	b.position = Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	group.add_child(b)
+	return b
+
+# the black border along a ceiling: "x" runs along z at that x, "z" runs along x at that z
+func _border(group: Node3D, axis: String, at: float, from: float, to: float, y: float) -> void:
+	if axis == "x":
+		_slab(group, at - 0.05, at + 0.05, y - 0.05, y + 0.05, from, to, "6b6553")
+	else:
+		_slab(group, from, to, y - 0.05, y + 0.05, at - 0.05, at + 0.05, "6b6553")
+
+# things the map came out with: a stuck marker, rooms without borders, open corners
+func _finish_rooms() -> void:
+	# the old web version's "go here" ring and arrow were saved into the map
+	for n in ["L1_static250", "L1_static251", "L1_static252"]:
+		var old := world.find_child(n, true, false)
+		if old:
+			old.free()
+	var shop := Node3D.new()
+	shop.name = "L1_finish"    # hidden together with the shop
+	world.add_child(shop)
+	var home := Node3D.new()
+	home.name = "L2_finish"    # hidden together with the house
+	world.add_child(home)
+	# the house only had its border on the outer walls
+	for s in [["x", 7.15, 15.0, 23.0], ["x", 7.25, 15.0, 23.0], ["x", 11.15, 15.0, 19.4], ["x", 11.25, 15.0, 19.4],
+			["z", 19.35, 7.2, 15.0], ["z", 19.45, 7.2, 15.0]]:
+		_border(home, s[0], s[1], s[2], s[3], 2.92)
+	# kitchen, store room and bathroom had none
+	for s in [["z", -4.05, -5.0, 5.0], ["x", 4.95, -7.0, -4.0], ["x", 4.93, -9.0, -7.0], ["z", -8.95, -2.5, 5.0],
+			["x", -2.44, -9.0, -4.0], ["x", -2.55, -7.0, -4.0], ["z", -6.95, -5.0, -2.5], ["x", -4.95, -7.0, -4.0],
+			["x", -9.45, 1.0, 4.0], ["x", -7.05, 1.0, 4.0], ["z", 1.05, -9.5, -7.0], ["z", 3.92, -9.5, -7.0]]:
+		_border(shop, s[0], s[1], s[2], s[3], 2.95)
+	# something dark behind each corner, so no sky peeps through the join
+	for c in [[-5.035, -4.035], [5.035, -4.035], [5.015, -9.035], [-2.525, -9.035], [-5.035, -7.035]]:
+		_slab(shop, c[0] - 0.035, c[0] + 0.035, 0.0, 3.0, c[1] - 0.035, c[1] + 0.035, "4a4438")
+	# lids that only throw shade: the sun was slipping in where walls meet the ceiling
+	for r in [[shop, -5.4, 5.4, -4.2, 4.0], [shop, -5.4, 5.4, -9.3, -4.2], [shop, -9.8, -5.4, 0.7, 4.0],
+			[home, 2.8, 15.2, 15.05, 23.2]]:
+		var lid := _slab(r[0], r[1], r[2], 3.06, 3.16, r[3], r[4], "000000")
+		lid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	# the strip of sky above each door, inside its frame
+	for d in [[5.5, 6.7, 14.98, 15.02], [8.6, 9.6, 19.38, 19.42], [12.6, 13.6, 19.38, 19.42]]:
+		_slab(home, d[0], d[1], 2.09, 2.21, d[2], d[3], "2e2018")
+	_slab(shop, 5.03, 5.07, 2.09, 2.21, -5.66, -4.54, "2e2018")
 
 # a soft round glow, bright in the middle
 func _glow(col: Color) -> GradientTexture2D:

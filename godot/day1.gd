@@ -7,6 +7,7 @@ var voice_lines := true
 
 const HOME := {"seng": [-3.0, -1.0, 0.0], "mak": [-3.0, -2.6, PI], "raj": [-3.0, 0.4, PI], "hassan": [2.8, -2.6, PI], "mei": [2.8, -1.0, 0.0]}
 const CUSTOMERS := ["seng", "mak", "raj", "hassan", "mei"]
+const ARRIVE_FROM := Vector2(-3.6, 4.45)
 const WALK_IN := [[-0.9, 4.8], [-0.6, 2.6], [0.2, 1.2], [0.2, -3.0]]
 const DRINKS := {
 	"mak": {"who": "MAK CIK", "ord": "Boy, one teh tarik. Pull it high like Atuk does.", "note": "Mak Cik: teh tarik",
@@ -431,10 +432,6 @@ func _open_shutter() -> void:
 	state = "d1_greet"
 	clock("7:02 AM")
 	objective("Go inside")
-	for n in ["mak", "seng"]:
-		npc(n).visible = true
-	npc("mak").place(-2.0, 6.05, 2.64)
-	npc("seng").place(-1.1, 5.2, 0.1)
 	await say("Warm air. The shop is still empty.", 2.4)
 	await g.cine_out()
 	g.busy = false
@@ -502,6 +499,9 @@ func _customer_arrives(k: String) -> void:
 	_arriving = true
 	var d: Dictionary = DRINKS[k]
 	await g.wait(1.0)
+	# they come along the pavement, from behind the wall, only now that the kopi is ready
+	npc(k).visible = true
+	npc(k).place(ARRIVE_FROM.x, ARRIVE_FROM.y, -PI / 2)
 	g.sfx("bell", -6.0)
 	await walk(npc(k), WALK_IN + [[d.hx, -3.1]])
 	npc(k).rotation.y = 0.0
