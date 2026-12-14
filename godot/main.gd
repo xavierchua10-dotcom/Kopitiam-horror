@@ -26,6 +26,8 @@ var sun := DirectionalLight3D.new()
 var lamps: Array = []
 var bulb_mat: StandardMaterial3D
 var halo: Sprite3D
+var tube_mat := StandardMaterial3D.new()
+var tube_halos: Array = []
 var light_level := 1.0
 var time_of_day := "day"
 
@@ -107,18 +109,20 @@ func _ready() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 
 	# name, position, colour, energy, range
-	for l in [["shop", Vector3(0, 2.6, 0.2), "cfe8ff", 0.9, 8.0], ["kitchen", Vector3(1.25, 2.5, -6.0), "dfeee0", 1.15, 7.0],
+	for l in [["shop", Vector3(0, 2.6, 0.2), "cfe8ff", 0.25, 8.0], ["shop", Vector3(0, 2.6, 1.4), "dff0ff", 0.55, 4.5],
+			["shop", Vector3(0, 2.6, -1.7), "dff0ff", 0.55, 4.5], ["kitchen", Vector3(1.25, 2.5, -6.0), "dfeee0", 1.15, 7.0],
 			["bath", Vector3(-8.25, 2.3, 2.5), "fff0c0", 0.8, 5.0], ["home", Vector3(9.1, 2.3, 18.0), "f0f7f1", 0.9, 8.0],
 			["room", Vector3(13.1, 2.3, 17.4), "f0f7f1", 0.7, 6.0], ["lane", Vector3(5.6, 2.3, -5.1), "ffd8a0", 0.8, 7.0],
 			["shrine", Vector3(-2.2, 1.35, -3.02), "ff4a26", 1.2, 3.6]]:
 		var o := OmniLight3D.new()
-		o.name = "Lamp_" + l[0]
+		o.name = "Lamp_%s%d" % [l[0], lamps.size()]
 		o.position = l[1]
 		o.light_color = Color(l[2])
 		o.omni_range = l[4]
 		add_child(o)
 		lamps.append([o, l[3], l[0]])
 	_setup_bulb()
+	_setup_tubes()
 
 	for bus in [_voice, _music]:
 		add_child(bus)
@@ -198,6 +202,7 @@ func set_light(f: float) -> void:
 			on = f * 0.4
 		(l[0] as OmniLight3D).light_energy = l[1] * on
 	_bulb(f)
+	_tubes(f)
 
 # flickers the named lamps only, never the whole screen
 func flicker(names: Array, pattern: Array, gap := 0.09) -> void:
@@ -212,6 +217,8 @@ func lamp(names: Array, f: float) -> void:
 			(l[0] as OmniLight3D).light_energy = l[1] * f
 	if "bath" in names:
 		_bulb(f)
+	if "shop" in names:
+		_tubes(f)
 
 # the bathroom bulb and the glow around it, so you can see it is the lamp
 func _bulb(f: float) -> void:
@@ -414,6 +421,47 @@ func _setup_bulb() -> void:
 			c.add_child(halo)
 			halo.position = c.get_aabb().get_center()
 			return
+
+# a soft round glow, bright in the middle
+func _glow(col: Color) -> GradientTexture2D:
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.colors = PackedColorArray([col, Color(col, 0.0)])
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(1.0, 0.5)
+	return g
+
+# a lit strip under each of the two tubes already on the shop ceiling
+func _setup_tubes() -> void:
+	tube_mat.albedo_color = Color.WHITE
+	tube_mat.emission_enabled = true
+	tube_mat.emission = Color("eef8ff")
+	for t in [["L1_static40", 1.4], ["L1_static41", -1.7]]:
+		var holder := node(t[0])    # inside the tube's node, so it hides with the shop
+		var b := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.34, 0.03, 0.1)
+		b.mesh = bm
+		b.material_override = tube_mat
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		holder.add_child(b)
+		b.global_position = Vector3(0, 2.905, t[1])
+		var h := Sprite3D.new()    # glow on the ceiling around it
+		h.texture = _glow(Color(0.85, 0.93, 1.0, 0.55))
+		h.pixel_size = 0.02
+		h.scale = Vector3(1.7, 0.6, 1)
+		h.rotation.x = PI / 2
+		h.shaded = false
+		holder.add_child(h)
+		h.global_position = Vector3(0, 2.99, t[1])
+		tube_halos.append(h)
+
+func _tubes(f: float) -> void:
+	tube_mat.emission_energy_multiplier = 2.0 * f
+	tube_mat.albedo_color = Color("6a6d70").lerp(Color.WHITE, f)
+	for h in tube_halos:
+		h.modulate.a = f
 
 # a door standing open is still a door: the leaf is a line you cannot walk through
 func _collide_doors() -> void:
