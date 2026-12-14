@@ -440,7 +440,7 @@ func _slab(group: Node3D, x0: float, x1: float, y0: float, y1: float, z0: float,
 	return b
 
 # solid thick walls in place of the flat ones, one border per room, and the altar corner
-const THICK := 0.16
+const THICK := 0.090
 # wall plane -> which way it grows ("x" walls face along x). Planes not listed stay as they are.
 const GROW := {"x-5.00": -1, "x5.00": 1, "x-2.50": -1, "x-9.50": -1, "x-7.00": 1,
 	"z-4.00": -1, "z-7.00": -1, "z-9.00": -1, "z1.00": -1, "z2.00": -1, "z3.00": 1,
@@ -488,8 +488,8 @@ func _finish_rooms() -> void:
 	var frame := world.find_child("L2_static215", true, false) as MeshInstance3D
 	if frame:
 		var tint: Color = frame.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][0]
-		for q in [[5.46, 5.54, 0.0, 2.24], [6.66, 6.74, 0.0, 2.24], [5.54, 6.66, 2.16, 2.24]]:
-			var piece := _slab(home, q[0], q[1], q[2], q[3], 14.755, 15.085, "000000")
+		for q in [[5.482, 5.518, 0.0, 2.218], [6.682, 6.718, 0.0, 2.218], [5.518, 6.682, 2.182, 2.218]]:
+			var piece := _slab(home, q[0], q[1], q[2], q[3], 14.915, 15.085, "000000")
 			piece.material_override = frame.mesh.surface_get_material(0).duplicate()
 			piece.material_override.vertex_color_use_as_albedo = false
 			piece.material_override.albedo_color = tint
@@ -500,9 +500,9 @@ func _finish_rooms() -> void:
 	for d in [[5.5, 6.7, 14.9, 14.96]]:
 		_slab(home, d[0], d[1], 2.09, 2.25, d[2], d[3], "2e2018")
 	# one border per room, the same colour on every side, flat against the ceiling
-	for q in [[shop, -5.0, 5.0, -4.0, 4.0], [shop, -2.5, 5.0, -9.0, -4.16], [shop, -5.0, -2.66, -7.0, -4.16],
-			[shop, -9.5, -7.0, 1.0, 3.97], [home, 3.0, 7.2, 15.0, 23.0], [home, 7.36, 11.2, 15.0, 19.24],
-			[home, 11.36, 15.0, 15.0, 19.24], [home, 7.36, 15.0, 19.4, 23.0]]:
+	for q in [[shop, -5.0, 5.0, -4.0, 4.0], [shop, -2.5, 5.0, -9.0, -4.090], [shop, -5.0, -2.590, -7.0, -4.090],
+			[shop, -9.5, -7.0, 1.0, 3.97], [home, 3.0, 7.2, 15.0, 23.0], [home, 7.290, 11.2, 15.0, 19.310],
+			[home, 11.290, 15.0, 15.0, 19.310], [home, 7.290, 15.0, 19.4, 23.0]]:
 		var g: Node3D = q[0]
 		for s in [[q[1], q[1] + 0.12, q[3], q[4]], [q[2] - 0.12, q[2], q[3], q[4]],
 				[q[1], q[2], q[3], q[3] + 0.12], [q[1], q[2], q[4] - 0.12, q[4]]]:
