@@ -484,6 +484,15 @@ func _finish_rooms() -> void:
 			_wall(r[7], Vector3(t0, r[4], a0), Vector3(t1, r[5], a1), r[6])
 		else:
 			_wall(r[7], Vector3(a0, r[4], t0), Vector3(a1, r[5], t1), r[6])
+	# the front door frame has nothing across the thick wall, so line it, in the frame's own colour
+	var frame := world.find_child("L2_static215", true, false) as MeshInstance3D
+	if frame:
+		var tint: Color = frame.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][0]
+		for q in [[5.46, 5.54, 0.0, 2.24], [6.66, 6.74, 0.0, 2.24], [5.54, 6.66, 2.16, 2.24]]:
+			var piece := _slab(home, q[0], q[1], q[2], q[3], 14.755, 15.085, "000000")
+			piece.material_override = frame.mesh.surface_get_material(0).duplicate()
+			piece.material_override.vertex_color_use_as_albedo = false
+			piece.material_override.albedo_color = tint
 	# the altar gets its own red backing board with a gold edge, and you cannot walk into it
 	set_block("altar", [-3.2, -2.04, -3.99, -3.29], true)
 	_slab(shop, -3.27, -1.97, 0.88, 2.24, -4.0, -3.985, "8a6a28")
