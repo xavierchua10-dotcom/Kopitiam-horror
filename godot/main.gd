@@ -115,7 +115,7 @@ func _ready() -> void:
 			["shop", Vector3(0, 2.6, -1.7), "dff0ff", 0.55, 4.5], ["kitchen", Vector3(1.25, 2.5, -6.0), "dfeee0", 1.15, 7.0],
 			["bath", Vector3(-8.25, 2.3, 2.5), "fff0c0", 0.8, 5.0], ["home", Vector3(9.1, 2.3, 18.0), "f0f7f1", 0.9, 8.0],
 			["room", Vector3(13.1, 2.3, 17.4), "f0f7f1", 0.7, 6.0], ["lane", Vector3(5.6, 2.3, -5.1), "ffd8a0", 0.8, 7.0],
-			["shrine", Vector3(-2.2, 1.35, -3.02), "ff4a26", 1.2, 3.6]]:
+			["shrine", Vector3(-2.62, 1.35, -2.88), "ff4a26", 1.2, 3.6]]:
 		var o := OmniLight3D.new()
 		o.name = "Lamp_%s%d" % [l[0], lamps.size()]
 		o.position = l[1]
@@ -439,47 +439,110 @@ func _slab(group: Node3D, x0: float, x1: float, y0: float, y1: float, z0: float,
 	group.add_child(b)
 	return b
 
-# the black border along a ceiling: "x" runs along z at that x, "z" runs along x at that z
-func _border(group: Node3D, axis: String, at: float, from: float, to: float, y: float) -> void:
-	if axis == "x":
-		_slab(group, at - 0.05, at + 0.05, y - 0.05, y + 0.05, from, to, "6b6553")
-	else:
-		_slab(group, from, to, y - 0.05, y + 0.05, at - 0.05, at + 0.05, "6b6553")
+# solid thick walls in place of the flat ones, one border per room, and the altar corner
+const THICK := 0.16
+# wall plane -> which way it grows ("x" walls face along x). Planes not listed stay as they are.
+const GROW := {"x-5.00": -1, "x5.00": 1, "x-2.50": -1, "x-9.50": -1, "x-7.00": 1,
+	"z-4.00": -1, "z-7.00": -1, "z-9.00": -1, "z1.00": -1, "z2.00": -1, "z3.00": 1,
+	"x3.00": -1, "x15.00": 1, "x7.20": 1, "x11.20": 1, "z15.00": -1, "z23.00": 1, "z19.40": -1}
 
-# things the map came out with: a stuck marker, rooms without borders, open corners
 func _finish_rooms() -> void:
-	# the old web version's "go here" ring and arrow were saved into the map
 	for n in ["L1_static250", "L1_static251", "L1_static252"]:
 		var old := world.find_child(n, true, false)
 		if old:
 			old.free()
 	var shop := Node3D.new()
-	shop.name = "L1_finish"    # hidden together with the shop
+	shop.name = "L1_finish"
 	world.add_child(shop)
 	var home := Node3D.new()
-	home.name = "L2_finish"    # hidden together with the house
+	home.name = "L2_finish"
 	world.add_child(home)
-	# the house only had its border on the outer walls
-	for s in [["x", 7.15, 15.0, 23.0], ["x", 7.25, 15.0, 23.0], ["x", 11.15, 15.0, 19.4], ["x", 11.25, 15.0, 19.4],
-			["z", 19.35, 7.2, 15.0], ["z", 19.45, 7.2, 15.0]]:
-		_border(home, s[0], s[1], s[2], s[3], 2.92)
-	# kitchen, store room and bathroom had none
-	for s in [["z", -4.05, -5.0, 5.0], ["x", 4.95, -7.0, -4.0], ["x", 4.93, -9.0, -7.0], ["z", -8.95, -2.5, 5.0],
-			["x", -2.44, -9.0, -4.0], ["x", -2.55, -7.0, -4.0], ["z", -6.95, -5.0, -2.5], ["x", -4.95, -7.0, -4.0],
-			["x", -9.45, 1.0, 4.0], ["x", -7.05, 1.0, 4.0], ["z", 1.05, -9.5, -7.0], ["z", 3.92, -9.5, -7.0]]:
-		_border(shop, s[0], s[1], s[2], s[3], 2.95)
-	# something dark behind each corner, so no sky peeps through the join
-	for c in [[-5.035, -4.035], [5.035, -4.035], [5.015, -9.035], [-2.525, -9.035], [-5.035, -7.035]]:
-		_slab(shop, c[0] - 0.035, c[0] + 0.035, 0.0, 3.0, c[1] - 0.035, c[1] + 0.035, "4a4438")
-	# lids that only throw shade: the sun was slipping in where walls meet the ceiling
+	# read every flat wall first, so each thick one knows what it runs into
+	var rects := {}
+	for n in ["L1_static1", "L1_static2", "L1_static3", "L1_static4", "L1_static33", "L2_static210", "L2_static211", "L2_static212"]:
+		var w := world.find_child(n, true, false) as MeshInstance3D
+		if not w:
+			continue
+		var mt: Material = w.mesh.surface_get_material(0)
+		var f := w.mesh.get_faces()
+		for i in range(0, f.size(), 3):
+			var p := [w.global_transform * f[i], w.global_transform * f[i + 1], w.global_transform * f[i + 2]]
+			var lo: Vector3 = p[0].min(p[1]).min(p[2])
+			var hi: Vector3 = p[0].max(p[1]).max(p[2])
+			var ax := "x" if hi.x - lo.x < 0.002 else "z"
+			var at: float = lo.x if ax == "x" else lo.z
+			var r := [ax, at, lo.z if ax == "x" else lo.x, hi.z if ax == "x" else hi.x, lo.y, hi.y]
+			rects["%s %.2f %.2f %.2f %.2f %.2f" % r] = r + [mt, shop if n.begins_with("L1") else home]
+		w.free()
+	for r in rects.values():
+		var d: int = GROW.get("%s%.2f" % [r[0], r[1]], 0)
+		var t0: float = r[1] - (THICK if d < 0 else 0.001 if d == 0 else 0.0)
+		var t1: float = r[1] + (THICK if d > 0 else 0.001 if d == 0 else 0.0)
+		var a0 := _wall_end(rects, r, r[2], -1.0)
+		var a1 := _wall_end(rects, r, r[3], 1.0)
+		if r[0] == "x":
+			_wall(r[7], Vector3(t0, r[4], a0), Vector3(t1, r[5], a1), r[6])
+		else:
+			_wall(r[7], Vector3(a0, r[4], t0), Vector3(a1, r[5], t1), r[6])
+	# the altar gets its own red backing board with a gold edge, and you cannot walk into it
+	set_block("altar", [-3.2, -2.04, -3.99, -3.29], true)
+	_slab(shop, -3.27, -1.97, 0.88, 2.24, -4.0, -3.985, "8a6a28")
+	_slab(shop, -3.24, -2.0, 0.91, 2.21, -3.99, -3.978, "6e1a12")
+	for d in [[5.5, 6.7, 14.9, 14.96]]:
+		_slab(home, d[0], d[1], 2.09, 2.25, d[2], d[3], "2e2018")
+	# one border per room, the same colour on every side, flat against the ceiling
+	for q in [[shop, -5.0, 5.0, -4.0, 4.0], [shop, -2.5, 5.0, -9.0, -4.16], [shop, -5.0, -2.66, -7.0, -4.16],
+			[shop, -9.5, -7.0, 1.0, 3.97], [home, 3.0, 7.2, 15.0, 23.0], [home, 7.36, 11.2, 15.0, 19.24],
+			[home, 11.36, 15.0, 15.0, 19.24], [home, 7.36, 15.0, 19.4, 23.0]]:
+		var g: Node3D = q[0]
+		for s in [[q[1], q[1] + 0.12, q[3], q[4]], [q[2] - 0.12, q[2], q[3], q[4]],
+				[q[1], q[2], q[3], q[3] + 0.12], [q[1], q[2], q[4] - 0.12, q[4]]]:
+			var rail := _slab(g, s[0], s[1], 2.85, 3.0, s[2], s[3], "2a251d")
+			rail.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for r in [[shop, -5.4, 5.4, -4.2, 4.0], [shop, -5.4, 5.4, -9.3, -4.2], [shop, -9.8, -5.4, 0.7, 4.0],
 			[home, 2.8, 15.2, 15.05, 23.2]]:
 		var lid := _slab(r[0], r[1], r[2], 3.06, 3.16, r[3], r[4], "000000")
 		lid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	# the strip of sky above each door, inside its frame
-	for d in [[5.5, 6.7, 14.98, 15.02], [8.6, 9.6, 19.38, 19.42], [12.6, 13.6, 19.38, 19.42]]:
-		_slab(home, d[0], d[1], 2.09, 2.21, d[2], d[3], "2e2018")
-	_slab(shop, 5.03, 5.07, 2.09, 2.21, -5.66, -4.54, "2e2018")
+
+# a wall end tucks in a hair when it would otherwise poke through the wall it meets,
+# and reaches a hair further everywhere else so no gap shows
+func _wall_end(rects: Dictionary, r: Array, at: float, out: float) -> float:
+	var d: int = GROW.get("%s%.2f" % ["z" if r[0] == "x" else "x", at], 0)
+	if d == int(-out):
+		for o in rects.values():
+			if o[0] != r[0] and absf(o[1] - at) < 0.005 and r[1] >= o[2] - 0.005 and r[1] <= o[3] + 0.005:
+				return at - out * 0.004
+	return at + out * 0.004
+
+# a solid piece of wall with the same paint and tiles as the old flat one
+func _wall(group: Node3D, a: Vector3, b: Vector3, mt: Material) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ax in 3:
+		for side in 2:
+			var n := Vector3.ZERO
+			n[ax] = 1.0 if side else -1.0
+			var u := 2 if ax == 0 else 0
+			var v := 1 if ax != 1 else 2
+			var c := []
+			for k in [[0, 0], [1, 0], [1, 1], [0, 1]]:
+				var p := Vector3.ZERO
+				p[ax] = b[ax] if side else a[ax]
+				p[u] = b[u] if k[0] else a[u]
+				p[v] = b[v] if k[1] else a[v]
+				c.append(p)
+			if (c[1] - c[0]).cross(c[2] - c[0]).dot(n) > 0:
+				c.reverse()
+			for i in [0, 1, 2, 0, 2, 3]:
+				var p: Vector3 = c[i]
+				st.set_normal(n)
+				st.set_uv(Vector2((p.z if ax == 0 else p.x) / 4.8, p.y / 3.0))
+				st.add_vertex(p)
+	st.generate_tangents()
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = mt
+	group.add_child(m)
 
 # a soft round glow, bright in the middle
 func _glow(col: Color) -> GradientTexture2D:
