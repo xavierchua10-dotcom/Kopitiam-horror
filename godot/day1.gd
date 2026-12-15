@@ -5,8 +5,8 @@ var g: Node   # main.gd
 var state := "title"
 var voice_lines := true
 
-const HOME := {"seng": [-3.0, -1.0, 0.0], "mak": [-3.0, -2.6, PI], "raj": [-3.0, 0.4, PI], "hassan": [2.8, -2.6, PI], "mei": [2.8, -1.0, 0.0]}
-const CUSTOMERS := ["seng", "mak", "raj", "hassan", "mei"]
+const HOME := {"raj": [-3.0, -1.0, 0.0], "mak": [-3.0, -2.6, PI], "mei": [2.8, -1.0, 0.0]}
+const CUSTOMERS := ["mak", "raj", "mei"]
 const ARRIVE_FROM := Vector2(-3.6, 4.45)
 const WALK_IN := [[-0.9, 4.8], [-0.6, 2.6], [0.2, 1.2], [0.2, -3.0]]
 const DRINKS := {
@@ -14,20 +14,18 @@ const DRINKS := {
 		"name": "teh tarik", "done": "Teh tarik. Pull it high until the foam sits right.", "hx": -0.35, "col": "c08a52", "toast": false,
 		"stand": [-2.05, -2.3], "table": [-3.0, -2.6], "seat_path": [[-1.85, -3.1], [-2.9, -3.1]],
 		"line": "Boy, teh tarik. Pull it high like Atuk does. Have you eaten yet? Today Mak Cik wants to go home early... something does not feel right."},
-	"seng": {"who": "AH SENG", "ord": "Kopi susu, one spoon only. And a roti bakar, less butter.", "note": "Ah Seng: kopi susu + roti bakar",
-		"name": "kopi susu", "done": "Kopi susu. One spoon of condensed milk, stir slowly.", "hx": 0.55, "col": "7a5030", "toast": true,
+	"raj": {"who": "RAJ", "ord": "Kopi O, less sugar. And please be quick, I must be at work soon.", "note": "Raj: kopi O, less sugar",
+		"name": "kopi O", "done": "Kopi O. Black, less sugar. Pour it slowly.", "hx": 0.55, "col": "2b170c", "toast": false,
 		"stand": [-2.05, -1.2], "table": [-3.0, -1.0], "seat_path": [[-1.85, -3.1], [-1.85, -1.0], [-2.4, -1.0]],
-		"line": "Boy, kopi susu. One spoon only. You remember or not? Last time you put two, I still never complain."},
+		"line": "Thanks, boy. Just how I like it. Black, less sugar."},
 }
 const CHAT := {
-	"seng": ["The delivery lorry is late again. Every week the same.", "Thirty years on this seat. The kopi has never changed."],
 	"mak": ["Warm hands make good tea, boy. Remember that.", "Your Atuk never changes. That is why I come."],
-	"raj": ["I must be at work soon. Please make it quick.", "The coffee here is the best. I will be back tomorrow."],
-	"hassan": ["I read the newspaper to page seven. I have not reached it yet.", "Strong kopi, no sugar. Doctor's orders."],
+	"raj": ["The delivery lorry is late again. Every week the same.", "The coffee here is the best. I will be back tomorrow."],
 	"mei": ["My daughter's birthday is next week. I must buy a cake.", "She wants a chocolate one. She always does."],
 }
 
-const SPEAKERS := {"ATUK": "atuk", "AH SENG": "seng", "MAK CIK": "mak", "RAJ": "raj", "PAK HASSAN": "hassan", "MEI LING": "mei"}
+const SPEAKERS := {"ATUK": "atuk", "MAK CIK": "mak", "RAJ": "raj", "MEI LING": "mei"}
 
 const FX := preload("res://fx.gd")
 
@@ -482,10 +480,10 @@ func _build_chores() -> void:
 		{"at": [-3.4, -5.45], "to": [-3.75, -6.6], "obj": "Get kopi powder from the store room", "run": _ch_stock},
 		{"at": [-1.4, -7.7], "to": [-1.4, -8.4], "obj": "Refill the kopi machine", "run": _ch_refill},
 	]
-	for k in ["mak", "seng"]:
+	for k in ["mak", "raj"]:
 		var d: Dictionary = DRINKS[k]
 		chores.append({"at": [d.hx, -5.0], "to": [d.hx, -3.3], "obj": "Serve the customer", "arrive": k, "run": _take_order.bind(k)})
-	for k in ["mak", "seng"]:
+	for k in ["mak", "raj"]:
 		var d: Dictionary = DRINKS[k]
 		if d.toast:
 			chores.append({"at": [1.62, -5.35], "to": [1.62, -6.25], "obj": "Toast the roti bakar", "run": _toast})
@@ -939,7 +937,7 @@ func _to_evening() -> void:
 	objective("Talk to Atuk")
 
 func _evening() -> void:
-	await say("ATUK: Still a full house. Nobody wants to go home today.", 2.8)
+	await say("ATUK: All the regulars are still here. Nobody wants to go home today.", 2.8)
 	await say("YOU: It is nearly six, Atuk. Should I tell them we are closing?", 3.0)
 	await say("ATUK: Let them sit. Customers are customers.", 2.4)
 	await say("ATUK: See? The kopi is still hot. Since mor--", 1.7)
@@ -960,7 +958,7 @@ func _lorry_passes() -> void:
 	g.tween(5.6, func(k): lorry.position.x = 26.0 - 84.0 * k)
 	# step over to the doorway so the lorry can actually be seen
 	await g.cam_to(0.6, 2.6, g.yaw_from(0.6, 2.6, 1.5, 10.8), 0.0, 0.7)
-	await say("AH SENG: That vehicle was moving quickly.", 2.2)
+	await say("RAJ: That vehicle was moving quickly.", 2.2)
 	await say("MEI LING: The road is busy at this hour.", 2.4)
 	await g.cam_to(back[0], back[1], back[2], back[3], 0.9)
 	lorry.visible = false
@@ -975,7 +973,7 @@ func _look_outside() -> void:
 	await g.cam_to(0.9, 5.2, g.yaw_from(0.9, 5.2, 11, 10.4), 0.03, 3.0)
 	await g.wait(1.8)
 	await g.cam_to(0.9, 5.2, g.yaw_from(0.9, 5.2, -0.6, -1), 0.0, 1.4)
-	await say("AH SENG: Still no delivery. My boss will complain again.", 2.6)
+	await say("RAJ: Still no delivery. My boss will complain again.", 2.6)
 	await say("MAK CIK: Then drink first, complain later.", 2.4)
 	g.set_light(0.0)
 	g.sfx("rumble", -3.0)

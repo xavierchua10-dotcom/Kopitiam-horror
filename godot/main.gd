@@ -141,12 +141,12 @@ func _ready() -> void:
 	add_child(_hum)
 	_hum.play()
 
-	for c in [["seng", "seng", 1.66], ["mak", "mak", 1.47], ["raj", "raj", 1.70], ["hassan", "hassan", 1.59], ["mei", "mei", 1.56], ["atuk", "atuk", 1.55], ["shadow", "shadow", 1.85]]:
+	for c in [["mak", "mak", 1.47], ["raj", "raj", 1.70], ["mei", "mei", 1.56], ["atuk", "atuk", 1.55], ["shadow", "shadow", 1.85]]:
 		var p: Node3D = NPC.new()
 		add_child(p)
 		p.setup("res://models/%s.glb" % c[1], c[2])
 		p.visible = false
-		p.f0 = {"seng": 118.0, "mak": 196.0, "raj": 135.0, "hassan": 108.0, "mei": 185.0}.get(c[0], 92.0)
+		p.f0 = {"mak": 196.0, "raj": 135.0, "mei": 185.0}.get(c[0], 92.0)
 		npcs[c[0]] = p
 
 	_fit_resolution()
